@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101319">
+<title>Тиха гра · 4 і 6 · грудень</title>
+<style>
+:root{
+  --bg:#101319; --surface:#1A1F29; --surface-2:#242B38; --ink:#F2F4F8; --ink-2:#C5CCD8; --muted:#8A94A7;
+  --line:#2E3646; --accent:#8DB3F0; --ok:#5FD3A2; --bad:#F08A8A; --warm:#F2C26B;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#E9ECF2; --ink:#12151B; --ink-2:#3C4555; --muted:#6B7488;
+    --line:#D7DCE5; --accent:#2D4F8C; --ok:#137A55; --bad:#A33333; --warm:#8A5A0F; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#E9ECF2; --ink:#12151B; --ink-2:#3C4555; --muted:#6B7488;
+  --line:#D7DCE5; --accent:#2D4F8C; --ok:#137A55; --bad:#A33333; --warm:#8A5A0F; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+
+/* menu */
+#menu{max-width:620px;margin:0 auto;padding:22px 16px 40px}
+#menu h1{font-size:30px;line-height:1.1;margin:4px 0 8px}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.howto{color:var(--ink-2);font-size:15.5px;line-height:1.5;margin:0 0 16px}
+.howto b{color:var(--ink)}
+.rounds{display:grid;gap:10px}
+.rbtn{appearance:none;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.rbtn .ic{grid-row:span 2;font-size:34px}
+.rbtn b{font-size:18px}
+.rbtn span{font-size:14px;color:var(--muted)}
+.rbtn:active{transform:scale(.99)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:15px;color:var(--ink-2)}
+.tog{appearance:none;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink-2);cursor:pointer;font-size:14px;margin-top:16px}
+
+/* stage */
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;cursor:pointer;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:14px;color:var(--muted);flex:0 0 auto}
+.bar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:10px;min-width:44px;height:40px;padding:0 10px;cursor:pointer;font-size:18px;color:var(--ink-2)}
+.main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1vmin 4vmin;text-align:center;min-height:0;overflow:hidden}
+.fit{display:flex;flex-direction:column;align-items:center;gap:2.2vmin;transform-origin:center center;width:100%}
+.q{font-size:clamp(20px,6.4vmin,46px);font-weight:700;line-height:1.15;max-width:22ch}
+.sub{font-size:clamp(15px,4.4vmin,30px);color:var(--ink-2);line-height:1.3;max-width:28ch}
+.big{font-size:clamp(90px,34vmin,260px);line-height:1}
+.nm{font-size:clamp(24px,8vmin,60px);font-weight:800;line-height:1.05}
+.feats{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vmin 2.4vmin;font-size:clamp(16px,4.6vmin,32px);color:var(--ink-2)}
+.feats span{white-space:nowrap}
+.rule{background:var(--surface);border:2px solid var(--warm);border-radius:14px;padding:1.8vmin 3.6vmin;font-size:clamp(17px,5.2vmin,36px);line-height:1.35;text-align:left}
+.rule .h{font-size:.72em;color:var(--warm);font-weight:700;letter-spacing:.04em;margin-bottom:.4vmin}
+.rule div{white-space:nowrap}
+.rule.small{font-size:clamp(14px,4vmin,26px);padding:1.2vmin 3vmin}
+.gest{font-size:clamp(17px,5vmin,34px);display:grid;grid-template-columns:auto auto;gap:1vmin 3vmin;text-align:left;align-items:center}
+.gest .g{font-size:1.7em}
+.rows{display:grid;gap:1vmin;width:min(100%,640px)}
+.row{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:2.4vmin;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9vmin 2.6vmin;font-size:clamp(16px,4.6vmin,32px);text-align:left}
+.row .n{font-weight:800;font-size:1.25em;color:var(--accent);min-width:1.1em;text-align:center}
+.row .e{font-size:1.65em;line-height:1}
+.row .l{font-weight:700;white-space:nowrap}
+.row .f{color:var(--ink-2);font-size:.92em;white-space:nowrap}
+.row.feat{grid-template-columns:auto auto repeat(4,1fr);gap:1.6vmin}
+.row.feat span{text-align:center}
+.row.head{background:none;border:0;padding:0 2.6vmin;font-size:clamp(12px,3.4vmin,22px);color:var(--muted);font-weight:700}
+.row.head .n{color:var(--muted);font-size:1em}
+.row.hit{border-color:var(--bad);border-width:3px}
+.ans{display:flex;flex-direction:column;align-items:center;gap:.6vmin;animation:pop .25s ease both}
+.ans .g{font-size:clamp(56px,19vmin,150px);line-height:1}
+.ans .w{font-size:clamp(24px,8vmin,58px);font-weight:800}
+.ans .tr{font-size:clamp(16px,5vmin,34px);color:var(--ink-2)}
+.ok{color:var(--ok)} .no{color:var(--bad)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ans{animation:none}}
+.hint{flex:0 0 auto;text-align:center;font-size:13px;color:var(--muted);padding:6px 10px 10px}
+.strip{flex:0 0 auto;display:flex;justify-content:center;gap:4vmin;font-size:clamp(14px,4vmin,26px);color:var(--ink-2);padding:6px 8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.strip span{white-space:nowrap}
+#turn{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;text-align:center;padding:20px}
+#turn b{font-size:70px}
+@media (orientation:landscape) and (max-height:520px){ #stage:not([hidden])~#turn{display:flex} }
+.pill{display:inline-block;background:var(--surface-2);border-radius:999px;padding:.2em .7em;font-size:.8em;color:var(--ink-2)}
+
+.opl{display:grid;gap:1.2vmin;width:min(100%,620px);text-align:left}
+.opl div{display:grid;grid-template-columns:auto 1fr;gap:2.4vmin;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:1.2vmin 2.8vmin;font-size:clamp(17px,5vmin,34px);font-weight:600}
+.opl b{font-size:1.3em;color:var(--accent);min-width:1em;text-align:center}
+.opl div.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}
+.opl div.dim{opacity:.35}
+.fname{font-family:ui-monospace,Consolas,monospace;font-size:clamp(28px,9vmin,64px);font-weight:800;word-break:break-all}
+.msg{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:2vmin 3.4vmin;font-size:clamp(18px,5.4vmin,38px);line-height:1.35;max-width:26ch;text-align:left}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vmin;width:min(100%,560px)}
+.figs div{background:var(--surface);border:3px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:.6vmin 0}
+.figs div.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.figs svg{width:100%;height:auto;max-width:90px}
+.figs span{font-size:clamp(11px,3vmin,18px);color:var(--muted);font-weight:700}
+.sw3{display:flex;gap:3vmin;justify-content:center}
+.sw3 div{display:flex;flex-direction:column;align-items:center;gap:.6vmin;font-weight:800;font-size:clamp(18px,5vmin,34px);color:var(--accent)}
+.sw3 i{display:block;width:clamp(70px,22vmin,170px);height:clamp(70px,22vmin,170px);border-radius:16px;border:2px solid var(--line)}
+.sw3 div.right i{outline:5px solid var(--ok);outline-offset:3px}
+.swatch{width:clamp(120px,40vmin,300px);height:clamp(120px,40vmin,300px);border-radius:20px;border:2px solid var(--line)}
+.rgb{font-family:ui-monospace,Consolas,monospace;font-size:clamp(26px,8vmin,60px);font-weight:800}
+.pxrow{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,520px)}
+.pxrow i{display:block;aspect-ratio:1;border:1px solid var(--line);border-radius:3px}
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:clamp(14px,4.2vmin,28px);line-height:1.35;text-align:left;background:var(--surface);border-radius:14px;padding:1.6vmin 3vmin;white-space:pre;margin:0}
+.duo{display:flex;gap:3vmin;justify-content:center;width:100%}
+.duo div{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:clamp(18px,5vmin,34px);color:var(--accent)}
+.duo svg{width:clamp(120px,40vmin,280px);height:auto;background:var(--surface);border-radius:14px;border:2px solid var(--line)}
+.duo div.right svg{border-color:var(--ok);border-width:4px}
+
+.pgw{display:inline-flex;gap:4px}
+.pgn{display:flex;flex-direction:column;justify-content:space-between;padding:1px 0;color:var(--muted);font-weight:800;font-size:15px}
+.pgn span{display:flex;align-items:center}
+.pg{display:inline-grid;gap:1px;background:#555B66;padding:1px;border-radius:3px}
+.pg i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#E0403A;font-size:16px;line-height:1}
+.opl .pg{vertical-align:middle}
+.duo2{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:30px;font-weight:800}
+.ctab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+.ctab span{display:inline-flex;flex-direction:column;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:22px;line-height:1.2}
+.ctab b{font-size:16px}
+.ctab.mo span{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700}
+.q.code{font-size:clamp(34px,11vmin,72px);letter-spacing:.1em}
+.q.mo{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.ans .w .pgw{margin-bottom:6px}
+
+.tq{font-size:clamp(22px,6.4vmin,46px);font-weight:800;line-height:1.25;text-align:center;max-width:900px}
+.tq b{color:var(--accent)}
+.cap{font-size:clamp(16px,4.6vmin,28px);color:var(--ink-2);text-align:center}
+.cap.mono{font-family:ui-monospace,Consolas,monospace}
+.svgc{width:min(78vw,420px);height:auto;border-radius:10px;border:2px solid var(--line);background:#fff}
+.svgc.sm{width:min(30vw,150px)}
+.opl .svgc{width:min(34vw,150px)}
+.duo2 .col{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(14px,4vmin,22px)}
+.duo2 .col .svgc{width:min(40vw,260px)}
+.big4{font-size:clamp(28px,9vmin,64px);text-align:center;line-height:1.3}
+.ab{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:640px}
+.ab span{background:var(--surface);border:1px solid var(--line);border-radius:5px;min-width:26px;text-align:center;font-weight:800;font-size:17px;padding:2px 3px}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <div class="kick">Інформатика й STEM · теми тижня · на тривогу</div>
+  <h1>Тиха гра: 4 і 6 класи</h1>
+  <p class="howto">Тримай телефон екраном до учнів. Відповідають <b>жестами</b> — правила на першій картці кожного раунду, підказка з жестами весь час унизу. <b>Торкнись</b> — відповідь, ще раз — далі. ‹ — назад. Екран не гасне, поки сторінка відкрита.</p>
+  <div class="rounds" id="rounds"></div>
+  <button class="tog" id="theme" type="button">Світла / темна тема</button>
+</div>
+
+<div id="stage" hidden>
+  <div class="bar"><button class="nb" id="bk" type="button" aria-label="Назад">‹</button><span class="t" id="bt"></span><button class="nb" id="mn" type="button" aria-label="Меню">☰</button></div>
+  <div class="main" id="main"></div>
+  <div class="strip" id="strip"></div>
+  <div class="hint" id="hint"></div>
+</div>
+<div id="turn"><b>📱</b>Поверни телефон вертикально</div>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var FINGERS='Покажи пальцями номер: ☝️ 1 · ✌️ 2 · 3 · 4';
+  /* ---------- figures (4 клас) ---------- */
+  var F8=[['r','c','b'],['r','s','m'],['u','t','b'],['y','c','m'],['u','c','m'],['y','s','b'],['r','t','b'],['u','s','b']];
+  var COL={r:'#E0403A',u:'#2F6FD6',y:'#F2BE22'};
+  function fig(f){ var s=f[2]==='b'?44:26,c=COL[f[0]],o=(56-s)/2,sh;
+    if(f[1]==='c') sh='<circle cx="28" cy="28" r="'+s/2+'" fill="'+c+'"/>'; else if(f[1]==='s') sh='<rect x="'+o+'" y="'+o+'" width="'+s+'" height="'+s+'" rx="3" fill="'+c+'"/>'; else sh='<polygon points="28,'+(28-s/2)+' '+(28+s/2)+','+(28+s/2)+' '+(28-s/2)+','+(28+s/2)+'" fill="'+c+'"/>';
+    return '<svg viewBox="0 0 56 56" aria-hidden="true">'+sh+'</svg>'; }
+  function H(i,v){ return F8[i].indexOf(v)>=0; }
+  function figs(on){ return '<div class="figs">'+F8.map(function(f,i){ return '<div class="'+(on&&on.indexOf(i)>=0?'on':'')+'">'+fig(f)+'<span>'+(i+1)+'</span></div>'; }).join('')+'</div>'; }
+  function cnt(label,fn){ var on=[]; F8.forEach(function(_,i){ if(fn(i)) on.push(i); }); return {type:'q',g:'count',figs:1,p:'<div class="q">Скільки фігур: <b>'+label+'</b>?</div>',on:on,ans:String(on.length)}; }
+  /* ---------- angles (STEM) ---------- */
+  function ang(a){ var r=a*Math.PI/180,x=20+110*Math.cos(r),y=110-110*Math.sin(r),ax=20+30*Math.cos(r),ay=110-30*Math.sin(r);
+    return '<svg viewBox="0 0 150 125" aria-hidden="true"><rect x="0" y="110" width="150" height="15" fill="#9BCF7A"/><line x1="20" y1="110" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#2D58B8" stroke-width="5" stroke-linecap="round"/><path d="M50 110 A30 30 0 0 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'" stroke="#C98A00" stroke-width="3" fill="none"/><text x="60" y="104" font-size="18" font-weight="800" fill="#C98A00">'+a+'°</text><circle cx="20" cy="110" r="7" fill="#6B4A2B"/></svg>'; }
+  function duo(a1,a2,q,ans,note){ return {type:'q',g:'num3',duo:[a1,a2],p:'<div class="q">'+q+'</div>',a:ans,note:note}; }
+  function sw(rgb){ return 'rgb('+rgb.join(',')+')'; }
+  function px(row){ return '<div class="pxrow">'+row.split('').map(function(ch){ return '<i style="background:'+(ch==='K'?'#1E2430':'#FFFFFF')+'"></i>'; }).join('')+'</div>'; }
+
+  /* ===== helpers for 4/6 ===== */
+  var PC={'.':'#FFFFFF','1':'#1E2430','2':'#E0403A','3':'#F28A1E','4':'#F7D531','5':'#3FA34D','6':'#9AD3F5','7':'#2D58B8','9':'#F29AC0','*':'#FFFFFF'};
+  function pg(rows,cell,num){ var w=rows[0].length; return '<div class="pgw">'+(num?'<div class="pgn">'+rows.map(function(_,i){ return '<span style="height:'+cell+'px">'+(i+1)+'</span>'; }).join('')+'</div>':'')+'<div class="pg" style="grid-template-columns:repeat('+w+','+cell+'px)">'+rows.join('').split('').map(function(ch){ return '<i style="width:'+cell+'px;height:'+cell+'px;background:'+PC[ch]+'">'+(ch==='*'?'★':'')+'</i>'; }).join('')+'</div></div>'; }
+  function fl(rows,col){ var h=rows.length,w=rows[0].length,a=rows.map(function(r){ return r.split(''); }),sy=-1,sx=-1; a.forEach(function(r,y){ r.forEach(function(ch,x){ if(ch==='*'){ sy=y; sx=x; } }); }); a[sy][sx]='.'; var st=[[sx,sy]],edge=false; while(st.length){ var p=st.pop(),x=p[0],y=p[1]; if(x<0||y<0||x>=w||y>=h||a[y][x]!=='.') continue; a[y][x]=col; if(!x||!y||x===w-1||y===h-1) edge=true; st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); } return {rows:a.map(function(r){ return r.join(''); }),leak:edge}; }
+  function fH(r){ return r.map(function(x){ return x.split('').reverse().join(''); }); }
+  function fV(r){ return r.slice().reverse(); }
+  function rot(r){ var n=r.length,o=[]; for(var x=0;x<r[0].length;x++){ var s=''; for(var y=n-1;y>=0;y--) s+=r[y][x]; o.push(s); } return o; }
+  function mix(arr,k){ var o=arr.map(function(_,i){ return i; }); for(var i=o.length-1;i>0;i--){ k=(k*9301+49297)%233280; var j=Math.floor(k/233280*(i+1)); var t=o[i]; o[i]=o[j]; o[j]=t; } return o; }
+  function pick(q,right,wrong,k,cell){ var all=[right].concat(wrong),o=mix(all,k); return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:o.map(function(i){ return pg(all[i],cell||14); }),a:o.indexOf(0)}; }
+  function nq(q,opts,a,note){ return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:opts,a:a,note:note||''}; }
+
+
+  function sv(L,lab,small){ var h='<svg viewBox="0 0 200 140" class="svgc'+(small?' sm':'')+'"><rect width="200" height="140" fill="#fff"/>'; L.forEach(function(s){ if(s[0]==='r') h+='<rect x="'+s[1]+'" y="'+s[2]+'" width="'+s[3]+'" height="'+s[4]+'" fill="'+s[5]+'" stroke="#1E2430" stroke-width="1.5"/>'; else if(s[0]==='c') h+='<circle cx="'+s[1]+'" cy="'+s[2]+'" r="'+s[3]+'" fill="'+s[4]+'" stroke="#1E2430" stroke-width="1.5"/>'; else h+='<polygon points="'+s[1]+'" fill="'+s[2]+'" stroke="#1E2430" stroke-width="1.5"/>'; }); return h+'</svg>'; }
+  function pxc(){ var h='<svg viewBox="0 0 20 14" class="svgc" shape-rendering="crispEdges"><rect width="20" height="14" fill="#fff"/>'; for(var y=0;y<14;y++) for(var x=0;x<20;x++){ var dx=x+.5-10,dy=y+.5-7; if(dx*dx+dy*dy<=36) h+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#2D58B8"/>'; } return h+'</svg>'; }
+  var ROUNDS=[
+    /* ---------- 4 клас ---------- */
+    {id:'i4t',ic:'📖',t:'Тема без слів: взаємодія',g:'4 клас',build:function(){
+      function T(t,body){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(body||'')}; }
+      return [
+        T('<b>Інформаційна взаємодія</b> — це обмін повідомленнями','<div class="big4">🧑 ↔ 🧑 &nbsp; 🧑 ↔ 📱 &nbsp; 📱 ↔ 🖨</div><div class="cap">людина — людина · людина — пристрій · пристрій — пристрій</div>'),
+        T('<b>Джерело</b> надсилає → <b>канал</b> передає → <b>приймач</b> отримує','<div class="big4">👧 → 📞 → 👵</div><div class="cap">Оля → телефонний зв’язок → бабуся</div>'),
+        T('Повідомлення <b>кодують</b>: літерами, сигналами, кольорами, жестами','<div class="big4">🚦 &nbsp; 👍 &nbsp; ••• ——— •••</div><div class="cap">Приймач має знати той самий код</div>'),
+        T('<b>Завада</b> — те, що псує повідомлення','<div class="big4">🔊💥 «Ко▒тр▒льна в ▒етвер»</div><div class="cap">Допомагає: повторити, перепитати, передати ще й іншим способом</div>'),
+        T('Сирена тривоги — теж повідомлення','<div class="big4">📢 → 🌬 → 👂 → 🏃 в укриття</div><div class="cap">джерело — сирена, канал — звук у повітрі, приймач — ми</div>'),
+        T('У мережі — ті самі правила, що й наживо','<div class="big4">🙂 ввічливо · 🔒 пароль нікому · 📷 чуже фото — тільки зі згоди</div>')];
+    }},
+    {id:'i4s',ic:'🚦',t:'Сигнали навколо',g:'4 клас',build:function(){
+      var c=[{type:'intro',q:'Що означає сигнал?',sub:'Покажи пальцями номер.'}];
+      c.push(nq('📢 Сирена повітряної тривоги',['йти в укриття','урок почався','обід'],0));
+      c.push(nq('🚦 Червоне світло для пішохода',['іди','стій','біжи'],1));
+      c.push(nq('🔔 Шкільний дзвоник',['урок почався або скінчився','пожежа','хтось прийшов'],0));
+      c.push(nq('🙋 Піднята рука на уроці',['хочу відповісти','мені холодно','бувай'],0));
+      c.push(nq('🔋 Телефон пише «Заряд 5 %»',['пора заряджати','телефон зламався','новий лист'],0));
+      c.push(nq('🚑 Сирена й мигалка швидкої',['пропустити машину','зупинитися посеред дороги','помахати'],0));
+      c.push(nq('••• ——— ••• ліхтариком',['SOS — потрібна допомога','привіт','добраніч'],0));
+      c.push(nq('👍',['добре, згоден','ні','стоп'],0));
+      c.push(nq('🐝 Бджола «танцює» у вулику. Що вона повідомляє?',['де знайшла квіти','що їй сумно','що йде дощ'],0,'Танець бджоли — справжній код: напрям і відстань до квітів.'));
+      c.push(nq('🐬 Дельфіни свистять і клацають. Це…',['обмін повідомленнями','просто шум','кашель'],0));
+      return c; }},
+    {id:'i4z',ic:'🔤',t:'Шифр зі зсувом',g:'4 клас',build:function(){
+      var AB='А Б В Г Ґ Д Е Є Ж З И І Ї Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ь Ю Я';
+      var strip='<div class="ab">'+AB.split(' ').map(function(l){ return '<span>'+l+'</span>'; }).join('')+'</div>';
+      var c=[{type:'intro',q:'Шифр зі зсувом',sub:'Кожну літеру замінили НАСТУПНОЮ в абетці: А → Б, К → Л. Щоб розшифрувати — бери літеру ПЕРЕД нею.'}];
+      [['ЛЇУ',['КІТ','ЛІС','КИТ'],0],['НПСЄ',['МОРЕ','НОРА','МЕРА'],0],['ТПО',['СИН','СОН','СІН'],1],['ЕЇН',['ДІМ','ДИМ','ДАМ'],0],['ЛБЦБ',['КАША','ЛАЗА','КАЗА'],2],['ЇГБ',['ІВА','ЇЖА','ІГРА'],0]].forEach(function(x){
+        c.push({type:'q',g:'num',p:strip+'<div class="q code">'+x[0]+'</div>',opts:x[1],a:x[2]}); });
+      c.push({type:'q',g:'num',p:strip+'<div class="q">Як зашифрувати <b>ТАК</b>?</div>',opts:['УБЛ','СЯЙ','УАЛ'],a:0});
+      c.push(nq('Щоб друг розшифрував, він має знати…',['правило зсуву','твій пароль','твою адресу'],0,'Джерело й приймач мають знати один код.'));
+      return c; }},
+    {id:'a4',ic:'🤝',t:'Хто з ким',g:'4 клас',build:function(){
+      var K=['Людина — людина','Людина — пристрій','Пристрій — пристрій'];
+      var c=[{type:'intro',q:'Хто з ким обмінюється повідомленням?',legend:K.map(function(k,i){ return [(i+1)+'',k]; }),sub:'Покажи пальцями номер.'}];
+      [['👋 Друг махає тобі рукою',0],['🛗 Ти натискаєш кнопку ліфта',1],['🖨 Принтер каже комп’ютеру: скінчився папір',2],['⌚ Годинник передає кроки на телефон',2],['🔊 Розумна колонка відповідає про погоду',1],['🧑‍🏫 Учителька пояснює тему',0],['🔋 Телефон пише тобі: «Заряд 5 %»',1],['📶 Роутер передає ноутбуку сайт',2],['🤟 Двоє розмовляють жестовою мовою',0],['🏧 Банкомат просить ввести PIN-код',1],['🚗 Навігатор каже водієві: «Поверніть праворуч»',1],['🛰 Супутник передає навігатору, де машина',2],['📺 Пульт перемикає канал на телевізорі',2,'Пульт надсилає телевізору сигнал. А пульт натискає людина — це ще одна взаємодія.'],['✉️ Бабуся читає твою листівку',0],['🎮 Джойстик передає приставці натискання',2],['🔔 Дзвоник повідомляє, що урок почався',1]].forEach(function(x){
+        c.push({type:'q',g:'kind',p:'<div class="q">'+x[0]+'</div>',a:x[1],ans:(x[1]+1)+' · '+K[x[1]],note:x[2]||''}); });
+      return c; }},
+    {id:'b4',ic:'📨',t:'Джерело, канал, приймач',g:'4 клас',build:function(){
+      var c=[{type:'intro',q:'Джерело → канал → приймач',sub:'Джерело надсилає. Приймач отримує. Канал — чим або через що передають. Саме повідомлення — ні те, ні інше.'}];
+      c.push(nq('Оля дзвонить бабусі. Хто <b>приймач</b>?',['Оля','бабуся','телефон'],1));
+      c.push(nq('Оля дзвонить бабусі. Що <b>канал</b>?',['Оля','бабуся','телефонний зв’язок'],2));
+      c.push(nq('Пожежна сирена в школі. Що <b>джерело</b>?',['сигналізація','учні','пожежа'],0,'Пожежа — причина. Повідомлення надсилає сигналізація.'));
+      c.push(nq('Апарат надсилає фото Марса на Землю. Що <b>канал</b>?',['фото','радіохвилі','центр керування'],1));
+      c.push(nq('Апарат надсилає фото Марса. Що тут <b>повідомлення</b>?',['фото Марса','апарат','радіохвилі'],0));
+      c.push(nq('Ти пишеш записку другу, передаєш через сусіда. Хто <b>приймач</b>?',['ти','сусід','друг'],2));
+      c.push(nq('Учитель відповідає на твоє повідомлення. Хто <b>джерело</b>?',['ти','учитель','месенджер'],1,'Тепер учитель надсилає, а ти отримуєш.'));
+      c.push(nq('Світлофор показує зелене пішоходам. Хто <b>приймач</b>?',['світлофор','пішоходи','зелене світло'],1));
+      c.push(nq('Ти читаєш книжку. Хто <b>джерело</b>?',['ти','автор книжки','лампа'],1,'Автор «надіслав» повідомлення через книжку, хоч і давно.'));
+      c.push(nq('Ти слухаєш радіо. Що <b>канал</b>?',['ведучий','радіохвилі','ти'],1));
+      c.push(nq('Телефон надсилає фото на принтер. Хто <b>приймач</b>?',['телефон','фото','принтер'],2));
+      c.push(nq('Без чого повідомлення точно не дійде?',['без каналу','без смайлика','без підпису'],0));
+      return c; }},
+    {id:'c4',ic:'🔐',t:'Таємний код',g:'4 клас',build:function(){
+      var T=[['🍎','А'],['🐱','К'],['🌙','Л'],['🐭','М'],['🎵','Н'],['🍊','О'],['🌞','С'],['🌳','Т'],['🦔','И'],['🐟','Р']];
+      var tab='<div class="ctab">'+T.map(function(x){ return '<span>'+x[0]+'<b>'+x[1]+'</b></span>'; }).join('')+'</div>';
+      var c=[{type:'intro',q:'Таблиця коду',sub:'Кожен значок — літера. Розшифруй і покажи пальцями номер слова.'}];
+      [['🐱🍊🌳',['КІТ','КОТ','ТОК'],1],['🐭🦔🐟',['МИР','РИМ','МОР'],0],['🌞🍊🎵',['СОН','НОС','СОМ'],0],['🎵🍊🌞',['СОН','СИН','НОС'],2],['🌳🍎🐱',['ТАК','КАТ','ТИК'],0],['🌙🦔🌞',['ЛИС','ЛІС','СИЛ'],0],['🐭🍎🐱',['МАК','КАМ','МОК'],0],['🐟🦔🌞',['РИС','СИР','РІС'],0],['🌞🦔🐟',['РИС','СИР','СОР'],1],['🐱🍊🌙🍊',['КОЛО','КЛОК','ЛОКО'],0]].forEach(function(x){
+        c.push({type:'q',g:'num',p:tab+'<div class="q code">'+x[0]+'</div>',opts:x[1],a:x[2]}); });
+      c.push({type:'q',g:'num',p:tab+'<div class="q">Як зашифрувати <b>МАМА</b>?</div>',opts:['🐭🍎🐭🍎','🍎🐭🍎🐭','🐭🍊🐭🍊'],a:0});
+      c.push({type:'q',g:'num',p:tab+'<div class="q">Як зашифрувати <b>РОТ</b>?</div>',opts:['🌳🍊🐟','🐟🍊🌳','🐟🍎🌳'],a:1});
+      c.push(nq('Друг має <b>іншу</b> таблицю коду. Що буде?',['усе зрозуміє','прочитає неправильно','код зміниться сам'],1,'Джерело й приймач мають знати <b>той самий</b> код.'));
+      c.push(nq('🚦 Жовте світло означає…',['можна йти','приготуйся','стій назавжди'],1,'Світлофор — теж код: колір → дія.'));
+      c.push(nq('Штрих-код на шоколадці «читає»…',['продавець очима','сканер на касі','покупець'],1));
+      c.push(nq('☝️ Підняв руку на уроці — це код. Що він означає?',['хочу сказати','мені нудно','пора на перерву'],0));
+      return c; }},
+    {id:'d4',ic:'🔦',t:'Азбука Морзе',g:'4 клас',build:function(){
+      var M={'А':'•—','К':'—•—','Л':'•—••','М':'——','Н':'—•','О':'———','С':'•••','Т':'—','И':'—•——','Р':'•—•'};
+      var tab='<div class="ctab mo">'+Object.keys(M).map(function(k){ return '<span><b>'+k+'</b>'+M[k]+'</span>'; }).join('')+'</div>';
+      function w(s){ return s.split('').map(function(ch){ return M[ch]; }).join('&nbsp;&nbsp;&nbsp;'); }
+      var c=[{type:'intro',q:'Азбука Морзе',sub:'• — короткий сигнал, — довгий. Так передавали повідомлення телеграфом і ліхтариком.'}];
+      [['ТАК',['ТАК','МАК','КОТ']],['СОН',['НОС','СОН','СОМ']],['МАК',['ТАК','МАК','РАК']],['КОТ',['КОТ','ТОК','КИТ']],['РОТ',['ТОР','РОТ','РОК']],['НОС',['СОН','НІС','НОС']],['ЛИС',['ЛИС','СИЛ','ЛАС']],['СОС',['СОС','ООО','ССС']]].forEach(function(x,i){
+        c.push({type:'q',g:'num',p:tab+'<div class="q mo">'+w(x[0])+'</div>',opts:x[1],a:x[1].indexOf(x[0]),note:x[0]==='СОС'?'SOS — міжнародний сигнал лиха: ••• ——— •••':''}); });
+      c.push(nq('Чому між літерами в Морзе роблять паузу?',['щоб не сплутати, де кінець літери','щоб відпочити','так красивіше'],0,'Без паузи •— і — злилися б: це А+Т чи щось інше?'));
+      c.push(nq('Ліхтарик: коротко-коротко-коротко. Яка літера?',['О','С','Т'],1));
+      return c; }},
+    {id:'e4',ic:'📡',t:'Завади',g:'4 клас',build:function(){
+      var c=[{type:'intro',q:'Завади',sub:'Завада — те, що псує або губить частину повідомлення: шум, поганий зв’язок, пляма на папері. ▒ — загублене.'}];
+      c.push(nq('«Ко▒тр▒льна в ▒етвер»',['Контрольна в четвер','Концертна в четвер','Контрольна в вівторок'],0));
+      c.push(nq('«Зустрі▒емося о п’я▒ій біля ▒коли»',['…о п’ятій біля школи','…о шостій біля школи','…о п’ятій біля кола'],0));
+      c.push(nq('«Купи ▒ліб і ▒олоко»',['хліб і молоко','хліб і яблуко','сир і молоко'],0));
+      c.push(nq('«Приходь о ▒ годині»',['о першій','о п’ятій','не знаю — треба перепитати'],2,'Якщо завада з’їла головне, вгадувати не можна.'));
+      c.push(nq('«Мій номер 067 ▒▒▒ 12 34»',['можна вгадати','треба перепитати','подзвонити на будь-який'],1));
+      c.push(nq('Що з цього — завада?',['шум у класі під час пояснення','книжка','учитель'],0));
+      c.push(nq('Що з цього — завада?',['розряджений телефон посеред розмови','повідомлення','друг'],0));
+      c.push(nq('Шумно, а треба передати важливе. Що допоможе?',['написати ще й на дошці','говорити тихіше','відвернутися'],0,'Другий канал рятує, коли перший зашумлений.'));
+      c.push(nq('Як надійно продиктувати номер при поганому зв’язку?',['двічі й попросити повторити','дуже швидко','пошепки'],0));
+      c.push(nq('Гра «Зіпсований телефон» показує…',['як завади псують повідомлення','як працює телефон','як швидко бігати'],0));
+      return c; }},
+    {id:'f4',ic:'💬',t:'Чат класу',g:'4 клас',build:function(){
+      var c=[{type:'intro',q:'Чат класу',legend:[['👍','можна'],['👎','не можна']],sub:'Таке можна писати в чат класу?'}];
+      [['ПРИВІТ!!! ХТО ЗРОБИВ ДОМАШКУ???',1,'Великі літери — це крик.'],['Дякую, що допоміг із задачею 🙂',0,''],['Ось смішне фото Максима, як він спить 😂',1,'Чуже фото — тільки зі згоди людини.'],['Перешли це 10 друзям, бо не пощастить!',1,'Ланцюжки — спам.'],['Скинь пароль від гри, я прокачаю героя',1,'Пароль — нікому, навіть другові.'],['Можна я додам твій малюнок у презентацію?',0,'Запитав дозволу — правильно.'],['Хто не прийде на мій день народження — той дурень',1,'Образи в мережі — такі самі образи.'],['Нагадую: завтра екскурсія о 8:30 біля школи',0,''],['Вибачте, я надіслав не той файл. Ось правильний',0,''],['Мені написав незнайомець, що я виграв телефон. Скинути йому адресу?',1,'Нікому не дають адресу. Сказати батькам або вчителю.'],['Аня, ти найгірша в класі',1,''],['Хто знає, що задали з математики?',0,''],['Ось номер телефону Петра, пишіть йому всі!',1,'Чужий номер — тільки з дозволу.'],['😂😂😂😂😂😂😂😂😂😂😂😂😂😂😂',1,'Спам смайликами заважає всім.']].forEach(function(x){
+        c.push({type:'q',g:'ok',p:'<div class="q">«'+x[0]+'»</div>',a:x[1],ans:x[1]?'👎 Не можна':'👍 Можна',note:x[2]}); });
+      return c; }},
+    {id:'g4',ic:'📱',t:'Шлях повідомлення',g:'4 клас',build:function(){
+      var c=[{type:'intro',q:'Як повідомлення доходить до друга',sub:'Твій телефон → вежа зв’язку або роутер → інтернет → сервер месенджера → телефон друга.'}];
+      c.push(nq('Що відбувається <b>першим</b>?',['друг читає','ти натискаєш «Надіслати»','сервер пересилає'],1));
+      c.push(nq('Через що телефон передає сигнал без дроту?',['радіохвилі','звук','світло ліхтарика'],0));
+      c.push(nq('Де «живе» месенджер, який пересилає повідомлення?',['на сервері','у роутері','у навушниках'],0));
+      c.push(nq('Друг вимкнув телефон. Що буде з повідомленням?',['зникне','дочекається на сервері','повернеться назад'],1));
+      c.push(nq('Без інтернету повідомлення в месенджері…',['дійде швидше','не відправиться','дійде пошепки'],1));
+      c.push(nq('Дві сірі галочки ✓✓ у месенджері зазвичай означають…',['повідомлення доставлено','друг сердиться','повідомлення видалено'],0));
+      c.push(nq('Що з цього <b>не</b> пристрій?',['роутер','сервер','повідомлення'],2));
+      c.push(nq('Голосове повідомлення телефон перетворює на…',['сигнали','папір','фото'],0));
+      return c; }},
+    /* ---------- 6 клас: вектор і шари ---------- */
+    {id:'v6t',ic:'📖',t:'Тема без слів: вектор і шари',g:'6 клас',build:function(){
+      function T(t,body){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(body||'')}; }
+      return [
+        T('Векторне зображення — це набір <b>фігур</b>',sv([['r',40,70,60,50,'#C8853A'],['p','30,72 70,35 110,72','#E0403A'],['c',160,35,18,'#F7D531']],1)+'<div class="cap">прямокутник + трикутник + коло = будинок і сонце</div>'),
+        T('Збільшуєш вектор — краї <b>гострі</b>. Растр — <b>квадратики</b>','<div class="duo2"><div class="col">'+sv([['c',100,70,60,'#2D58B8']])+'<b>вектор</b></div><div class="col">'+pxc()+'<b>растр</b></div></div>'),
+        T('Кожну фігуру описують <b>числа</b>',sv([['r',50,40,100,60,'#3FA34D']])+'<div class="cap mono">прямокутник: x = 50, y = 40,<br>ширина 100, висота 60, колір зелений</div>'),
+        T('<b>Шари</b> — як прозорі плівки, покладені одна на одну','<svg viewBox="0 0 200 140" class="svgc"><g opacity=".9"><rect x="20" y="70" width="110" height="55" rx="4" fill="#9AD3F5" stroke="#333" transform="skewX(-20)"/><rect x="40" y="45" width="110" height="55" rx="4" fill="rgba(247,213,49,.75)" stroke="#333" transform="skewX(-20)"/><rect x="60" y="20" width="110" height="55" rx="4" fill="rgba(224,64,58,.7)" stroke="#333" transform="skewX(-20)"/></g><text x="190" y="40" font-size="12" text-anchor="end">верх</text><text x="190" y="125" font-size="12" text-anchor="end">низ</text></svg>'),
+        T('<b>Верхній</b> шар закриває нижній','<div class="duo2"><div class="col">'+sv([['c',100,70,35,'#F7D531'],['p','20,140 100,50 180,140','#6B7A8F']])+'<b>гора вище — сонце сідає</b></div><div class="col">'+sv([['p','20,140 100,50 180,140','#6B7A8F'],['c',100,70,35,'#F7D531']])+'<b>сонце вище — закриває гору</b></div></div>'),
+        T('👁 <b>Сховати</b> шар — його не видно, але він не видалений.<br>🔒 <b>Заблокувати</b> — не зачепиш випадково.',''),
+        T('Векторні редактори: <b>Inkscape, Figma, Canva</b>, Google Малюнки, фігури у Word і PowerPoint. Формат файлу — <b>SVG</b>.',''),
+        T('⛑ Екран — на витягнуту руку. Біля комп’ютера не їмо й не п’ємо. Дим чи запах горілого — нічого не чіпаю, кличу вчителя.','')];
+    }},
+    {id:'v6a',ic:'🔍',t:'Растр чи вектор',g:'6 клас',build:function(){
+      var c=[{type:'intro',q:'Растр чи вектор?',legend:[['✊','растр — з пікселів'],['✋','вектор — з фігур']],sub:'Покажи кулак або долоню.'}];
+      [['📷 Фото з телефона',0],['🏷 Логотип для величезного банера',1],['🖥 Скріншот екрана',0],['🖌 Малюнок пензлем у Paint',0],['🔤 Літери шрифту',1],['🗺 Карта метро, яку збільшують пальцями',1],['📄 Скан сторінки',0],['🔷 Схема з фігур у Word',1],['🐱 Фото кота',0],['✏️ Іконка, намальована в Figma',1]].forEach(function(x){
+        c.push({type:'q',g:'rv',p:'<div class="q">'+x[0]+'</div>',a:x[1],ans:x[1]?'✋ Вектор':'✊ Растр'}); });
+      c.push(nq('Векторне коло збільшили в 10 разів. Краї…',['гострі, як були','стали квадратиками','розмиті'],0));
+      c.push(nq('Формат векторних малюнків —',['SVG','JPG','BMP'],0));
+      return c; }},
+    {id:'v6b',ic:'🥞',t:'Що зверху?',g:'6 клас',build:function(){
+      var c=[{type:'intro',q:'Що зверху?',sub:'Фігура, що лежить на верхньому шарі, закриває інші. Покажи пальцями номер.'}];
+      var R=['r',40,40,70,70,'#E0403A'],C=['c',120,75,40,'#2D58B8'],P=['p','70,130 120,30 170,130','#F7D531'];
+      var N={r:'🟥 квадрат',c:'🔵 коло',p:'🔺 трикутник'};
+      [[[R,C,P],'p'],[[C,P,R],'r'],[[P,R,C],'c'],[[R,P,C],'c'],[[C,R,P],'p'],[[P,C,R],'r']].forEach(function(x,i){ var ord=['r','c','p'];
+        c.push({type:'q',g:'num',p:sv(x[0])+'<div class="q">Яка фігура на <b>найвищому</b> шарі?</div>',opts:ord.map(function(k){ return N[k]; }),a:ord.indexOf(x[1])}); });
+      [[[R,C,P],'r'],[[C,P,R],'c'],[[P,R,C],'p']].forEach(function(x){ var ord=['r','c','p'];
+        c.push({type:'q',g:'num',p:sv(x[0])+'<div class="q">Яка фігура на <b>найнижчому</b> шарі?</div>',opts:ord.map(function(k){ return N[k]; }),a:ord.indexOf(x[1])}); });
+      return c; }},
+    {id:'v6c',ic:'↕️',t:'Перемісти шар',g:'6 клас',build:function(){
+      var c=[{type:'intro',q:'Що вийде?',sub:'Шар підняли або опустили. Покажи номер картинки, яка вийде.'}];
+      var R=['r',40,40,70,70,'#E0403A'],C=['c',110,75,40,'#2D58B8'],P=['p','60,130 110,35 160,130','#F7D531'];
+      function o3(q,start,right,w1,w2,k){ var all=[right,w1,w2],o=mix([0,1,2],k); return {type:'q',g:'num',p:'<div class="duo2"><div class="col">'+sv(start,0,1)+'<b>було</b></div></div><div class="q">'+q+'</div>',opts:o.map(function(i){ return sv(all[i],0,1); }),a:o.indexOf(0)}; }
+      c.push(o3('🔵 Коло підняли на самий верх',[R,C,P],[R,P,C],[C,R,P],[C,P,R],3));
+      c.push(o3('🟥 Квадрат опустили в самий низ',[C,R,P],[R,C,P],[C,P,R],[P,C,R],7));
+      c.push(o3('🔺 Трикутник опустили на один шар',[R,C,P],[R,P,C],[R,C,P],[P,C,R],11));
+      c.push(o3('🟥 Квадрат підняли на самий верх',[R,C,P],[C,P,R],[R,P,C],[P,R,C],5));
+      c.push(o3('🔵 Коло сховали 👁',[R,C,P],[R,P],[R,C],[C,P],9));
+      c.push(o3('🔺 Трикутник сховали 👁',[C,R,P],[C,R],[R,P],[C,P],13));
+      return c; }},
+    {id:'v6d',ic:'🔢',t:'Скільки фігур?',g:'6 клас',build:function(){
+      var c=[{type:'intro',q:'Скільки фігур (шарів)?',sub:'Порахуй, з яких фігур складено малюнок. Покажи пальцями.'}];
+      var S=[[[['r',40,70,60,50,'#C8853A'],['p','30,72 70,35 110,72','#E0403A'],['c',160,35,18,'#F7D531']],3],
+        [[['c',100,40,22,'#FFFFFF'],['c',100,85,32,'#FFFFFF'],['c',92,36,3,'#1E2430'],['c',108,36,3,'#1E2430'],['p','100,42 120,46 100,48','#F28A1E']],5],
+        [[['r',0,100,200,40,'#3FA34D'],['r',96,60,8,40,'#8B5A2B'],['c',100,50,25,'#2B8A3E']],3],
+        [[['r',60,40,80,60,'#9AA3AF'],['c',85,65,8,'#2D58B8'],['c',115,65,8,'#2D58B8'],['r',85,85,30,6,'#E0403A']],4],
+        [[['p','100,15 135,120 65,120','#2B8A3E'],['r',92,120,16,15,'#8B5A2B'],['c',100,40,5,'#E0403A'],['c',90,75,5,'#F7D531'],['c',112,95,5,'#2D58B8'],['c',100,12,6,'#F7D531']],6]];
+      S.forEach(function(x){ var n=x[1],op=[n-1,n,n+1]; c.push({type:'q',g:'num',p:sv(x[0],1),opts:op.map(String),a:1,ans:n+' фігур'+(n<5?'и':'')}); });
+      c.push(nq('Сніговик: 2 білі кола, 2 очі, ніс. Щоб змінити колір носа, треба…',['виділити фігуру носа','перемалювати все','стерти гумкою пікселі'],0,'У векторі кожна фігура — окремий об’єкт.'));
+      return c; }},
+    {id:'v6e',ic:'✅',t:'Шари: правда чи ні',g:'6 клас',build:function(){
+      var c=[{type:'intro',q:'Правда чи ні?',legend:[['👍','правда'],['👎','неправда']],sub:'Про векторні зображення й шари.'}];
+      [['Сховати шар — означає видалити його',1,'Сховати — тільки не показувати. Увімкнеш 👁 — і він знову є.'],['Верхній шар закриває нижні',0],['Заблокований шар не можна випадково зсунути',0],['Векторне зображення складається з пікселів',1,'З фігур, описаних числами.'],['У вектора можна змінити колір однієї фігури, не чіпаючи інші',0],['Порядок шарів змінити неможливо',1,'Шари можна піднімати й опускати.'],['Фон зазвичай кладуть на найнижчий шар',0],['Векторний малюнок втрачає якість при збільшенні',1],['Кожна фігура може бути окремим шаром',0],['SVG — це формат векторних зображень',0]].forEach(function(x){
+        c.push({type:'q',g:'tf',p:'<div class="q">'+x[0]+'</div>',a:x[1],ans:x[1]?'👎 Неправда':'👍 Правда',note:x[2]||''}); });
+      return c; }}
+
+  ];
+
+
+  var STRIP={num:FINGERS,count:'Покажи пальцями число',types:'1 🖼 малюнок · 2 📄 текст · 3 🎵 музика · 4 🎬 відео',tf:'👍 правда · 👎 неправда',tf2:'👍 можна · 👎 шахраї',fo:'✊ факт · ✋ думка',rv:'✊ растр · ✋ вектор',num3:'☝️ перший · ✌️ другий · 3 однаково',kind:'1 людина—людина · 2 людина—пристрій · 3 пристрій—пристрій',ok:'👍 можна · 👎 не можна',leak:'👍 втече · 👎 не втече',row:'Покажи пальцями номер рядка: 1–4'};
+  var deck=[],idx=0,open=false,cur=null;
+  function render(){
+    var c=deck[idx],h='',strip='',hint='торкнись — відповідь';
+    if(c.type==='teach'){ h=c.p; hint='торкнись — далі'; }
+    else if(c.type==='intro'){ h='<div class="q">'+esc(c.q)+'</div>'+(c.legend?'<div class="gest">'+c.legend.map(function(l){ return '<span class="g">'+l[0]+'</span><span>'+esc(l[1])+'</span>'; }).join('')+'</div>':'')+'<div class="sub">'+esc(c.sub||'')+'</div>'; hint='торкнись — почати'; }
+    else if(c.type==='end'){ h='<div class="big">🏁</div><div class="q">Раунд завершено</div><div class="sub">Торкнись — повернутися в меню</div>'; hint=''; }
+    else {
+      strip=STRIP[c.g]||'';
+      if(c.figs) h+=figs(open&&c.on?c.on:null);
+      if(c.duo) h+='<div class="duo">'+c.duo.map(function(a,i){ return '<div class="'+(open&&c.a===i?'right':'')+'">'+ang(a)+'<span>'+(i+1)+'</span></div>'; }).join('')+'</div>';
+      h+=c.p;
+      if(c.sws) h+='<div class="sw3">'+c.sws.map(function(s,i){ return '<div class="'+(open&&c.a===i?'right':'')+'"><i style="background:'+sw(s)+'"></i>'+(i+1)+'</div>'; }).join('')+'</div>';
+      if(c.opts) h+='<div class="opl">'+c.opts.map(function(o,i){ return '<div class="'+(open?(i===c.a?'right':'dim'):'')+'"><b>'+(i+1)+'</b><span>'+o+'</span></div>'; }).join('')+'</div>';
+      if(open){ var w=c.ans||(c.opts?'Відповідь: '+(c.a+1):c.sws?'Відповідь: '+(c.a+1):c.duo?(c.a===2?'3 · однаково':'Відповідь: '+(c.a+1)):''); h+='<div class="ans"><div class="w ok">'+w+'</div>'+(c.note?'<div class="tr">'+c.note+'</div>':'')+'</div>'; hint='торкнись — далі'; }
+    }
+    $('main').innerHTML='<div class="fit" id="fit">'+h+'</div>'; fit(); if(window.requestAnimationFrame) requestAnimationFrame(fit);
+    $('strip').textContent=strip; $('strip').hidden=!strip; $('hint').textContent=hint;
+    var total=deck.filter(function(x){ return x.type==='q'||x.type==='teach'; }).length, num=deck.slice(0,idx+1).filter(function(x){ return x.type==='q'||x.type==='teach'; }).length;
+    $('bt').textContent=cur.ic+' '+cur.t+' · '+num+'/'+total;
+  }
+  function fit(){ var m=$('main'),f=$('fit'); if(!f) return; f.style.transform=''; var k=Math.min(1,(m.clientHeight-8)/f.scrollHeight,(m.clientWidth-4)/f.scrollWidth); if(k<1) f.style.transform='scale('+k.toFixed(3)+')'; }
+  window.addEventListener('resize',fit);
+  function next(){ var c=deck[idx]; if(c.type==='q'&&!open){ open=true; render(); return; } if(c.type==='end'){ showMenu(); return; } open=false; idx=Math.min(idx+1,deck.length-1); render(); }
+  function back(){ if(open){ open=false; render(); return; } if(idx>0){ idx--; render(); } else showMenu(); }
+  function start(id){ cur=ROUNDS.filter(function(r){ return r.id===id; })[0]; deck=cur.build(); deck.push({type:'end'}); idx=0; open=false; $('menu').hidden=true; $('stage').hidden=false; wake(); render(); }
+  function showMenu(){ $('stage').hidden=true; $('menu').hidden=false; }
+  $('rounds').innerHTML=ROUNDS.map(function(r){ var n=r.build().filter(function(x){ return x.type==='q'||x.type==='teach'; }).length; return '<button class="rbtn" type="button" data-r="'+r.id+'"><span class="ic">'+r.ic+'</span><b>'+r.t+' <span class="pill">'+r.g+'</span></b><span>'+n+' карток · ≈ '+Math.round(n*0.5+1)+' хв</span></button>'; }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.rbtn'),function(b){ b.addEventListener('click',function(){ start(b.getAttribute('data-r')); }); });
+  $('stage').addEventListener('click',function(e){ if(e.target.closest('.nb')) return; next(); });
+  $('bk').addEventListener('click',back); $('mn').addEventListener('click',showMenu);
+  document.addEventListener('keydown',function(e){ if($('stage').hidden) return; if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){ e.preventDefault(); next(); } else if(e.key==='ArrowLeft') back(); else if(e.key==='Escape') showMenu(); });
+  var lock=null;
+  function wake(){ try{ if('wakeLock' in navigator&&!lock) navigator.wakeLock.request('screen').then(function(l){ lock=l; l.addEventListener('release',function(){ lock=null; }); }).catch(function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!$('stage').hidden) wake(); });
+  $('theme').addEventListener('click',function(){ var d=document.documentElement, cur2=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'); d.setAttribute('data-theme',cur2==='dark'?'light':'dark'); });
+  window.__tz={ROUNDS:ROUNDS};
+})();
+</script>
+</body>
+</html>
