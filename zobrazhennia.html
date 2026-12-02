@@ -128,7 +128,7 @@ details.remind div{margin-top:6px}
 
   <section class="card start" id="startBox" hidden>
     <h2>Початок</h2>
-    <div class="intro"><h3>Зображення на слайдах</h3><p>Вставляємо, змінюємо розмір без спотворень, обрізаємо, віддзеркалюємо, додаємо рамку й ставимо на передній чи задній план — у редакторі просто на сторінці. Основні 5 завдань дають до 10 балів, 11 і 12 — тільки з бонусними ★.</p><p><b>Почни з першого завдання — там коротко вся тема.</b> Перша помилкова перевірка завдання безкоштовна, кожна наступна знімає бал.</p></div>
+    <div class="intro"><h3>Зображення на слайдах</h3><p>Вставляємо, змінюємо розмір без спотворень, обрізаємо, віддзеркалюємо, вирівнюємо, додаємо рамку й ставимо на передній чи задній план — у редакторі просто на сторінці.</p><p><b>9 основних завдань — по 1 балу, разом не більше 9.</b> 10, 11 і 12 — тільки з бонусними ★. Бал за завдання — лише коли виконано все. Почни з першого завдання — там коротко вся тема.</p></div>
     <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
     <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
       <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
@@ -156,7 +156,7 @@ details.remind div{margin-top:6px}
 
 <script>
 (function(){
-  var KEY='inf5-zobrazhennia-v1', GRADE='5';
+  var KEY='inf5-zobrazhennia-v2', GRADE='5';
   var $=function(id){ return document.getElementById(id); };
   function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -237,37 +237,65 @@ details.remind div{margin-top:6px}
   var BODY=TXT('<ul><li>Дихають повітрям</li><li>Живуть зграями</li><li>Свистять і клацають</li></ul>',40,130,420,360,30);
   var PX=(function(){ var s='<svg viewBox="0 0 16 10" shape-rendering="crispEdges" preserveAspectRatio="none" style="width:100%;height:100%;display:block">'; var C=['#7FB3E0','#9CC6EA','#5A93C9','#F2D7A6','#E6C38C']; for(var y=0;y<10;y++) for(var x=0;x<16;x++){ var k=y>6?3+((x+y)%2):((x*7+y*3)%3); s+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+C[k]+'"/>'; } return s+'</svg>'; })();
 
+
+  function ov(a,b){ return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h; }
+  function onSl(o){ return o.x>=0&&o.y>=0&&o.x+o.w<=960&&o.y+o.h<=540; }
+  function one(ok,msg){ return ok?[1,[]]:[0,msg?[msg]:[]]; }
   var TASKS=[
-    {t:'Інструктаж і поняття',max:2,remindOpen:1,remind:'<p><b>Безпека:</b> екран на відстані витягнутої руки, біля комп’ютера не їмо й не п’ємо, дроти не чіпаємо, дим чи запах — одразу кажемо вчителю.</p><p><b>Зображення на слайд</b> вставляють через <b>Вставлення → Зображення</b> або Ctrl + V. Розмір змінюють за <b>кутові</b> маркери — тоді пропорції зберігаються. Якщо тягнути за бічні — картинка спотворюється. <b>Обрізання</b> прибирає зайві краї. <b>На передній / задній план</b> — що кого закриває. Можна додати <b>рамку</b> й <b>віддзеркалити</b>. Чужі фото — з вільною ліцензією або з дозволом.</p>',
-      steps:['Дай відповіді на 8 запитань.','Усі 8 — 2 бали, 6–7 — 1 бал.'],
+    {t:'Інструктаж і поняття',max:1,remindOpen:1,remind:'<p><b>Безпека:</b> екран на відстані витягнутої руки, біля комп’ютера не їмо й не п’ємо, дроти не чіпаємо, дим чи запах — одразу кажемо вчителю.</p><p><b>Зображення на слайд</b> вставляють через <b>Вставлення → Зображення</b> або Ctrl + V. Розмір змінюють за <b>кутові</b> маркери — тоді пропорції зберігаються. Якщо тягнути за бічні — картинка спотворюється. <b>Обрізання</b> прибирає зайві краї. <b>На передній / задній план</b> — що кого закриває. Можна додати <b>рамку</b> й <b>віддзеркалити</b>. Чужі фото — з вільною ліцензією або з дозволом.</p><p>У цьому редакторі: <b>X</b> і <b>Y</b> — де лівий верхній кут картинки (Y рахують згори вниз), слайд має розмір <b>960 × 540</b>.</p>',
+      steps:['Дай відповіді на 8 запитань.','Бал — лише якщо всі 8 правильні.'],
       render:function(el,c){ H.choiceRows(el,c.d,QZ.map(function(r,k){ return {id:r.id,text:r.text,opts:r.opts,order:H.shuffle([0,1,2,3],c.seed*7+k*31+3)}; }),c.save); },
-      check:function(c){ var n=0; QZ.forEach(function(r){ if(c.d[r.id]===0) n++; }); return [n===8?2:n>=6?1:0,n<8?['Правильних відповідей: '+n+' з 8.']:[]]; }},
-    {t:'Встав зображення',max:2,
-      steps:['Встав на слайд зображення <b>дельфіна</b> з галереї під слайдом.','Розмісти його в <b>правій половині</b> слайда (X від 480), повністю на слайді й нижче заголовка (Y від 110), не спотворюючи.','Вставлено — 1 бал, правильно розміщено без спотворення — 1 бал.'],
+      check:function(c){ var n=0; QZ.forEach(function(r){ if(c.d[r.id]===0) n++; }); return one(n===8,'Правильних відповідей: '+n+' з 8.'); }},
+    {t:'Встав зображення',max:1,
+      steps:['Встав на слайд <b>дельфіна</b> з галереї під слайдом.','Розмісти його в <b>правій половині</b> слайда (X від 480), повністю на слайді й нижче заголовка (Y від 110), без спотворення.'],
       render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Дельфіни'),BODY]}); },
-      check:function(c){ var D=imgs(c,'del'),p=0,m=[]; if(D.length) p++; else m.push('Дельфіна на слайді ще немає.'); if(D.some(function(o){ return o.x>=480&&o.x+o.w<=960&&o.y>=110&&o.y+o.h<=540&&prop(o); })) p++; else if(D.length) m.push('Дельфін ще не повністю в правій половині нижче заголовка, або він спотворений.'); return [p,m]; }},
-    {t:'Розмір без спотворення',max:2,
-      steps:['Сонце на слайді розтягнули — воно спотворене.','Поверни йому правильні пропорції й зроби <b>ширину 200</b>. Підказка: «↺ Відновити пропорції» або 🔒 зберігати пропорції.','Пропорції й ширина 200 — 2 бали, лише пропорції — 1.'],
+      check:function(c){ var D=imgs(c,'del'); if(!D.length) return [0,['Дельфіна на слайді ще немає.']]; return one(D.some(function(o){ return o.x>=480&&o.x+o.w<=960&&o.y>=110&&o.y+o.h<=540&&prop(o); }),'Дельфін ще не повністю в правій половині нижче заголовка, або він спотворений.'); }},
+    {t:'Розмір без спотворення',max:1,
+      steps:['Сонце на слайді розтягнули — воно спотворене.','Поверни йому правильні пропорції й зроби <b>ширину 200</b>.'],
       render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Сонячна погода'),IMG('sun',380,190,420,130)]}); },
-      check:function(c){ var S=imgs(c,'sun'); if(!S.length) return [0,['Сонце видалили. Натисни «Почати заново» внизу сторінки або встав нове з галереї.']]; var o=S[0]; if(prop(o)&&Math.abs(o.w-200)<=2) return [2,[]]; return [prop(o)?1:0,[prop(o)?'Пропорції правильні, але ширина не 200.':'Сонце ще спотворене.']]; }},
-    {t:'План і рамка',max:2,
-      steps:['Човен закрив заголовок. Перемісти зображення човна <b>на задній план</b> (сам човен не рухай).','Додай човну <b>синю рамку товщиною 4</b>.','Кожне — 1 бал.'],
+      check:function(c){ var S=imgs(c,'sun'); if(!S.length) return [0,['Сонце видалили — встав нове з галереї.']]; var o=S[0]; return one(prop(o)&&Math.abs(o.w-200)<=2,prop(o)?'Пропорції правильні, але ширина не 200.':'Сонце ще спотворене.'); }},
+    {t:'План і рамка',max:1,
+      steps:['Човен закрив заголовок. Перемісти зображення човна <b>на задній план</b> (сам човен не рухай).','Додай човну <b>синю рамку товщиною 4</b>.'],
       render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Морська подорож'),IMG('boat',260,0,440,330)]}); },
-      check:function(c){ var o=c.d.o||[],bi=-1,ti=-1; o.forEach(function(x,i){ if(x.k==='img'&&x.pic==='boat') bi=i; if(x.k==='txt') ti=i; }); var b=o[bi],p=0,m=[]; if(bi>=0&&bi<ti) p++; else m.push('Човен ще поверх заголовка.'); if(b&&b.bw===4&&b.bc==='#2D58B8') p++; else m.push('Рамка не синя товщиною 4.'); return [p,m]; }},
-    {t:'Що не так зі слайдом',max:2,
-      steps:['Подивись на слайд. Познач <b>усі</b> недоліки — і тільки їх.','Усе правильно — 2 бали, одна помилка — 1.'],
-      render:function(el,c){ el.innerHTML=still([TXT('Наше море',40,20,880,90,44,{b:true}),TXT('Чорне море — тепле й глибоке. Улітку тут багато відпочивальників.',40,130,500,200,28),IMG('del',150,175,620,120),{k:'img',pic:'sun',x:620,y:300,w:300,h:220,flip:false,bw:0,bc:'#000',cl:0,cr:0,ct:0,cb:0,px:1}])+'<div class="mul">'+H.shuffle(BAD,c.seed+11).map(function(r){ return '<label class="ck"><input type="checkbox" data-k="'+r[0]+'"'+(c.d[r[0]]?' checked':'')+'> '+r[1]+'</label>'; }).join('')+'</div>';
+      check:function(c){ var o=c.d.o||[],bi=-1,ti=-1; o.forEach(function(x,i){ if(x.k==='img'&&x.pic==='boat') bi=i; if(x.k==='txt') ti=i; }); var b=o[bi],m=[]; if(!(bi>=0&&bi<ti)) m.push('Човен ще поверх заголовка.'); if(!(b&&b.bw===4&&b.bc==='#2D58B8')) m.push('Рамка не синя товщиною 4.'); return [m.length?0:1,m]; }},
+    {t:'Що не так зі слайдом',max:1,
+      steps:['Подивись на слайд. Познач <b>усі</b> недоліки — і тільки їх.'],
+      render:function(el,c){ el.innerHTML=still([TXT('Наше море',40,20,880,90,44,{b:true}),TXT('Чорне море — тепле й глибоке. Улітку тут багато відпочивальників.',40,130,500,200,28),IMG('del',150,175,620,120),{k:'img',pic:'sun',x:620,y:300,w:300,h:220,flip:false,bw:0,bc:'#000',cl:0,cr:0,ct:0,cb:0}])+'<div class="mul">'+H.shuffle(BAD,c.seed+11).map(function(r){ return '<label class="ck"><input type="checkbox" data-k="'+r[0]+'"'+(c.d[r[0]]?' checked':'')+'> '+r[1]+'</label>'; }).join('')+'</div>';
         var sl=el.querySelector('.slide5'); kfit(sl); var ph=sl.querySelectorAll('.so.im')[1]; ph.innerHTML=PX+'<b class="wm">© stockfoto</b>';
         Array.prototype.forEach.call(el.querySelectorAll('input[type=checkbox]'),function(x){ x.onchange=function(){ c.d[x.getAttribute('data-k')]=x.checked?1:0; c.save(); }; }); },
-      check:function(c){ var e=0; BAD.forEach(function(r){ if(!!c.d[r[0]]!==!!r[2]) e++; }); return [e===0?2:e===1?1:0,e?['Помилок у позначках: '+e+'.']:[]]; }},
-    {t:'Обріж зображення',max:2,bonus:1,
-      steps:['На слайді — фото, на якому і дельфін, і чайка. Обріж його так, щоб лишилася <b>тільки чайка</b> (дельфіна не видно зовсім, чайку не обрізано).','Після обрізання зображення не має бути спотвореним.','Обрізано правильно — +1, і без спотворення — ще +1.'],
-      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Хто літає над морем?'),IMG('duo',180,160,600)],extra:[]}); },
-      check:function(c){ var D=imgs(c,'duo'); if(!D.length) return [0,['Фото видалили.']]; var o=D[0],cut=o.cl>=50&&o.cl<=56&&o.cr<=4&&o.ct<=15&&o.cb<=15; var p=(cut?1:0)+(cut&&prop(o)?1:0); return [p,p<2?[cut?'Обрізано правильно, але зображення спотворене.':'Ще видно дельфіна або обрізано частину чайки (спробуй зліва 52, справа 2).']:[]]; }},
-    {t:'Слайд за зразком',max:2,bonus:1,
-      steps:['Зроби слайд як зразок: <b>сонце</b> праворуч угорі (X 760, Y 30, ширина 150), <b>човен</b> ліворуч унизу (X 60, Y 300, ширина 320), човен <b>віддзеркалений</b> — пливе ліворуч. Обидва без спотворень.','Усе (допуск ±20) — +2, майже все — +1.'],
+      check:function(c){ var e=0; BAD.forEach(function(r){ if(!!c.d[r[0]]!==!!r[2]) e++; }); return one(e===0,'Помилок у позначках: '+e+'.'); }},
+    {t:'Віддзеркаль',max:1,
+      steps:['Дельфін «відпливає» від заголовка. Віддзеркаль його, щоб він дивився на заголовок ліворуч.','Положення й розмір не змінюй.'],
+      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TXT('Хто це пливе?',40,200,420,120,44,{b:true}),IMG('del',520,190,360)]}); },
+      check:function(c){ var o=imgs(c,'del')[0]; if(!o) return [0,['Дельфіна видалили.']]; return one(o.flip&&Math.abs(o.x-520)<=10&&Math.abs(o.y-190)<=10&&Math.abs(o.w-360)<=5&&prop(o),o.flip?'Віддзеркалено, але змінилися положення чи розмір.':'Дельфін ще не віддзеркалений.'); }},
+    {t:'Дві картинки поруч',max:1,
+      steps:['Встав <b>мушлю</b> і <b>сонце</b>. Зроби обидві картинки <b>висотою 160</b> без спотворення.','Постав їх поруч в один ряд: верхній край обох — на <b>Y 300</b>, мушля ліворуч, сонце праворуч, між ними проміжок, обидві повністю на слайді.'],
+      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Мушля і сонце')]}); },
+      check:function(c){ var a=imgs(c,'shell')[0],b=imgs(c,'sun')[0]; if(!a||!b) return [0,['На слайді має бути і мушля, і сонце.']]; var m=[]; if(!(prop(a)&&prop(b))) m.push('Є спотворення.'); if(!(Math.abs(a.h-160)<=3&&Math.abs(b.h-160)<=3)) m.push('Висота має бути 160 в обох.'); if(!(Math.abs(a.y-300)<=3&&Math.abs(b.y-300)<=3)) m.push('Верхній край обох — на Y 300.'); if(!(a.x+a.w<b.x&&onSl(a)&&onSl(b))) m.push('Мушля має бути ліворуч від сонця, без накладання, і обидві — на слайді.'); return [m.length?0:1,m]; }},
+    {t:'Порядок накладання',max:1,
+      steps:['Розстав картинки: <b>сонце</b> — найнижче (за човном), <b>човен</b> — над ним, <b>чайка</b> — над усім.','Користуйся «⤒ На передній план» і «⤓ На задній план». Картинки не рухай.'],
+      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[IMG('boat',380,170,360),IMG('gull',430,110,220),IMG('sun',560,40,230)]}); },
+      check:function(c){ var o=c.d.o||[],ix=function(p){ for(var i=0;i<o.length;i++) if(o[i].pic===p) return i; return -1; },s=ix('sun'),b=ix('boat'),g=ix('gull'); return one(s>=0&&b>=0&&g>=0&&s<b&&b<g,'Порядок ще не той.'); }},
+    {t:'Рівно по центру',max:1,
+      steps:['Зроби мушлю <b>шириною 300</b> без спотворення й постав <b>точно по центру</b> слайда по горизонталі, нижче заголовка (Y від 110).','Підказка: ширина слайда 960, його середина — 480. Ліва межа картинки = 480 − половина її ширини.'],
+      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Мушля'),IMG('shell',40,140,200)]}); },
+      check:function(c){ var o=imgs(c,'shell')[0]; if(!o) return [0,['Мушлю видалили.']]; var m=[]; if(!(Math.abs(o.w-300)<=2&&prop(o))) m.push('Ширина має бути 300, без спотворення.'); if(Math.abs(o.x-330)>3) m.push('Ще не по центру.'); if(o.y<110||!onSl(o)) m.push('Мушля має бути нижче заголовка й повністю на слайді.'); return [m.length?0:1,m]; }},
+    {t:'Обріж зображення',max:1,bonus:1,
+      steps:['На фото і дельфін, і чайка. Обріж його так, щоб лишилася <b>тільки чайка</b> (дельфіна не видно, чайку не обрізано), без спотворення.'],
+      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Хто літає над морем?'),IMG('duo',180,160,600)]}); },
+      check:function(c){ var D=imgs(c,'duo'); if(!D.length) return [0,['Фото видалили.']]; var o=D[0],cut=o.cl>=50&&o.cl<=56&&o.cr<=4&&o.ct<=15&&o.cb<=15; return one(cut&&prop(o),cut?'Обрізано правильно, але зображення спотворене.':'Ще видно дельфіна або обрізано частину чайки.'); }},
+    {t:'Слайд за зразком',max:1,bonus:1,
+      steps:['Зроби слайд як зразок: <b>сонце</b> праворуч угорі (X 760, Y 30, ширина 150), <b>човен</b> ліворуч унизу (X 60, Y 300, ширина 320), човен <b>віддзеркалений</b>. Обидва без спотворень (допуск ±20).'],
       render:function(el,c){ el.innerHTML='<p class="note" style="margin:0 0 4px">Зразок:</p>'+still([TXT('Море',40,20,600,90,44,{b:true}),IMG('sun',760,30,150),IMG('boat',60,300,320,null,{flip:true})])+'<div style="height:10px"></div>'; kfit(el.querySelector('.slide5')); sed(el,c,{init:[TXT('Море',40,20,600,90,44,{b:true})]}); },
-      check:function(c){ var S=imgs(c,'sun')[0],B=imgs(c,'boat')[0],k=[!!S&&Math.abs(S.x-760)<=20&&Math.abs(S.y-30)<=20,!!S&&Math.abs(S.w-150)<=20&&prop(S),!!B&&Math.abs(B.x-60)<=20&&Math.abs(B.y-300)<=20,!!B&&Math.abs(B.w-320)<=20&&prop(B),!!B&&B.flip],n=k.filter(Boolean).length; return [n===5?2:n>=4?1:0,n<5?['Збігається вимог: '+n+' з 5.']:[]]; }}
+      check:function(c){ var S=imgs(c,'sun')[0],B=imgs(c,'boat')[0],k=[!!S&&Math.abs(S.x-760)<=20&&Math.abs(S.y-30)<=20,!!S&&Math.abs(S.w-150)<=20&&prop(S),!!B&&Math.abs(B.x-60)<=20&&Math.abs(B.y-300)<=20,!!B&&Math.abs(B.w-320)<=20&&prop(B),!!B&&B.flip],n=k.filter(Boolean).length; return one(n===5,'Збігається вимог: '+n+' з 5.'); }},
+    {t:'Однакові рамки',max:1,bonus:1,
+      steps:['Зроби всі три картинки однаковими: <b>ширина 200</b> без спотворення, <b>червона рамка товщиною 2</b>. Розстав так, щоб вони не накладалися й були повністю на слайді.'],
+      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[IMG('sun',40,40,260,null,{bw:6,bc:'#2D58B8'}),IMG('shell',330,200,150),IMG('gull',560,60,340,null,{bw:2,bc:'#3FA34D'})]}); },
+      check:function(c){ var A=(c.d.o||[]).filter(function(o){ return o.k==='img'; }); if(A.length!==3) return [0,['На слайді має бути рівно три картинки.']]; var ok=A.every(function(o){ return Math.abs(o.w-200)<=2&&prop(o)&&o.bw===2&&o.bc==='#E0403A'&&onSl(o); })&&!ov(A[0],A[1])&&!ov(A[0],A[2])&&!ov(A[1],A[2]); return one(ok,'Ще не всі однакові, або накладаються, або виходять за слайд.'); }},
+    {t:'Виправ слайд',max:1,bonus:1,
+      steps:['Дельфін на цьому слайді спотворений і закриває текст. Виправ: поверни пропорції й розмісти дельфіна так, щоб він не закривав ні заголовок, ні текст і був повністю на слайді.'],
+      render:function(el,c){ el.innerHTML=''; sed(el,c,{init:[TITLE('Дельфіни'),BODY,IMG('del',200,150,600,120)]}); },
+      check:function(c){ var o=imgs(c,'del')[0],tx=(c.d.o||[]).filter(function(x){ return x.k==='txt'; }); if(!o) return [0,['Дельфіна видалили — його треба виправити, а не прибрати.']]; return one(prop(o)&&onSl(o)&&tx.every(function(t){ return !ov(o,t); }),'Дельфін ще спотворений, закриває текст або виходить за слайд.'); }}
   ];
 
 
@@ -308,10 +336,10 @@ details.remind div{margin-top:6px}
     $('task').innerHTML=h;
     t.render($('area'),ctx(n));
     $('chk').addEventListener('click',function(){
-      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=Math.floor(t.max/2), pen=t.nopen?0:Math.min(cap,Math.max(0,f-1)), p=Math.max(0,raw-pen);
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
       if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
       if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
-      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-1)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Перша помилка — без штрафу. Кожна наступна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
       if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
       else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
       else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
@@ -324,7 +352,7 @@ details.remind div{margin-top:6px}
     var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
     h+='<h2 style="margin:0 0 4px">Результат практичної роботы</h2>'.replace('роботы','роботи');
     h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
-    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 10, 11 і 12 — тільки з бонусом</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
     h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
     $('resultBox').innerHTML=h;
     $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });

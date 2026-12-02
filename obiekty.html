@@ -109,6 +109,10 @@ details.remind div{margin-top:6px}
 .nums input{width:70px}
 .mono{font-family:ui-monospace,Consolas,monospace}
 
+ol.ord{padding-left:28px;display:grid;gap:6px;margin:8px 0}
+ol.ord li{background:var(--surface-2);border-radius:10px;padding:6px 10px;font-size:20px}
+ol.ord li .btn{margin-left:8px;padding:2px 10px}
+
 @media print{.tabs,.bottom{display:none}}
 </style>
 </head>
@@ -121,7 +125,7 @@ details.remind div{margin-top:6px}
 
   <section class="card start" id="startBox" hidden>
     <h2>Початок</h2>
-    <div class="intro"><h3>Текстові й графічні об’єкти</h3><p>Що таке інформаційний об’єкт, які бувають об’єкти та їхні властивості. Основні 5 завдань дають до 10 балів, 11 і 12 — тільки з бонусними ★.</p><p><b>Почни з першого завдання — там коротко вся тема.</b> Перша помилкова перевірка завдання безкоштовна, кожна наступна знімає бал.</p></div>
+    <div class="intro"><h3>Текстові й графічні об’єкти</h3><p>Що таке інформаційний об’єкт, які бувають об’єкти та їхні властивості.</p><p><b>9 основних завдань — по 1 балу, разом не більше 9.</b> 10, 11 і 12 — тільки з бонусними ★. Бал — лише коли все в завданні правильно. Почни з першого завдання — там коротко вся тема.</p></div>
     <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
     <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
       <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
@@ -149,7 +153,7 @@ details.remind div{margin-top:6px}
 
 <script>
 (function(){
-  var KEY='inf3-obiekty-v1', GRADE='3';
+  var KEY='inf3-obiekty-v2', GRADE='3';
   var $=function(id){ return document.getElementById(id); };
   function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -186,45 +190,81 @@ details.remind div{margin-top:6px}
   var CMAP={red:'#E0403A',blue:'#2D58B8',green:'#3FA34D',yellow:'#F7D531',pink:'#F29AC0',purple:'#7B3FC9'};
   var CARD=[['tree','🎄','ялинка'],['sun','🌞','сонце'],['cat','🐱','кіт'],['cake','🎂','торт']];
 
+
+  function one(ok,msg){ return ok?[1,[]]:[0,msg?[msg]:[]]; }
+  var PROPS=[['p1','шрифт',0],['p2','поворот',1],['p3','колір',2],['p4','розмір',2],['p5','жирність літер',0],['p6','кількість слів',0],['p7','віддзеркалення',1],['p8','товщина контуру фігури',1]];
+  var PK=['📝 тільки в тексту','🖼 тільки в малюнка','📝🖼 і в тексту, і в малюнка'];
+  var WORDS=['Кіт','спить','на','теплому','дивані.'];
+  var LIFE=[['l1','🎤 Голосове повідомлення',2],['l2','📷 Фото зі свята',1],['l3','🎬 Мультфільм',3],['l4','💬 SMS «Я вже вдома»',0],['l5','🙂 Смайлик',1],['l6','🎵 Пісня',2],['l7','📹 Відеодзвінок',3],['l8','✉️ Лист другові',0]];
+  var LT=['текстовий','графічний','звуковий','відео'];
+  var SAMPLE={tc:'green',ts:'s',tb:'b',sc:'purple',ss:'b',sr:'90'};
+  function propsUI(el,c,keyp,def){ var D=c.d; ['tc','ts','tb','sc','ss','sr'].forEach(function(k,i){ if(D[keyp+k]==null) D[keyp+k]=def[i]; });
+    el.insertAdjacentHTML('beforeend','<div class="two3"><div class="obx"><p class="lab3">📝 Текст</p><div class="pv" data-pt></div><p>Колір</p>'+seg(el,c,keyp+'tc',TCOL)+'<p>Розмір</p>'+seg(el,c,keyp+'ts',[['s','малий'],['m','середній'],['b','великий']])+'<p>Накреслення</p>'+seg(el,c,keyp+'tb',[['n','звичайний'],['b','<b>жирний</b>']])+'</div><div class="obx"><p class="lab3">🖼 Малюнок</p><div class="pv" data-ps></div><p>Колір</p>'+seg(el,c,keyp+'sc',SCOL)+'<p>Розмір</p>'+seg(el,c,keyp+'ss',[['s','малий'],['m','середній'],['b','великий']])+'<p>Поворот</p>'+seg(el,c,keyp+'sr',[['0','⬆ прямо'],['90','➡ на бік'],['180','⬇ догори дриґом']])+'</div></div>');
+    function pv(){ el.querySelector('[data-pt]').innerHTML=txtP(D[keyp+'tc'],D[keyp+'ts'],D[keyp+'tb'],'Кіт'); el.querySelector('[data-ps]').innerHTML=starP(D[keyp+'sc'],D[keyp+'ss'],D[keyp+'sr']); } pv(); bindSeg(el,c,pv); }
+  function txtP(tc,ts,tb,w){ return '<span style="color:'+CMAP[tc]+';font-size:'+{s:22,m:40,b:64}[ts]+'px;font-weight:'+(tb==='b'?900:400)+'">'+w+'</span>'; }
+  function starP(sc,ss,sr){ return '<svg viewBox="0 0 100 100" style="width:'+{s:40,m:70,b:100}[ss]+'px;transform:rotate('+sr+'deg)"><g fill="'+CMAP[sc]+'" stroke="#1E2430" stroke-width="2">'+STAR+'</g></svg>'; }
+
   var TASKS=[
-    {t:'Що таке об’єкт',max:2,remindOpen:1,remind:'<p><b>Інформаційний об’єкт</b> — усе, що містить інформацію: текст, малюнок, звук, відео. <b>Текстовий</b> об’єкт складається з літер і слів (лист, казка, оголошення). <b>Графічний</b> — малюнок, фото, схема, значок. Буває, що в одному об’єкті є і текст, і малюнок: листівка, комікс, підручник.</p><p>Кожен об’єкт має <b>властивості</b>. У тексту — шрифт, розмір і колір літер. У малюнка — колір, розмір, поворот.</p>',
-      steps:['Дай відповіді на 8 запитань.','Усі 8 — 2 бали, 6–7 — 1 бал.'],
-      render:function(el,c){ rows(el,c,QZ,c.seed); }, check:function(c){ var n=cnt(c,QZ); return [n===8?2:n>=6?1:0,n<8?['Правильних відповідей: '+n+' з 8.']:[]]; }},
-    {t:'Розклади об’єкти',max:2,
-      steps:['Який це об’єкт: текстовий, графічний чи там є і текст, і малюнок?','Усі 12 — 2 бали, 10–11 — 1 бал.'],
+    {t:'Що таке об’єкт',max:1,remindOpen:1,remind:'<p><b>Інформаційний об’єкт</b> — усе, що містить інформацію: текст, малюнок, звук, відео. <b>Текстовий</b> об’єкт складається з літер і слів (лист, казка, оголошення). <b>Графічний</b> — малюнок, фото, схема, значок. Буває, що в одному об’єкті є і текст, і малюнок: листівка, комікс, підручник.</p><p>Кожен об’єкт має <b>властивості</b>. У тексту — шрифт, розмір, колір і жирність літер. У малюнка — колір, розмір, поворот.</p>',
+      steps:['Дай відповіді на 8 запитань.','Бал — лише якщо всі 8 правильні.'],
+      render:function(el,c){ rows(el,c,QZ,c.seed); }, check:function(c){ var n=cnt(c,QZ); return one(n===8,'Правильних відповідей: '+n+' з 8.'); }},
+    {t:'Розклади об’єкти',max:1,
+      steps:['Який це об’єкт: текстовий, графічний чи там є і текст, і малюнок?','Бал — якщо всі 12 правильні.'],
       render:function(el,c){ H.choiceRows(el,c.d,H.shuffle(SORT,c.seed+3).map(function(r){ return {id:r[0],text:r[1],opts:K3}; }),c.save); },
-      check:function(c){ var n=0; SORT.forEach(function(r){ if(c.d[r[0]]===r[2]) n++; }); return [n===12?2:n>=10?1:0,n<12?['Правильно: '+n+' з 12.']:[]]; }},
-    {t:'Зміни властивості',max:2,
-      steps:['Зміни властивості двох об’єктів:','📝 Текст «Кіт»: колір <b>синій</b>, розмір <b>великий</b>, <b>жирний</b>.','🖼 Зірочка: колір <b>жовтий</b>, розмір <b>малий</b>, повернута <b>догори дриґом</b>.','Усі 6 властивостей — 2 бали, 4–5 — 1 бал.'],
-      render:function(el,c){ var D=c.d; ['tc','ts','tb','sc','ss','sr'].forEach(function(k,i){ if(D[k]==null) D[k]=['red','m','n','pink','b','0'][i]; });
-        el.innerHTML='<div class="two3"><div class="obx"><p class="lab3">📝 Текстовий об’єкт</p><div class="pv" id="pt"></div>'+
-          '<p>Колір</p>'+seg(el,c,'tc',TCOL)+'<p>Розмір</p>'+seg(el,c,'ts',[['s','малий'],['m','середній'],['b','великий']])+'<p>Накреслення</p>'+seg(el,c,'tb',[['n','звичайний'],['b','<b>жирний</b>']])+'</div>'+
-          '<div class="obx"><p class="lab3">🖼 Графічний об’єкт</p><div class="pv" id="ps"></div>'+
-          '<p>Колір</p>'+seg(el,c,'sc',SCOL)+'<p>Розмір</p>'+seg(el,c,'ss',[['s','малий'],['m','середній'],['b','великий']])+'<p>Поворот</p>'+seg(el,c,'sr',[['0','⬆ прямо'],['90','➡ на бік'],['180','⬇ догори дриґом']])+'</div></div>';
-        function pv(){ el.querySelector('#pt').innerHTML='<span style="color:'+CMAP[D.tc]+';font-size:'+{s:22,m:40,b:64}[D.ts]+'px;font-weight:'+(D.tb==='b'?900:400)+'">Кіт</span>'; el.querySelector('#ps').innerHTML='<svg viewBox="0 0 100 100" style="width:'+{s:40,m:70,b:100}[D.ss]+'px;transform:rotate('+D.sr+'deg)"><g fill="'+CMAP[D.sc]+'" stroke="#1E2430" stroke-width="2">'+STAR+'</g></svg>'; }
-        pv(); bindSeg(el,c,pv); },
-      check:function(c){ var D=c.d,k=[D.tc==='blue',D.ts==='b',D.tb==='b',D.sc==='yellow',D.ss==='s',D.sr==='180'],n=k.filter(Boolean).length; return [n===6?2:n>=4?1:0,n<6?['Правильних властивостей: '+n+' з 6.']:[]]; }},
-    {t:'Листівка',max:2,
-      steps:['Зроби новорічну листівку — об’єкт, у якому є і малюнок, і текст.','Обери малюнок <b>ялинки</b>, напиши текст <b>З Новим роком!</b> (так само, з великої літери й знаком оклику) і зроби його <b>червоним</b>.','Усі 3 вимоги — 2 бали, 2 — 1 бал.'],
+      check:function(c){ var n=0; SORT.forEach(function(r){ if(c.d[r[0]]===r[2]) n++; }); return one(n===12,'Правильно: '+n+' з 12.'); }},
+    {t:'Чия властивість?',max:1,
+      steps:['Ця властивість буває в тексту, у малюнка чи в обох?','Бал — якщо всі 8 правильні.'],
+      render:function(el,c){ H.choiceRows(el,c.d,H.shuffle(PROPS,c.seed+5).map(function(r){ return {id:r[0],text:'<b>'+r[1]+'</b>',opts:PK}; }),c.save); },
+      check:function(c){ var n=0; PROPS.forEach(function(r){ if(c.d[r[0]]===r[2]) n++; }); return one(n===8,'Правильно: '+n+' з 8.'); }},
+    {t:'Зміни властивості',max:1,
+      steps:['📝 Текст «Кіт»: колір <b>синій</b>, розмір <b>великий</b>, <b>жирний</b>.','🖼 Зірочка: колір <b>жовтий</b>, розмір <b>малий</b>, повернута <b>догори дриґом</b>.'],
+      render:function(el,c){ el.innerHTML=''; propsUI(el,c,'',['red','m','n','pink','b','0']); },
+      check:function(c){ var D=c.d,k=[D.tc==='blue',D.ts==='b',D.tb==='b',D.sc==='yellow',D.ss==='s',D.sr==='180'],n=k.filter(Boolean).length; return one(n===6,'Правильних властивостей: '+n+' з 6.'); }},
+    {t:'Опиши об’єкти',max:1,
+      steps:['Подивись на текст і малюнок і визнач їхні властивості.'],
+      render:function(el,c){ el.innerHTML='<div class="two3"><div class="pv">'+txtP('red','b','b','Сонце')+'</div><div class="pv">'+starP('pink','m','90')+'</div></div><div class="dq"></div>';
+        H.choiceRows(el.querySelector('.dq'),c.d,[{id:'q1',text:'Колір тексту',opts:['червоний','синій','зелений']},{id:'q2',text:'Розмір тексту',opts:['малий','середній','великий']},{id:'q3',text:'Текст жирний?',opts:['так','ні']},{id:'q4',text:'Колір зірочки',opts:['жовтий','рожевий','фіолетовий']},{id:'q5',text:'Розмір зірочки',opts:['малий','середній','великий']},{id:'q6',text:'Як повернута зірочка?',opts:['прямо','на бік','догори дриґом']}],c.save); },
+      check:function(c){ var D=c.d,k=[D.q1===0,D.q2===2,D.q3===0,D.q4===1,D.q5===1,D.q6===1],n=k.filter(Boolean).length; return one(n===6,'Правильно: '+n+' з 6.'); }},
+    {t:'Листівка',max:1,
+      steps:['Зроби новорічну листівку: малюнок <b>ялинки</b>, текст <b>З Новим роком!</b> (так само, з великої літери й знаком оклику), текст <b>червоний</b>.'],
       render:function(el,c){ var D=c.d; if(D.cc==null) D.cc='blue';
         el.innerHTML='<div class="two3"><div><p class="lab3">1. Малюнок</p>'+seg(el,c,'pic',CARD.map(function(x){ return [x[0],x[1]+' '+x[2]]; }))+'<p class="lab3">2. Текст</p><input type="text" data-k="ct" maxlength="30" spellcheck="false" style="width:100%"><p class="lab3">3. Колір тексту</p>'+seg(el,c,'cc',TCOL)+'</div><div class="card4" id="cd"></div></div>';
         var i=el.querySelector('[data-k="ct"]'); i.value=D.ct||'';
         function pv(){ var p=CARD.filter(function(x){ return x[0]===D.pic; })[0]; el.querySelector('#cd').innerHTML='<div class="cpic">'+(p?p[1]:'❔')+'</div><div class="ctx" style="color:'+CMAP[D.cc]+'">'+H.esc(D.ct||'…')+'</div>'; }
         i.oninput=function(){ D.ct=i.value; c.save(); pv(); }; pv(); bindSeg(el,c,pv); },
-      check:function(c){ var D=c.d,k=[D.pic==='tree',String(D.ct||'').replace(/\s+/g,' ').trim()==='З Новим роком!',D.cc==='red'],n=k.filter(Boolean).length,m=[]; if(!k[0]) m.push('Малюнок не той.'); if(!k[1]) m.push('Текст не такий, як треба.'); if(!k[2]) m.push('Колір тексту не червоний.'); return [n===3?2:n===2?1:0,m]; }},
-    {t:'Знайди зайве',max:2,
-      steps:['У кожному рядку одне зайве. Знайди його.','Усі 5 — 2 бали, 4 — 1 бал.'],
+      check:function(c){ var D=c.d,m=[]; if(D.pic!=='tree') m.push('Малюнок не той.'); if(String(D.ct||'').replace(/\s+/g,' ').trim()!=='З Новим роком!') m.push('Текст не такий, як треба.'); if(D.cc!=='red') m.push('Колір тексту не червоний.'); return [m.length?0:1,m]; }},
+    {t:'Підпис до малюнка',max:1,
+      steps:['Під малюнком має бути підпис — текстовий об’єкт. Слова переплуталися. Розстав їх кнопками ↑ ↓, щоб вийшло речення.'],
+      render:function(el,c){ if(!c.d.w) c.d.w=[3,1,4,0,2]; el.innerHTML='<div class="cpic" style="text-align:center">🐈🛋</div><ol class="ord"></ol><p class="note" data-pr></p>'; var ol=el.querySelector('.ord');
+        function draw(){ ol.innerHTML=c.d.w.map(function(i,k){ return '<li><span>'+WORDS[i]+'</span><button type="button" class="btn ghost sm" data-u="'+k+'"'+(k===0?' disabled':'')+'>↑</button><button type="button" class="btn ghost sm" data-dn="'+k+'"'+(k===4?' disabled':'')+'>↓</button></li>'; }).join(''); el.querySelector('[data-pr]').textContent='Зараз: '+c.d.w.map(function(i){ return WORDS[i]; }).join(' ');
+          Array.prototype.forEach.call(ol.querySelectorAll('button'),function(b){ b.onclick=function(){ var k=+(b.getAttribute('data-u')||b.getAttribute('data-dn')),j=b.hasAttribute('data-u')?k-1:k+1,o=c.d.w,t=o[k]; o[k]=o[j]; o[j]=t; c.save(); draw(); }; }); } draw(); },
+      check:function(c){ return one((c.d.w||[]).join()==='0,1,2,3,4','Речення ще не складено.'); }},
+    {t:'Знайди зайве',max:1,
+      steps:['У кожному рядку одне зайве. Знайди його. Бал — якщо всі 5 правильні.'],
       render:function(el,c){ H.choiceRows(el,c.d,ODD.map(function(r,k){ return {id:r.id,text:'Рядок '+(k+1)+':',opts:r.o,order:H.shuffle([0,1,2,3],c.seed+k*11+1)}; }),c.save); },
-      check:function(c){ var n=0; ODD.forEach(function(r){ if(c.d[r.id]===r.a) n++; }); return [n===5?2:n===4?1:0,n<5?['Правильно: '+n+' з 5.']:[]]; }},
-    {t:'Порахуй об’єкти',max:2,bonus:1,
-      steps:['На слайді нижче кілька об’єктів. Порахуй, скільки там текстових і скільки графічних.','Обидва числа — +2, одне — +1.'],
+      check:function(c){ var n=0; ODD.forEach(function(r){ if(c.d[r.id]===r.a) n++; }); return one(n===5,'Правильно: '+n+' з 5.'); }},
+    {t:'Порахуй об’єкти',max:1,
+      steps:['На слайді кілька об’єктів. Порахуй, скільки там текстових і скільки графічних.'],
       render:function(el,c){ el.innerHTML='<div class="sl3"><div class="t1">Мій двір</div><div class="e" style="left:6%;top:30%">🏠</div><div class="e" style="left:30%;top:36%">🌳</div><div class="e" style="left:72%;top:10%">🌞</div><div class="e" style="left:55%;top:52%">🐱</div><div class="e" style="left:78%;top:50%">🌳</div><div class="t2" style="left:5%;top:80%">Тут я живу</div><div class="t2" style="left:52%;top:84%">Мій кіт Мурчик</div></div><div class="nums"><label>📝 Текстових: <input type="text" inputmode="numeric" data-k="nt" maxlength="2"></label><label>🖼 Графічних: <input type="text" inputmode="numeric" data-k="ng" maxlength="2"></label></div>';
         ['nt','ng'].forEach(function(k){ var i=el.querySelector('[data-k="'+k+'"]'); i.value=c.d[k]||''; i.oninput=function(){ c.d[k]=i.value.replace(/\D/g,''); c.save(); }; }); },
-      check:function(c){ var n=(c.d.nt==='3'?1:0)+(c.d.ng==='5'?1:0); return [n,n<2?['Правильних чисел: '+n+' з 2.']:[]]; }},
-    {t:'Який файл?',max:2,bonus:1,
-      steps:['За назвою файлу визнач, який у ньому об’єкт.','Усі 6 — +2, 5 — +1.'],
+      check:function(c){ return one(c.d.nt==='3'&&c.d.ng==='5','Не обидва числа правильні.'); }},
+    {t:'Який файл?',max:1,bonus:1,
+      steps:['За назвою файлу визнач, який у ньому об’єкт. Усі 6 — +1.'],
       render:function(el,c){ H.choiceRows(el,c.d,FILES.map(function(r){ return {id:r[0],text:'<span class="mono">'+r[1]+'</span>',opts:FT}; }),c.save); },
-      check:function(c){ var n=0; FILES.forEach(function(r){ if(c.d[r[0]]===r[2]) n++; }); return [n===6?2:n===5?1:0,n<6?['Правильно: '+n+' з 6.']:[]]; }}
+      check:function(c){ var n=0; FILES.forEach(function(r){ if(c.d[r[0]]===r[2]) n++; }); return one(n===6,'Правильно: '+n+' з 6.'); }},
+    {t:'Зроби так само',max:1,bonus:1,
+      steps:['Ліворуч — зразок. Зміни властивості тексту й зірочки праворуч так, щоб вони стали точно як на зразку.'],
+      render:function(el,c){ el.innerHTML='<p class="lab3">Зразок:</p><div class="two3"><div class="pv">'+txtP(SAMPLE.tc,SAMPLE.ts,SAMPLE.tb,'Кіт')+'</div><div class="pv">'+starP(SAMPLE.sc,SAMPLE.ss,SAMPLE.sr)+'</div></div><p class="lab3" style="margin-top:14px">Твої об’єкти:</p>'; propsUI(el,c,'z',['red','m','n','yellow','m','0']); },
+      check:function(c){ var D=c.d,n=['tc','ts','tb','sc','ss','sr'].filter(function(k){ return D['z'+k]===SAMPLE[k]; }).length; return one(n===6,'Збігається властивостей: '+n+' з 6.'); }},
+    {t:'Об’єкти навколо',max:1,bonus:1,
+      steps:['Який це об’єкт: текстовий, графічний, звуковий чи відео? Усі 8 — +1.'],
+      render:function(el,c){ H.choiceRows(el,c.d,H.shuffle(LIFE,c.seed+13).map(function(r){ return {id:r[0],text:r[1],opts:LT}; }),c.save); },
+      check:function(c){ var n=0; LIFE.forEach(function(r){ if(c.d[r[0]]===r[2]) n++; }); return one(n===8,'Правильно: '+n+' з 8.'); }},
+    {t:'Надрукуй підпис',max:1,bonus:1,
+      steps:['Надрукуй підпис до малюнка точно так: <b>Мій кіт Мурчик спить.</b> Обери для нього <b>зелений</b> колір і <b>великий</b> розмір.'],
+      render:function(el,c){ var D=c.d; if(!D.pc) D.pc='red'; if(!D.ps) D.ps='s'; el.innerHTML='<div class="two3"><div><input type="text" data-k="pt" maxlength="40" spellcheck="false" style="width:100%"><p class="lab3">Колір</p>'+seg(el,c,'pc',TCOL)+'<p class="lab3">Розмір</p>'+seg(el,c,'ps',[['s','малий'],['m','середній'],['b','великий']])+'</div><div class="card4"><div class="cpic">🐈</div><div data-pv></div></div></div>';
+        var i=el.querySelector('[data-k="pt"]'); i.value=D.pt||''; function pv(){ el.querySelector('[data-pv]').innerHTML=txtP(D.pc,D.ps,'n',H.esc(D.pt||'…')); } i.oninput=function(){ D.pt=i.value; c.save(); pv(); }; pv(); bindSeg(el,c,pv); },
+      check:function(c){ var D=c.d,m=[]; if(String(D.pt||'').replace(/\s+/g,' ').trim()!=='Мій кіт Мурчик спить.') m.push('Текст не такий, як треба.'); if(D.pc!=='green') m.push('Колір не зелений.'); if(D.ps!=='b') m.push('Розмір не великий.'); return [m.length?0:1,m]; }}
   ];
 
 
@@ -265,10 +305,10 @@ details.remind div{margin-top:6px}
     $('task').innerHTML=h;
     t.render($('area'),ctx(n));
     $('chk').addEventListener('click',function(){
-      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=Math.floor(t.max/2), pen=t.nopen?0:Math.min(cap,Math.max(0,f-1)), p=Math.max(0,raw-pen);
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
       if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
       if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
-      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-1)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Перша помилка — без штрафу. Кожна наступна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
       if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
       else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
       else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
@@ -281,7 +321,7 @@ details.remind div{margin-top:6px}
     var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
     h+='<h2 style="margin:0 0 4px">Результат практичної роботы</h2>'.replace('роботы','роботи');
     h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
-    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 10, 11 і 12 — тільки з бонусом</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
     h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
     $('resultBox').innerHTML=h;
     $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });
