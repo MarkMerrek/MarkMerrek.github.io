@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Робот за стрілочками</title>
+<style>
+:root{--bg:#EEF3FA;--surface:#FFFFFF;--surface-2:#E3EAF4;--ink:#1F2433;--muted:#6B7385;--line:#D0D9E6;--accent:#3B5BDB;--ok:#2F9E44;--bad:#E03131;--cell:#F8FAFD;--rock:#C9CED8;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141822;--surface:#1E2330;--surface-2:#2A3142;--ink:#EEF1F7;--muted:#9AA3B5;--line:#353D50;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--cell:#232A3A;--rock:#4A5268;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141822;--surface:#1E2330;--surface-2:#2A3142;--ink:#EEF1F7;--muted:#9AA3B5;--line:#353D50;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--cell:#232A3A;--rock:#4A5268;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{max-width:1000px;margin:0 auto;padding:14px 16px 30px}
+h1{font-size:clamp(30px,5vw,44px);text-align:center;margin:8px 0 4px}
+.sub{text-align:center;color:var(--muted);font-size:18px;margin:0 0 16px}
+.sec{margin:18px 0 8px;font-size:22px;font-weight:800;display:flex;gap:10px;align-items:center}
+.sec span{font-size:28px}
+.lvl{display:flex;flex-wrap:wrap;gap:10px}
+.lb{border:0;border-radius:18px;background:var(--surface);box-shadow:0 2px 0 var(--line);width:86px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:30px;font-weight:900}
+.lb small{font-size:15px;min-height:18px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{border:0;background:var(--surface);border-radius:14px;width:56px;height:56px;font-size:28px;font-weight:900;box-shadow:0 2px 0 var(--line);flex:none}
+.top h2{margin:0;font-size:24px;flex:1}
+.lim{font-size:18px;font-weight:800;color:var(--muted)}
+.lim.over{color:var(--bad)}
+.play{display:flex;flex-direction:column;align-items:center;gap:12px}
+.board{position:relative;display:grid;gap:4px;padding:6px;background:var(--surface-2);border-radius:16px}
+.cell{background:var(--cell);border-radius:10px;display:grid;place-items:center;line-height:1}
+.cell.rock{background:var(--rock)}
+.bot{position:absolute;display:grid;place-items:center;transition:transform .3s ease;pointer-events:none;line-height:1}
+.bot.bump{animation:bump .35s}
+@keyframes bump{0%,100%{translate:0 0}25%{translate:-6px 0}75%{translate:6px 0}}
+.prog{display:flex;flex-wrap:wrap;gap:8px;min-height:84px;width:min(100%,900px);background:var(--surface);border:3px dashed var(--line);border-radius:18px;padding:10px;align-items:center}
+.prog .hint{color:var(--muted);font-size:18px;padding:0 8px}
+.blk{position:relative;border:0;width:62px;height:62px;border-radius:14px;background:var(--accent);color:#fff;font-size:34px;font-weight:900;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.blk.now{outline:4px solid #FCC419;outline-offset:2px}
+.blk b{position:absolute;right:-6px;top:-8px;background:#F76707;color:#fff;border-radius:999px;font-size:16px;min-width:28px;height:28px;display:grid;place-items:center;padding:0 6px;border:2px solid var(--surface)}
+.pad{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.ar{border:0;width:84px;height:84px;border-radius:20px;background:var(--surface);box-shadow:0 3px 0 var(--line);font-size:46px;display:grid;place-items:center}
+.ar:active{transform:scale(.95)}
+.act{border:0;height:84px;border-radius:20px;padding:0 22px;font-size:30px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.go{background:var(--ok);color:#fff;min-width:120px}
+.del{background:var(--surface)}
+.msg{font-size:22px;font-weight:800;min-height:30px;text-align:center}
+.msg.bad{color:var(--bad)}
+.tip{color:var(--muted);font-size:17px;text-align:center;max-width:700px}
+.win{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:5}
+.win>div{background:var(--surface);border-radius:28px;padding:26px 34px;text-align:center;display:grid;gap:12px;justify-items:center}
+.win .big{font-size:84px;line-height:1}
+.win .st{font-size:46px}
+.btn{border:0;border-radius:18px;background:var(--accent);color:#fff;font-size:24px;font-weight:800;padding:14px 30px}
+.btn.gh{background:var(--surface-2);color:var(--ink)}
+.tog{display:block;margin:22px auto 0;border:1px solid var(--line);background:none;border-radius:12px;padding:8px 14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+  var LV=[{"s": "Перші кроки", "r": ["R...G"], "lim": null, "par": 4, "steps": 4, "runs": 1}, {"s": "Перші кроки", "r": ["G", ".", ".", "R"], "lim": null, "par": 3, "steps": 3, "runs": 1}, {"s": "Перші кроки", "r": ["R....", ".....", "....G"], "lim": null, "par": 6, "steps": 6, "runs": 2}, {"s": "Перші кроки", "r": ["....G", ".....", ".....", "R...."], "lim": null, "par": 7, "steps": 7, "runs": 2}, {"s": "Перші кроки", "r": ["G....", ".....", ".....", ".....", "....R"], "lim": null, "par": 8, "steps": 8, "runs": 2}, {"s": "Обійди камені", "r": ["R.#.G", "....."], "lim": null, "par": 6, "steps": 6, "runs": 4}, {"s": "Обійди камені", "r": [".....", "R.#.G", "....."], "lim": null, "par": 6, "steps": 6, "runs": 4}, {"s": "Обійди камені", "r": ["R#...", ".#.#.", "...#G"], "lim": null, "par": 10, "steps": 10, "runs": 5}, {"s": "Обійди камені", "r": ["R....", "####.", "G...."], "lim": null, "par": 10, "steps": 10, "runs": 3}, {"s": "Обійди камені", "r": ["R.#..", "..#.#", "#...#", "..#.G"], "lim": null, "par": 7, "steps": 7, "runs": 6}, {"s": "Обійди камені", "r": ["G.#...", ".##.#.", "....#.", "#.#...", "R...#."], "lim": null, "par": 6, "steps": 6, "runs": 4}, {"s": "Збери батарейки", "r": ["R.B.G"], "lim": null, "par": 4, "steps": 4, "runs": 1}, {"s": "Збери батарейки", "r": ["R...B", ".....", "G...."], "lim": null, "par": 10, "steps": 10, "runs": 3}, {"s": "Збери батарейки", "r": ["B...R", ".#.#.", "G...B"], "lim": null, "par": 10, "steps": 10, "runs": 4}, {"s": "Збери батарейки", "r": ["R.#.B", ".B#..", "...#G", "B...."], "lim": null, "par": 14, "steps": 14, "runs": 7}, {"s": "Збери батарейки", "r": ["B.....", "#.###.", "R..B#G", "###..#", "B....."], "lim": null, "par": 25, "steps": 25, "runs": 10}, {"s": "Повторюй", "r": ["R......G"], "lim": 1, "par": 1, "steps": 7, "runs": 1}, {"s": "Повторюй", "r": ["R......", ".......", ".......", ".......", "......G"], "lim": 2, "par": 2, "steps": 10, "runs": 2}, {"s": "Повторюй", "r": ["G.....", "......", "......", "......", "......", "R....."], "lim": 1, "par": 1, "steps": 5, "runs": 1}, {"s": "Повторюй", "r": ["R....#", "####.#", "G....#"], "lim": 3, "par": 3, "steps": 10, "runs": 3}, {"s": "Повторюй", "r": ["R......", "#####..", ".......", ".......", "G......"], "lim": 3, "par": 3, "steps": 14, "runs": 3}, {"s": "Повторюй", "r": ["R...#....", "###.#.##.", "....#..#.", "#.###..#.", "#......#G"], "lim": 8, "par": 8, "steps": 24, "runs": 8}, {"s": "Майстер", "r": ["R.....B", "######.", "B......", ".######", "......G"], "lim": null, "par": 22, "steps": 22, "runs": 5}, {"s": "Майстер", "r": ["R........", ".........", ".........", "........G"], "lim": 2, "par": 2, "steps": 11, "runs": 2}, {"s": "Майстер", "r": ["R...#...", "###.#.#.", "....#.#.", ".####.#.", "......#G"], "lim": null, "par": 25, "steps": 25, "runs": 8}, {"s": "Майстер", "r": ["G######", "......#", "#####.#", "R.....#"], "lim": 4, "par": 4, "steps": 13, "runs": 4}, {"s": "Майстер", "r": ["B.....B", "..###..", "..#R#..", "..#.#..", "B.....G"], "lim": null, "par": 19, "steps": 19, "runs": 5}];
+  var app=document.getElementById('app');
+  var ARR={U:'⬆️',D:'⬇️',L:'⬅️',R:'➡️'}, DIR={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]};
+  var SEC={'Перші кроки':'👣','Обійди камені':'🪨','Збери батарейки':'🔋','Повторюй':'🔁','Майстер':'🏆'};
+  var ST={}; try{ ST=JSON.parse(localStorage.getItem('robot-arrows-v1')||'{}')||{}; }catch(e){ ST={}; }
+  function save(){ try{ localStorage.setItem('robot-arrows-v1',JSON.stringify(ST)); }catch(e){} }
+  function stars(n){ return n?'⭐'.repeat(n):''; }
+  function home(){
+    var h='<div class="scr"><h1>🤖 Робот за стрілочками</h1><p class="sub">Склади зі стрілочок дорогу для робота до зірки ⭐ і натисни ▶</p>',last='';
+    LV.forEach(function(l,i){ if(l.s!==last){ if(last) h+='</div>'; h+='<div class="sec"><span>'+SEC[l.s]+'</span>'+l.s+'</div><div class="lvl">'; last=l.s; } h+='<button class="lb" data-i="'+i+'">'+(i+1)+'<small>'+stars(ST[i])+'</small></button>'; });
+    h+='</div><button class="tog" id="th">🌗 світла / темна</button></div>'; app.innerHTML=h;
+    app.querySelectorAll('.lb').forEach(function(b){ b.onclick=function(){ play(+b.getAttribute('data-i')); }; });
+    document.getElementById('th').onclick=function(){ var d=document.documentElement,dark=d.getAttribute('data-theme')==='dark'||(!d.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme: dark)').matches); d.setAttribute('data-theme',dark?'light':'dark'); };
+  }
+  function play(i){
+    var L=LV[i],R=L.r,h=R.length,w=R[0].length,loop=!!L.lim,prog=[],running=false,start,bats=[],goal;
+    R.forEach(function(r,y){ r.split('').forEach(function(ch,x){ if(ch==='R') start=[x,y]; if(ch==='G') goal=[x,y]; if(ch==='B') bats.push([x,y]); }); });
+    app.innerHTML='<div class="scr"><div class="top"><button class="back" id="bk">‹</button><h2>'+SEC[L.s]+' Рівень '+(i+1)+'</h2>'+(loop?'<span class="lim" id="lim"></span>':'')+'</div><div class="play"><div class="board" id="bd"></div>'+
+      (bats.length?'<div class="tip">Спершу збери всі батарейки 🔋, потім — до зірки ⭐</div>':'')+(loop?'<div class="tip">Блоків можна не більше <b>'+L.lim+'</b>. Торкнись блока в програмі — він повториться ×2, ×3…</div>':'')+
+      '<div class="prog" id="pg"></div><div class="pad">'+['L','U','D','R'].map(function(d){ return '<button class="ar" data-d="'+d+'">'+ARR[d]+'</button>'; }).join('')+'<button class="act del" id="bs">⌫</button><button class="act del" id="cl">🗑</button><button class="act go" id="go">▶</button></div><div class="msg" id="ms"></div></div></div>';
+    document.getElementById('bk').onclick=home;
+    var bd=document.getElementById('bd'),pg=document.getElementById('pg'),ms=document.getElementById('ms');
+    var cs=Math.floor(Math.min((Math.min(window.innerWidth,1000)-60)/w,(window.innerHeight-420)/h,96)); cs=Math.max(44,cs);
+    bd.style.gridTemplateColumns='repeat('+w+','+cs+'px)'; bd.style.gridAutoRows=cs+'px';
+    var left;
+    function drawBoard(){ bd.innerHTML=R.map(function(r,y){ return r.split('').map(function(ch,x){ var e=ch==='#'?'🪨':ch==='G'?'⭐':(ch==='B'&&left.some(function(b){ return b[0]===x&&b[1]===y; }))?'🔋':''; return '<div class="cell'+(ch==='#'?' rock':'')+'" style="font-size:'+Math.round(cs*.6)+'px">'+e+'</div>'; }).join(''); }).join('')+'<div class="bot" id="bot" style="width:'+cs+'px;height:'+cs+'px;font-size:'+Math.round(cs*.7)+'px">🤖</div>'; }
+    function place(p,anim){ var b=document.getElementById('bot'); if(!anim) b.style.transition='none'; b.style.transform='translate('+(6+p[0]*(cs+4))+'px,'+(6+p[1]*(cs+4))+'px)'; if(!anim){ b.offsetWidth; b.style.transition=''; } }
+    function reset(){ left=bats.slice(); drawBoard(); place(start,false); ms.textContent=''; ms.className='msg'; }
+    function drawProg(cur){ pg.innerHTML=prog.length?prog.map(function(b,k){ return '<button class="blk'+(k===cur?' now':'')+'" data-k="'+k+'">'+ARR[b.d]+(loop&&b.n>1?'<b>×'+b.n+'</b>':'')+'</button>'; }).join(''):'<span class="hint">Тут з’явиться програма. Натискай стрілочки внизу 👇</span>';
+      if(loop){ var l=document.getElementById('lim'); l.textContent='Блоків: '+prog.length+' / '+L.lim; l.className='lim'+(prog.length>L.lim?' over':''); pg.querySelectorAll('.blk').forEach(function(x){ x.onclick=function(){ if(running) return; var b=prog[+x.getAttribute('data-k')]; b.n=b.n>=9?1:b.n+1; reset(); drawProg(); }; }); } }
+    app.querySelectorAll('.ar').forEach(function(b){ b.onclick=function(){ if(running) return; var d=b.getAttribute('data-d'); if(prog.length>=40) return; prog.push({d:d,n:1}); reset(); drawProg(); }; });
+    document.getElementById('bs').onclick=function(){ if(running) return; prog.pop(); reset(); drawProg(); };
+    document.getElementById('cl').onclick=function(){ if(running) return; prog=[]; reset(); drawProg(); };
+    document.getElementById('go').onclick=function(){ if(running||!prog.length) return;
+      if(loop&&prog.length>L.lim){ ms.textContent='Забагато блоків! Можна '+L.lim+'. Торкнись блока, щоб він повторився.'; ms.className='msg bad'; return; }
+      reset(); running=true; var steps=[]; prog.forEach(function(b,k){ for(var j=0;j<b.n;j++) steps.push([b.d,k]); }); var p=start.slice(),s=0;
+      function stepF(){ if(s>=steps.length){ running=false; drawProg(); ms.textContent=left.length?'Ще не всі батарейки зібрано 🔋':'Робот не дійшов до зірки. Спробуй ще!'; ms.className='msg bad'; return; }
+        var d=DIR[steps[s][0]]; drawProg(steps[s][1]); var nx=p[0]+d[0],ny=p[1]+d[1];
+        if(nx<0||ny<0||nx>=w||ny>=h||R[ny][nx]==='#'){ var b=document.getElementById('bot'); b.classList.remove('bump'); b.offsetWidth; b.classList.add('bump'); running=false; ms.textContent=(nx<0||ny<0||nx>=w||ny>=h)?'💥 Ой! Там край поля.':'💥 Ой! Камінь.'; ms.className='msg bad'; setTimeout(function(){ drawProg(); },400); return; }
+        p=[nx,ny]; place(p,true); var bi=-1; left.forEach(function(q,j){ if(q[0]===nx&&q[1]===ny) bi=j; }); if(bi>=0){ left.splice(bi,1); setTimeout(function(){ var c=bd.children[ny*w+nx]; if(c) c.textContent=''; },250); }
+        s++;
+        if(nx===goal[0]&&ny===goal[1]&&!left.length){ running=false; setTimeout(function(){ won(); },380); return; }
+        setTimeout(stepF,380); }
+      setTimeout(stepF,150); };
+    function won(){ var n=prog.length<=L.par?3:2; if(!loop){ var tot=0; prog.forEach(function(b){ tot+=b.n; }); n=tot<=L.steps?3:2; } if((ST[i]||0)<n){ ST[i]=n; save(); }
+      var d=document.createElement('div'); d.className='win'; d.innerHTML='<div><span class="big">🎉</span><span class="st">'+stars(n)+'</span>'+(n<3?'<span class="tip">'+(loop?'Можна ще менше блоків!':'Є коротша дорога!')+'</span>':'')+(i<LV.length-1?'<button class="btn" id="wn">Далі ▶</button>':'<b style="font-size:26px">Усі рівні пройдено! 🏆</b>')+'<button class="btn gh" id="wa">Ще раз</button></div>'; document.body.appendChild(d);
+      var wn=d.querySelector('#wn'); if(wn) wn.onclick=function(){ d.remove(); play(i+1); }; d.querySelector('#wa').onclick=function(){ d.remove(); reset(); drawProg(); }; }
+    reset(); drawProg();
+  }
+  home();
+  window.__r={LV:LV};
+})();
+</script>
+</body>
+</html>
