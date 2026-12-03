@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дрон-доставка · STEM 7 клас</title>
+<style>
+:root{
+  --bg:#F3F6FA; --surface:#FFFFFF; --surface-2:#E9EEF5; --ink:#141922; --ink-2:#3D4656; --muted:#667085;
+  --line:#D5DCE6; --line-strong:#BBC5D3; --accent:#2D58B8; --accent-soft:#E2EAF8;
+  --ok:#14804F; --ok-soft:#DDF3E8; --bad:#B23A3A; --bad-soft:#F8E1E1; --warm:#8A570F; --warm-soft:#F6EAD6;
+  --shadow:0 1px 2px rgba(20,25,34,.05),0 8px 24px -16px rgba(20,25,34,.35); color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+    --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+    --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+  --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+  --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:22px 0 10px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:4px 0 0;letter-spacing:-.01em}
+.who{text-align:right;font-size:15px;color:var(--ink-2)}
+.who b{font-size:24px;color:var(--ink)}
+.who small{display:block;font-size:12.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.start{max-width:600px;margin:28px auto;display:grid;gap:14px}
+.start h2{margin:0;font-size:22px}
+.start label{display:grid;gap:6px;font-weight:600}
+input[type=text],select{background:var(--surface);border:2px solid var(--line-strong);border-radius:10px;padding:10px 12px;font-size:17px}
+input[type=text]:focus,select:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.btn{appearance:none;border:2px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.pen{color:var(--warm);font-weight:600;margin:8px 0 0;font-size:15px}
+.err{color:var(--bad);font-weight:600;min-height:1.3em}
+.note{color:var(--muted);font-size:15px}
+.intro{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+.intro h3{margin:0 0 6px;font-size:16px}
+.intro p{margin:0 0 6px}.intro p:last-child{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tab{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tab .pt{font-size:13px;color:var(--muted);font-weight:600}
+.tab.full .pt{color:var(--ok)}
+.tab.bonus{border-style:dashed}
+.tabsep{align-self:center;font-size:13px;font-weight:700;color:var(--muted);padding:0 4px 0 10px;border-left:2px solid var(--line-strong);margin-left:4px}
+.task h2{margin:0 0 6px;font-size:21px}
+.task h2 .note{font-size:14px;font-weight:600}
+.task ol.steps{margin:6px 0 12px;padding-left:22px}
+.task ol.steps li{margin:3px 0}
+details.remind{margin:0 0 12px;background:var(--warm-soft);border-radius:10px;padding:8px 12px}
+details.remind summary{cursor:pointer;font-weight:700;color:var(--warm)}
+details.remind div{margin-top:6px}
+.area{margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.feedback{margin-top:12px;border-radius:10px;padding:10px 14px;font-weight:600}
+.feedback:empty{display:none}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.part{background:var(--warm-soft);color:var(--ink)}
+.feedback ul{margin:6px 0 0;padding-left:20px;font-weight:500}
+/* common widgets */
+.q{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0}
+.q > p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:15.5px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.res{width:100%;border-collapse:collapse;margin:10px 0}
+.res td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.res td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.res td[colspan]{white-space:normal;text-align:left}
+.big{font-size:64px;font-weight:800;line-height:1}
+.bottom{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.confirm{display:inline-flex;gap:8px;align-items:center}
+.dr{display:grid;gap:10px}
+.dcv{width:100%;border-radius:12px;border:2px solid var(--line-strong);display:block}
+.gau{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.gau div{background:var(--surface-2);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
+.gau span{font-size:13px;color:var(--muted);font-weight:600}
+.gau b{font-size:22px;font-variant-numeric:tabular-nums}
+.gau b.sm{font-size:15px}
+.fb{display:block;height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:6px}
+.fb i{display:block;height:100%;background:#3FA34D;width:100%}
+.ins{display:flex;flex-wrap:wrap;gap:10px 18px}
+.ins label{display:flex;gap:8px;align-items:center;font-weight:700}
+.ins input{width:84px;font-size:18px;padding:6px 8px}
+.out{min-height:26px;font-size:17px}
+.out .good{color:var(--ok);font-weight:800} .out .bad{color:var(--bad);font-weight:800} .out .warn{color:var(--warm);font-weight:700}
+.lg{border-collapse:collapse;font-size:15px}
+.lg th,.lg td{padding:3px 10px;border-bottom:1px solid var(--line);text-align:left}
+.lg th{color:var(--muted);font-size:13px;font-weight:600}
+.fm{font-family:ui-monospace,Consolas,monospace;background:var(--surface-2);border-radius:6px;padding:1px 6px}
+.gr7{max-width:360px;background:#fff;border:2px solid var(--line-strong);border-radius:8px}
+
+@media print{.tabs,.bottom{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="kicker">STEM-освіта · 7 клас · служба доставки</div><h1>Дрон-доставка</h1></div>
+    <div class="who" id="who" hidden></div>
+  </header>
+
+  <section class="card start" id="startBox" hidden>
+    <h2>Початок</h2>
+    <div class="intro"><h3>Дрон-доставка</h3><p>Ти — диспетчер служби доставки дронами. Задаєш швидкість, рахуєш час, враховуєш вітер і заряд батареї.</p><p><b>9 основних місій — по 1 балу</b>, разом не більше 9. 10, 11 і 12 — тільки з бонусними ★. Спроб скільки завгодно.</p></div>
+    <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
+    <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
+      <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
+    <div class="err" id="startErr"></div>
+    <div><button class="btn" type="button" id="startGo">Почати</button></div>
+    <p class="note" style="margin:0">Робота зберігається на цьому комп'ютері. Урок перервали? Наступного разу введи те саме ім'я — продовжиш з того ж місця.</p>
+  </section>
+
+  <div id="work" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <section class="card task" id="task" aria-live="polite"></section>
+  </div>
+
+  <section class="card" id="resultBox" hidden></section>
+
+  <div class="bottom">
+    <button class="btn ghost sm" type="button" id="other" hidden>Інший учень</button>
+    <button class="btn ghost sm" type="button" id="restart" hidden>Почати заново</button>
+    <span class="confirm" id="ask" hidden><span>Усі бали цього учня зітруться. Точно?</span>
+      <button class="btn sm" type="button" id="askYes" style="background:var(--bad);border-color:var(--bad)">Так</button>
+      <button class="btn ghost sm" type="button" id="askNo">Ні</button></span>
+    <button class="btn ghost sm" type="button" id="theme" style="margin-left:auto">Світла / темна</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='stem7-dron-v1', GRADE='7';
+  var $=function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  /* choose-one rows: rows=[{id,text,opts:[..]}]; answer saved in d[id] */
+  function choiceRows(el,d,rows,save){
+    el.innerHTML=rows.map(function(r){ var ord=r.order||r.opts.map(function(_,i){ return i; }); return '<div class="q"><p>'+r.text+'</p><div class="opts">'+ord.map(function(i){ var o=r.opts[i]; return '<button type="button" class="opt" data-r="'+r.id+'" data-i="'+i+'" aria-pressed="'+(d[r.id]===i)+'">'+o+'</button>'; }).join('')+'</div></div>'; }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('.opt'),function(b){ b.addEventListener('click',function(){ var r=b.getAttribute('data-r'); d[r]=+b.getAttribute('data-i'); save(); Array.prototype.forEach.call(el.querySelectorAll('.opt[data-r="'+r+'"]'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); }); });
+  }
+  function countRight(d,rows,key){ var n=0; rows.forEach(function(r){ if(d[r.id]===key[r.id]) n++; }); return n; }
+  var H={esc:esc,shuffle:shuffle,choiceRows:choiceRows,countRight:countRight};
+
+  /* ===== Дрон-доставка: рушій ===== */
+  function cons(v){ return 0.2+0.02*v*v; }
+  function fx(x,n){ return (Math.round(x*Math.pow(10,n||1))/Math.pow(10,n||1)).toString().replace('.',','); }
+  function num(v){ v=String(v==null?'':v).replace(',','.'); return v===''?NaN:+v; }
+  /* cfg: legs:[{s,w,dir,v:'key'|number}], ins:[{k,lab,unit,min,max}], other, end:{ic}, mode:'u'|'a', a, vmax, brake... ; onDone(res) */
+  function drone(el,c,cfg){
+    var d=c.d; if(!d.in) d.in={}; if(!d.log) d.log=[];
+    var h='<div class="dr"><canvas class="dcv"></canvas><div class="gau"><div><span>Час</span><b data-o="t">0,0 с</b></div><div><span>Швидкість</span><b data-o="v">0,0 м/с</b></div>'+(cfg.mode==='a'?'<div><span>Відстань до цілі</span><b data-o="r">—</b></div>':'<div><span>Батарея</span><i class="fb"><i data-o="e"></i></i><b data-o="ep" class="sm">100 %</b></div>')+'</div>'+
+      '<div class="ins">'+cfg.ins.map(function(x){ return '<label>'+x.lab+' <input type="text" inputmode="decimal" data-k="'+x.k+'" maxlength="6" value="'+H.esc(d.in[x.k]==null?'':d.in[x.k])+'"> '+x.unit+'</label>'; }).join('')+'</div>'+
+      '<div class="row"><button type="button" class="btn" data-x="go">🚁 Старт</button></div><div class="out" aria-live="polite"></div><div class="lg2"></div></div>';
+    el.innerHTML=h; var cv=el.querySelector('.dcv'),out=el.querySelector('.out'),raf=null,anim=null;
+    Array.prototype.forEach.call(el.querySelectorAll('input[data-k]'),function(x){ x.oninput=function(){ d.in[x.getAttribute('data-k')]=x.value; c.save(); }; });
+    var X0=0,pts=[0]; cfg.legs.forEach(function(L){ pts.push(pts[pts.length-1]+L.s*(L.dir||1)); }); var xmin=Math.min.apply(null,pts.concat(cfg.other&&cfg.other.x0!=null?[cfg.other.x0]:[])),xmax=Math.max.apply(null,pts.concat(cfg.other&&cfg.other.x0!=null?[cfg.other.x0]:[]));
+    function V(L){ return typeof L.v==='number'?L.v:num(d.in[L.v]); }
+    function sim(){ /* returns {segs:[{t0,t1,x0,x1,v,gs}], T, E, err} */
+      var t=0,x=0,E=0,segs=[];
+      if(cfg.mode==='a') return simA();
+      for(var i=0;i<cfg.legs.length;i++){ var L=cfg.legs[i],v=V(L); if(isNaN(v)||v<=0||v>25) return {err:'Впиши швидкість від 1 до 25 м/с.'}; var gs=v+(L.w||0)*(L.dir||1); if(gs<=0.05) return {err:'Проти такого вітру дрон стоїть на місці — потрібна більша швидкість.'}; var dt=L.s/gs; segs.push({t0:t,t1:t+dt,x0:x,x1:x+L.s*(L.dir||1),v:v,gs:gs}); E+=dt*cons(v); t+=dt; x+=L.s*(L.dir||1); }
+      return {segs:segs,T:t,E:E}; }
+    function simA(){ var t=0,x=0,segs=[],stops=[],tr=[];
+      for(var i=0;i<cfg.legs.length;i++){ var L=cfg.legs[i],a=typeof L.a==='number'?L.a:num(d.in[L.a]),vm=typeof L.vmax==='number'?L.vmax:num(d.in[L.vmax]),br=typeof L.brake==='number'?L.brake:num(d.in[L.brake]),v=L.v0||0; if(L.fa) a=L.fa(d.in);
+        if(isNaN(a)||a<=0||a>20) return {err:'Перевір прискорення.'}; if(isNaN(vm)||vm<=0||vm>40) return {err:'Впиши максимальну швидкість (до 40 м/с).'}; if(isNaN(br)||br<0||br>L.s) return {err:'Відстань гальмування має бути від 0 до '+L.s+' м.'};
+        var p=0,dt=0.01,braking=false,tt=0; tr.push([t,x,0]);
+        while(tt<120){ var rem=L.s-p; if(!braking&&rem<=br) braking=true; if(braking){ v-=a*dt; if(v<=0){ v=0; break; } } else { v=Math.min(vm,v+a*dt); } p+=v*dt; tt+=dt; if(Math.round(tt/dt)%5===0) tr.push([t+tt,x+p,v]); }
+        stops.push({err:p-L.s,t:tt}); t+=tt; x+=p; tr.push([t,x,0]); }
+      return {tr:tr,T:t,stops:stops,a:true}; }
+    function W(){ return cv.clientWidth||600; }
+    function draw(pos,now,other){ var w=W(),hh=170,dpr=window.devicePixelRatio||1; cv.width=w*dpr; cv.height=hh*dpr; cv.style.height=hh+'px'; var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+      var pad=34,X=function(v){ return pad+(v-xmin)/(xmax-xmin||1)*(w-2*pad); },yl=110;
+      g.fillStyle='#DCEFFD'; g.fillRect(0,0,w,hh); g.fillStyle='#9BCF7A'; g.fillRect(0,yl+18,w,hh-yl-18);
+      g.strokeStyle='#5C6B80'; g.setLineDash([6,5]); g.lineWidth=2; g.beginPath(); g.moveTo(X(xmin),yl); g.lineTo(X(xmax),yl); g.stroke(); g.setLineDash([]);
+      g.font='13px system-ui'; g.textAlign='center'; g.fillStyle='#1E2430';
+      var x=0; cfg.legs.forEach(function(L,i){ var x2=x+L.s*(L.dir||1),m=(X(x)+X(x2))/2; if((L.dir||1)<0){ x=x2; return; } g.fillText(L.s+' м',m,yl+36); if(L.w){ g.font='bold 14px system-ui'; g.fillStyle='#2D58B8'; g.fillText((L.w>0?'💨 →':'← 💨')+' '+Math.abs(L.w)+' м/с',m,30+(i%2)*18); g.font='13px system-ui'; g.fillStyle='#1E2430'; } x=x2; });
+      pts.forEach(function(p,i){ g.fillStyle='#1E2430'; g.beginPath(); g.arc(X(p),yl,4,0,7); g.fill(); });
+      g.font='26px system-ui'; g.fillText('🏠',X(0),yl+28); var last=pts[pts.length-1]; g.fillText(cfg.end||'📦',X(cfg.endX!=null?cfg.endX:last),yl+28);
+      if(cfg.marks) cfg.marks.forEach(function(m){ g.font='20px system-ui'; g.fillText(m[1],X(m[0]),yl+28); g.font='12px system-ui'; g.fillText(m[2]||'',X(m[0]),yl+46); });
+      if(other!=null){ g.font='28px system-ui'; g.fillText(cfg.other.ic||'🚁',X(other),yl-14); }
+      g.font='30px system-ui'; g.fillText('🚁',X(pos),yl-(other!=null?34:14));
+      g.font='bold 13px system-ui'; g.textAlign='left'; g.fillStyle='#1E2430'; g.fillText('t = '+fx(now||0)+' с',8,16); }
+    function otherAt(t){ var o=cfg.other; if(!o) return null; var tt=t+(o.delay||0); if(tt<0) return o.x0; return o.x0+o.v*tt*(o.dir||1); }
+    function setG(t,v,E,r){ el.querySelector('[data-o="t"]').textContent=fx(t)+' с'; el.querySelector('[data-o="v"]').textContent=fx(v)+' м/с'; if(cfg.mode==='a'){ el.querySelector('[data-o="r"]').textContent=r==null?'—':fx(r)+' м'; } else { var p=Math.max(0,100-E); el.querySelector('[data-o="e"]').style.width=p+'%'; el.querySelector('[data-o="e"]').style.background=p<20?'#E0403A':p<50?'#F2A31A':'#3FA34D'; el.querySelector('[data-o="ep"]').textContent=fx(p,0)+' %'; } }
+    function drawLog(){ var lg=el.querySelector('.lg2'); lg.innerHTML=d.log.length?'<table class="lg"><tr>'+cfg.ins.map(function(x){ return '<th>'+x.short+'</th>'; }).join('')+'<th>час</th>'+(cfg.mode==='a'?'<th>зупинка</th>':'<th>батарея</th>')+'<th></th></tr>'+d.log.map(function(r){ return '<tr>'+r.i.map(function(v){ return '<td>'+H.esc(v)+'</td>'; }).join('')+'<td>'+r.t+' с</td><td>'+r.e+'</td><td>'+(r.ok?'✅':'❌')+'</td></tr>'; }).join('')+'</table>':''; }
+    function pos(R,t){ if(R.a){ var tr=R.tr; for(var i=1;i<tr.length;i++) if(tr[i][0]>=t){ var p=tr[i-1],q=tr[i],k=(t-p[0])/((q[0]-p[0])||1); return [p[1]+(q[1]-p[1])*k,p[2]+(q[2]-p[2])*k]; } var l=tr[tr.length-1]; return [l[1],0]; }
+      for(var j=0;j<R.segs.length;j++){ var s=R.segs[j]; if(t<=s.t1){ return [s.x0+(s.x1-s.x0)*(t-s.t0)/(s.t1-s.t0),s.gs,s]; } } var z=R.segs[R.segs.length-1]; return [z.x1,0]; }
+    function energyAt(R,t){ var E=0; R.segs.forEach(function(s){ E+=Math.max(0,Math.min(t,s.t1)-s.t0)*cons(s.v); }); return E; }
+    el.querySelector('[data-x="go"]').onclick=function(){ if(raf) return; var R=sim(); if(R.err){ out.innerHTML='<span class="warn">'+R.err+'</span>'; return; } out.textContent=''; var T=R.T,k=Math.max(1,T/6),t0=performance.now();
+      function f(now){ var t=Math.min(T,(now-t0)/1000*k),p=pos(R,t); draw(p[0],t,otherAt(t)); if(R.a){ var tgt=0,acc=0; for(var i=0;i<cfg.legs.length;i++){ acc+=cfg.legs[i].s; if(p[0]<acc-0.001||i===cfg.legs.length-1){ tgt=acc; break; } } setG(t,p[1],0,tgt-p[0]); } else setG(t,p[1],energyAt(R,t)); if(t<T){ raf=requestAnimationFrame(f); return; } raf=null; finish(R); }
+      raf=requestAnimationFrame(f); };
+    function finish(R){ var res=cfg.check(R,d.in); var e=R.a?R.stops.map(function(s){ return (s.err>=0?'+':'')+fx(s.err)+' м'; }).join(', '):fx(Math.max(0,100-R.E),0)+' %'; d.log.unshift({i:cfg.ins.map(function(x){ return d.in[x.k]||''; }),t:fx(R.T),e:e,ok:res[0]}); d.log=d.log.slice(0,8); if(res[0]) d.ok=1; c.save(); drawLog();
+      out.innerHTML=(res[0]?'<span class="good">✅ Місію виконано!</span> ':'<span class="bad">❌ Не вийшло.</span> ')+(res[1]||''); }
+    draw(0,0,otherAt(0)); setG(0,0,0,null); drawLog(); window.addEventListener('resize',function(){ if(!raf&&document.body.contains(cv)) draw(0,0,otherAt(0)); });
+  }
+  function ok(c){ return c.d.ok?[1,[]]:[0,['Місію ще не виконано — спробуй інші числа.']]; }
+  var VIN=[{k:'v',lab:'Швидкість дрона',unit:'м/с',short:'v'}];
+  function T(t,steps,cfg,o){ var r={t:t,max:1,nopen:1,steps:steps,render:function(el,c){ drone(el,c,cfg); },check:ok}; for(var k in o) r[k]=o[k]; return r; }
+  function msgT(R,lim,cmp){ return 'Час: '+fx(R.T)+' с'+(lim?' (треба '+cmp+' '+lim+' с)':'')+', батарея: '+fx(Math.max(0,100-R.E),0)+' %.'; }
+  var GRAPH='<svg viewBox="0 0 240 170" class="gr7"><g font-size="10" fill="#667085"><line x1="30" y1="140" x2="230" y2="140" stroke="#1E2430"/><line x1="30" y1="140" x2="30" y2="10" stroke="#1E2430"/>'+[0,5,10,15,20,25].map(function(t){ return '<line x1="'+(30+t*8)+'" y1="140" x2="'+(30+t*8)+'" y2="20" stroke="#E3E8EF"/><text x="'+(30+t*8)+'" y="153" text-anchor="middle">'+t+'</text>'; }).join('')+[0,25,50,75,100,125].map(function(s){ return '<line x1="30" y1="'+(140-s*0.96)+'" x2="230" y2="'+(140-s*0.96)+'" stroke="#E3E8EF"/><text x="25" y="'+(143-s*0.96)+'" text-anchor="end">'+s+'</text>'; }).join('')+'<text x="230" y="165" text-anchor="end">t, с</text><text x="34" y="12">s, м</text></g><line x1="30" y1="140" x2="190" y2="44" stroke="#E0403A" stroke-width="3"/></svg>';
+  var TASKS=[
+    T('Перший політ',['Доставка за 120 м. Посилку чекають <b>не пізніше ніж за 20 с</b>. Яку швидкість задати?'],{legs:[{s:120,v:'v'}],ins:VIN,check:function(R){ return [R.T<=20,msgT(R,20,'≤')]; }},
+      {remindOpen:1,remind:'<p>Дрон летить <b>рівномірно</b>: щосекунди пролітає однакову відстань. <span class="fm">s = v · t</span>, тому <span class="fm">t = s / v</span> і <span class="fm">v = s / t</span>.</p><p>Що швидше летить дрон, то швидше сідає батарея. <b>Вітер</b> додається до швидкості, якщо дме в спину, і віднімається, якщо в лице: швидкість над землею = <span class="fm">v ± швидкість вітру</span>.</p>'}),
+    T('Точно вчасно',['Маршрут 150 м. Клієнт буде вдома рівно через <b>25 с</b> (±1 с) — ні раніше, ні пізніше.'],{legs:[{s:150,v:'v'}],ins:VIN,check:function(R){ return [Math.abs(R.T-25)<=1,msgT(R,25,'≈')]; }}),
+    T('Ощадливо',['Маршрут 200 м. Треба встигнути <b>за 40 с</b> і повернути дрон з батареєю <b>не менше 70 %</b>.','Підказка: швидший політ — більші витрати батареї.'],{legs:[{s:200,v:'v'}],ins:VIN,check:function(R){ return [R.T<=40&&R.E<=30,msgT(R,40,'≤')+' Треба батарея ≥ 70 %.']; }}),
+    T('Зустрічний вітер',['Маршрут 150 м, вітер дме <b>в лице</b> зі швидкістю 3 м/с. Встигнути треба <b>за 25 с</b>.'],{legs:[{s:150,w:-3,v:'v'}],ins:VIN,check:function(R){ return [R.T<=25,msgT(R,25,'≤')]; }}),
+    T('Туди й назад',['Відлетіти на 120 м і повернутися. Вітер 3 м/с дме <b>праворуч</b>: туди він у спину, назад — у лице. Швидкість дрона та сама.','Весь політ — <b>не довше 30 с</b>.'],{legs:[{s:120,w:3,v:'v'},{s:120,w:3,dir:-1,v:'v'}],end:'🏠',endX:0,marks:[[120,'📦','120 м']],ins:VIN,check:function(R){ return [R.T<=30,msgT(R,30,'≤')]; }}),
+    T('Два відрізки',['Спершу 100 м без вітру, потім 80 м проти вітру 2 м/с. На кожному відрізку — своя швидкість.','Прилетіти треба рівно через <b>30 с</b> (±1 с).'],{legs:[{s:100,v:'v1'},{s:80,w:-2,v:'v2'}],ins:[{k:'v1',lab:'Швидкість на 1-му відрізку',unit:'м/с',short:'v₁'},{k:'v2',lab:'на 2-му',unit:'м/с',short:'v₂'}],check:function(R){ return [Math.abs(R.T-30)<=1,msgT(R,30,'≈')]; }}),
+    T('Середня швидкість',['Перші 90 м дрон летить зі швидкістю 9 м/с. Яку швидкість задати на останніх 60 м, щоб <b>середня</b> швидкість на всьому шляху була <b>6 м/с</b>?','Підказка: середня швидкість = весь шлях / весь час.'],{legs:[{s:90,v:9},{s:60,v:'v2'}],ins:[{k:'v2',lab:'Швидкість на останніх 60 м',unit:'м/с',short:'v₂'}],check:function(R){ var a=150/R.T; return [Math.abs(a-6)<=0.15,'Середня швидкість вийшла '+fx(a,2)+' м/с.']; }}),
+    T('Наздожени кур’єра',['Кур’єр 🛵 виїхав на <b>5 с раніше</b> і їде 4 м/с. Наздожени його <b>рівно біля кафе</b> на відстані 120 м (±1 с).','Підказка: за скільки секунд кур’єр доїде до кафе? А скільки часу лишається тобі?'],{legs:[{s:120,v:'v'}],end:'☕',other:{x0:0,v:4,delay:5,ic:'🛵'},ins:VIN,check:function(R){ return [Math.abs(R.T-25)<=1,'Ти прилетів через '+fx(R.T)+' с, кур’єр приїде через 25 с.']; }}),
+    T('Рятувальна місія',['Ліки треба доставити за 300 м, поки не почалася буря — <b>за 45 с</b>. Але батареї вистачить лише на половину заряду: витратити можна <b>не більше 50 %</b>.','Вікно швидкостей дуже вузьке — рахуй!'],{legs:[{s:300,v:'v'}],end:'🏥',ins:VIN,check:function(R){ return [R.T<=45&&R.E<=50,msgT(R,45,'≤')+' Витратити можна ≤ 50 %.']; }}),
+    T('Вітер змінюється',['Три відрізки по 80 м: вітер у спину 2 м/с, потім у лице 4 м/с, потім штиль. Швидкість одна на весь шлях.','Встигнути <b>за 30 с</b> і лишити батареї <b>не менше 38 %</b>.'],{legs:[{s:80,w:2,v:'v'},{s:80,w:-4,v:'v'},{s:80,v:'v'}],ins:VIN,check:function(R){ return [R.T<=30&&R.E<=62,msgT(R,30,'≤')+' Треба батарея ≥ 38 %.']; }},{bonus:1}),
+    T('Мінімум енергії',['Маршрут 200 м, час не важливий. Витрать батареї <b>не більше 26 %</b>.','Повільно — довго летіти, швидко — багато витрат. Знайди золоту середину.'],{legs:[{s:200,v:'v'}],ins:VIN,check:function(R){ return [R.E<=26,'Витрачено '+fx(R.E)+' %.']; }},{bonus:1}),
+    T('Швидкість з графіка',['Інший дрон летить так, як на графіку. Визнач його швидкість і лети з такою самою на 150 м.','Прибути треба одночасно з ним (±1 с).',GRAPH],{legs:[{s:150,v:'v'}],ins:VIN,check:function(R){ return [Math.abs(R.T-30)<=1,'Ти прилетів через '+fx(R.T)+' с.']; }},{bonus:1}),
+    T('Зустріч у повітрі',['Між базами 200 м. Другий дрон вилітає назустріч одночасно з тобою зі швидкістю 6 м/с.','Зустрітися треба над вежею — <b>80 м</b> від твоєї бази (±3 м).'],{legs:[{s:200,v:'v'}],end:'🏢',marks:[[80,'🗼','80 м']],other:{x0:200,v:6,dir:-1,ic:'🚁'},ins:VIN,check:function(R,inp){ var v=num(inp.v),p=v*200/(v+6); return [Math.abs(p-80)<=3,'Ви зустрілися на відстані '+fx(p)+' м від бази.']; }},{bonus:1})
+  ];
+
+
+  /* ---------- storage: one profile per student name ---------- */
+  var DB={cur:null,p:{}};
+  try{ var rd=JSON.parse(localStorage.getItem(KEY)||'null'); if(rd&&rd.p) DB=rd; }catch(e){}
+  function nnorm(n){ return String(n).toLowerCase().replace(/[’'ʼ`]/g,'').trim().split(/\s+/).sort().join(' '); }
+  function nhash(n){ var h=0,x=nnorm(n); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; return h%97; }
+  function fresh(){ return {name:'',pts:{},data:{},task:1,view:'work',act:0,last:0}; }
+  var st=(DB.cur&&DB.p[DB.cur])||fresh();
+  function save(){
+    if(st.name){ var id=nnorm(st.name); st.upd=Date.now(); DB.p[id]=st; DB.cur=id; } else DB.cur=null;
+    var ids=Object.keys(DB.p); if(ids.length>80){ ids.sort(function(a,b){ return (DB.p[a].upd||0)-(DB.p[b].upd||0); }); ids.slice(0,ids.length-80).forEach(function(k){ delete DB.p[k]; }); }
+    try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){}
+  }
+  function tick(){ if(!st.name) return; var now=Date.now(), g=now-(st.last||now); if(g>0&&g<180000) st.act=(st.act||0)+g; st.last=now; }
+  ['click','input','keydown'].forEach(function(ev){ document.addEventListener(ev,tick,true); });
+
+  function isBonus(n){ return !!TASKS[n-1].bonus; }
+  function total(){ var s=0; for(var n=1;n<=TASKS.length;n++) s+=st.pts[n]||0; return Math.min(12,s); }
+  function lastCore(){ var k=0; TASKS.forEach(function(t,i){ if(!t.bonus) k=i+1; }); return k; }
+  /* continue code */
+  var INV=17679;
+  function encode(pts,nm){ var idx=0,mul=1; TASKS.forEach(function(t,i){ idx+=Math.min(pts[i+1]||0,t.max)*mul; mul*=t.max+1; }); var N=idx,X=(N*7919+40427)%100000,C=(N*61+29+nhash(nm))%97,d=('0000'+X).slice(-5)+('0'+C).slice(-2); return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5); }
+  function decode(c,nm){ if(!/^\d{7}$/.test(c)) return null; var X=+c.slice(0,5),C=+c.slice(5),N=((X-40427+100000)%100000)*INV%100000; if((N*61+29+nhash(nm))%97!==C) return null; var pts={},idx=N; for(var i=0;i<TASKS.length;i++){ var r=TASKS[i].max+1; pts[i+1]=idx%r; idx=Math.floor(idx/r); } return idx?null:pts; }
+
+  function ctx(n){ if(!st.data[n]) st.data[n]={}; var sd=0,nm=nnorm(st.name||''); for(var i=0;i<nm.length;i++) sd=(sd*31+nm.charCodeAt(i))%100003; return {d:st.data[n],save:save,H:H,rerender:renderTask,seed:sd+n*101+1}; }
+  function renderTabs(){
+    $('tabs').innerHTML=TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<span class="tabsep">★ бонус</span>':'')+'<button type="button" role="tab" class="tab'+(p>=t.max?' full':'')+(t.bonus?' bonus':'')+'" data-n="'+n+'" aria-selected="'+(st.task===n)+'">'+n+'. '+esc(t.t)+' <span class="pt">'+(t.bonus?'+'+p+'★':p+'/'+t.max)+'</span></button>'; }).join('')+'<button type="button" role="tab" class="tab" data-n="r">Результат <span class="pt">'+total()+'/12</span></button>';
+    Array.prototype.forEach.call($('tabs').querySelectorAll('.tab'),function(b){ b.addEventListener('click',function(){ var n=b.getAttribute('data-n'); if(n==='r') showResult(); else { st.task=+n; st.view='work'; save(); renderAll(); window.scrollTo(0,0); } }); });
+  }
+  function renderTask(){
+    var n=st.task,t=TASKS[n-1],h='';
+    h+='<h2>Завдання '+n+' · '+esc(t.t)+' <span class="note">('+(t.bonus?'★ бонус, +'+t.max:t.max+' '+(t.max===1?'бал':t.max<5?'бали':'балів'))+')</span></h2>';
+    if(t.remind) h+='<details class="remind"'+(t.remindOpen?' open':'')+'><summary>Нагадування</summary><div>'+t.remind+'</div></details>';
+    h+='<ol class="steps">'+t.steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol><div class="area" id="area"></div>';
+    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'</div><div class="feedback" id="fb"></div>';
+    $('task').innerHTML=h;
+    t.render($('area'),ctx(n));
+    $('chk').addEventListener('click',function(){
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
+      if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
+      if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
+      else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
+      else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
+    });
+    if($('nxt')) $('nxt').addEventListener('click',function(){ st.task=n+1; save(); renderAll(); window.scrollTo(0,0); });
+    if($('fin')) $('fin').addEventListener('click',showResult);
+  }
+  function showResult(){ st.view='result'; save(); renderAll(); window.scrollTo(0,0); }
+  function renderResult(){
+    var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
+    h+='<h2 style="margin:0 0 4px">Результат диспетчера</h2>';
+    h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
+    $('resultBox').innerHTML=h;
+    $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });
+  }
+  function renderWho(){ var on=!!st.name; $('who').hidden=!on; if(on) $('who').innerHTML=esc(st.name)+' · '+GRADE+' клас<br><b>'+total()+'</b> / 12<small>код продовження: '+encode(st.pts,st.name)+'</small>'; }
+  function renderAll(){
+    var on=!!st.name;
+    $('startBox').hidden=on; $('work').hidden=!on||st.view==='result'; $('resultBox').hidden=!on||st.view!=='result';
+    $('other').hidden=!on; $('restart').hidden=!on; $('ask').hidden=true;
+    renderWho(); if(!on) return;
+    if(st.view==='result'){ renderResult(); return; }
+    renderTabs(); renderTask();
+  }
+  function go(){
+    var n=$('nameIn').value.trim(), c=$('codeIn').value.replace(/\D/g,'');
+    if(n.length<3||n.indexOf(' ')<0&&n.length<5){ $('startErr').textContent='Напиши ім\'я та прізвище.'; return; }
+    var id=nnorm(n);
+    if(DB.p[id]){ st=DB.p[id]; st.view='work'; } else { st=fresh(); st.name=n; }
+    if(c){ var d=decode(c,n); if(!d){ $('startErr').textContent='Код не підходить. Перевір цифри й ім\'я — пиши так само, як першого разу.'; return; } Object.keys(d).forEach(function(k){ if(d[k]>(st.pts[k]||0)) st.pts[k]=d[k]; }); }
+    st.last=Date.now(); $('startErr').textContent=''; save(); renderAll();
+  }
+  $('startGo').addEventListener('click',go);
+  $('nameIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('codeIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('other').addEventListener('click',function(){ save(); st=fresh(); save(); $('nameIn').value=''; $('codeIn').value=''; renderAll(); window.scrollTo(0,0); });
+  $('restart').addEventListener('click',function(){ $('ask').hidden=false; });
+  $('askNo').addEventListener('click',function(){ $('ask').hidden=true; });
+  $('askYes').addEventListener('click',function(){ if(DB.cur) delete DB.p[DB.cur]; st=fresh(); save(); $('nameIn').value=''; renderAll(); });
+  $('theme').addEventListener('click',function(){ var d=document.documentElement, cur=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); d.setAttribute('data-theme',cur==='dark'?'light':'dark'); });
+  renderAll();
+  window.__p={st:function(){ return st; },TASKS:TASKS};
+})();
+</script>
+</body>
+</html>

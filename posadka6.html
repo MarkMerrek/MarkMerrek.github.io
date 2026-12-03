@@ -121,7 +121,7 @@ details.remind div{margin-top:6px}
 
   <section class="card start" id="startBox" hidden>
     <h2>Початок</h2>
-    <div class="intro"><h3>Сьогодні ти — пілот посадкового модуля</h3><p>Посади модуль на Місяць і Марс, зависни над поверхнею, довези вантаж і напиши програму автопілота. Основні 5 місій дають до 10 балів, 11 і 12 — тільки з бонусними ★.</p></div>
+    <div class="intro"><h3>Сьогодні ти — пілот посадкового модуля</h3><p>Місяць, Марс і Земля: вручну, із зависанням, з вантажем і на автопілоті.</p><p><b>9 основних місій — по 1 балу</b> (лише за м’яку посадку), разом не більше 9. 10, 11 і 12 — тільки з бонусними ★.</p></div>
     <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
     <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
       <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
@@ -149,7 +149,7 @@ details.remind div{margin-top:6px}
 
 <script>
 (function(){
-  var KEY='stem6-posadka-v1', GRADE='6';
+  var KEY='stem6-posadka-v2', GRADE='6';
   var $=function(id){ return document.getElementById(id); };
   function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -219,29 +219,24 @@ details.remind div{margin-top:6px}
   function rec(c){ return function(r){ if(r.res==='soft') c.d.soft=1; if(r.res==='hard') c.d.hard=1; if(r.hov&&r.res==='soft') c.d.hs=1; if(r.hov&&r.res==='hard') c.d.hh=1; }; }
   function grade(c,full,part){ return c.d.soft?[full,[]]:c.d.hard?[part,['Була жорстка посадка — треба м’яка: швидкість не більше 2 м/с.']]:[0,['Поки без вдалої посадки.']]; }
 
+
+  function soft(c,msg){ return c.d.soft?[1,[]]:[0,[c.d.hard?'Була лише жорстка посадка — треба м’яка (не більше 2 м/с).':(msg||'Поки без м’якої посадки.')]]; }
+  function M(t,steps,cfg,o){ var r={t:t,max:1,nopen:1,steps:steps,render:function(el,c){ var k={}; for(var x in cfg) k[x]=cfg[x]; k.onLand=rec(c); lander(el,c,k); },check:function(c){ return soft(c,o&&o.tip); }}; for(var x in o) if(x!=='tip') r[x]=o[x]; return r; }
+  function MH(t,steps,cfg,o){ var r=M(t,steps,cfg,o); r.check=function(c){ return c.d.hs?[1,[]]:[0,[c.d.hh?'Коридор пройдено, але посадка жорстка.':c.d.soft?'М’яко сів, але 5 секунд у коридорі не протримався.':'Поки без зарахованої спроби.']]; }; return r; }
   var TASKS=[
-    {t:'Перша посадка',max:2,nopen:1,remindOpen:1,remind:'<p>Посадковий модуль падає: його тягне вниз <b>сила тяжіння</b>. Двигун штовхає вгору й гальмує падіння. <b>М’яка посадка</b> — швидкість не більше <b>2 м/с</b>, до 4 м/с — жорстка, більше — аварія. Тримай «🔥 Двигун» (або пробіл) і стеж за швидкістю.</p>',
-      steps:['Місяць. Посади модуль м’яко. Пального вдосталь.','М’яка посадка — 2 бали, жорстка — 1.'],
-      render:function(el,c){ lander(el,c,{planet:'moon',fuel:30,mode:'manual',onLand:rec(c)}); }, check:function(c){ return grade(c,2,1); }},
-    {t:'Марс',max:2,nopen:1,
-      steps:['На Марсі тяжіння більше, ніж на Місяці, а модуль на старті падає швидше — 10 м/с.','М’яка посадка — 2 бали, жорстка — 1.'],
-      render:function(el,c){ lander(el,c,{planet:'mars',fuel:30,mode:'manual',onLand:rec(c)}); }, check:function(c){ return grade(c,2,1); }},
-    {t:'Зависання',max:2,nopen:1,remindOpen:1,remind:'<p>Перед посадкою справжні модулі <b>зависають</b> над поверхнею: роздивляються, чи рівне місце. Щоб висіти на місці, двигун треба вмикати й вимикати короткими «поштовхами».</p>',
-      steps:['Місяць. Протримай модуль <b>5 секунд поспіль</b> у зеленому коридорі 20–40 м, а потім м’яко сядь.','Коридор + м’яка посадка — 2 бали, коридор + жорстка — 1.'],
-      render:function(el,c){ lander(el,c,{planet:'moon',fuel:30,mode:'manual',hover:{lo:20,hi:40,t:5},onLand:rec(c)}); },
-      check:function(c){ return c.d.hs?[2,[]]:c.d.hh?[1,['Коридор пройдено, але посадка жорстка.']]:[0,[c.d.soft?'М’яко сів, але 5 секунд у коридорі не протримався.':'Поки без зарахованої спроби.']]; }},
-    {t:'Важкий вантаж',max:2,nopen:1,remindOpen:1,remind:'<p>Модуль везе на Місяць ящик з обладнанням. Двигун той самий, а модуль важчий — тому <b>гальмує він слабше</b>. Починати гальмувати доведеться раніше.</p>',
-      steps:['Місяць, із вантажем, пального — 15 с.','М’яка посадка — 2 бали, жорстка — 1.'],
-      render:function(el,c){ lander(el,c,{planet:'moon',fuel:15,mode:'manual',T:3,cargo:1,onLand:rec(c)}); }, check:function(c){ return grade(c,2,1); }},
-    {t:'Автопілот',max:2,nopen:1,remind:'<p>Справжні модулі сідають на <b>автопілоті</b> — за програмою. Тут програма — одне правило з двох умов: <b>якщо висота менша за H І швидкість більша за V — двигун увімкнено</b>. V уже задано: 1,5 м/с. Знайди висоту H, з якої автопілот почне гальмувати.</p>',remindOpen:1,
-      steps:['Місяць, пального — 10 с. Підбери H.','Замало H — не встигне загальмувати. Забагато — витратить пальне на «зависання».','М’яка посадка — 2 бали, жорстка — 1.'],
-      render:function(el,c){ lander(el,c,{planet:'moon',fuel:10,mode:'auto',fixV:1.5,onLand:rec(c)}); }, check:function(c){ return grade(c,2,1); }},
-    {t:'Земля',max:2,bonus:1,nopen:1,
-      steps:['На Землі тяжіння вшестеро більше, ніж на Місяці, усе відбувається дуже швидко. Ручне керування, пального — 12 с.','М’яка посадка — +2.'],
-      render:function(el,c){ lander(el,c,{planet:'earth',fuel:12,mode:'manual',onLand:rec(c)}); }, check:function(c){ return c.d.soft?[2,[]]:[0,['Поки без м’якої посадки.']]; }},
-    {t:'Автопілот на Марсі',max:2,bonus:1,nopen:1,
-      steps:['Марс, пального — 15 с. Тепер підбери і H, і V.','Користуйся журналом спроб: що змінюється, коли міняєш одне число?','М’яка посадка — +2.'],
-      render:function(el,c){ lander(el,c,{planet:'mars',fuel:15,mode:'auto',onLand:rec(c)}); }, check:function(c){ return c.d.soft?[2,[]]:[0,['Поки без м’якої посадки.']]; }}
+    M('Перша посадка',['Місяць. Посади модуль м’яко — не швидше за 2 м/с. Пального вдосталь.'],{planet:'moon',fuel:30,mode:'manual'},{remindOpen:1,remind:'<p>Модуль падає: його тягне вниз <b>сила тяжіння</b>. Двигун штовхає вгору й гальмує. <b>М’яка посадка</b> — швидкість не більше <b>2 м/с</b>. Тримай «🔥 Двигун» (або пробіл) і стеж за швидкістю. Бал — лише за м’яку посадку.</p>'}),
+    M('Марс',['На Марсі тяжіння більше, а модуль на старті падає 10 м/с. М’яка посадка.'],{planet:'mars',fuel:30,mode:'manual'}),
+    MH('Зависання',['Місяць. Протримай модуль <b>5 секунд поспіль</b> у зеленому коридорі 20–40 м, а потім м’яко сядь.'],{planet:'moon',fuel:30,mode:'manual',hover:{lo:20,hi:40,t:5}},{remindOpen:1,remind:'<p>Щоб висіти на місці, двигун вмикають і вимикають короткими «поштовхами».</p>'}),
+    M('Важкий вантаж',['Місяць, модуль з ящиком гальмує слабше. Пального — 15 с. М’яка посадка.'],{planet:'moon',fuel:15,mode:'manual',T:3,cargo:1},{tip:'Почни гальмувати раніше — десь із 60 м.'}),
+    M('Ощадливий пілот',['Місяць, пального лише на <b>7 секунд</b>. М’яка посадка.'],{planet:'moon',fuel:7,mode:'manual'},{tip:'Падай вільно, а гальмуй довго й без перерв ближче до поверхні.'}),
+    M('Автопілот',['Програма: «якщо висота &lt; H І швидкість &gt; 1,5 — двигун». Місяць, пального 10 с. Підбери H.'],{planet:'moon',fuel:10,mode:'auto',fixV:1.5},{remindOpen:1,remind:'<p>Автопілот — це програма. Замало H — не встигне загальмувати. Забагато — витратить пальне на «зависання».</p>'}),
+    M('Автопілот з вантажем',['Місяць, модуль з вантажем (гальмує слабше), пального 15 с, V = 1,5. Підбери H.'],{planet:'moon',fuel:15,mode:'auto',fixV:1.5,T:3,cargo:1}),
+    M('Автопілот на Марсі',['Марс, пального 15 с. Підбери і H, і V. Користуйся журналом спроб.'],{planet:'mars',fuel:15,mode:'auto'}),
+    MH('Зависання на Марсі',['Марс. Протримай модуль 5 секунд у коридорі 50–80 м, потім м’яко сядь. Пального 30 с.'],{planet:'mars',fuel:30,mode:'manual',hover:{lo:50,hi:80,t:5}}),
+    M('Земля',['Тяжіння вшестеро більше, ніж на Місяці. Вручну, пального 12 с.'],{planet:'earth',fuel:12,mode:'manual'},{bonus:1}),
+    M('Автопілот-скнара',['Місяць, пального лише 6 с. Підбери H і V.'],{planet:'moon',fuel:6,mode:'auto'},{bonus:1}),
+    M('Автопілот на Землі',['Земля, пального 12 с, V = 1,5. Підбери H — вікно дуже вузьке.'],{planet:'earth',fuel:12,mode:'auto',fixV:1.5},{bonus:1}),
+    M('Марс з вантажем',['Марс, вантаж, пального 20 с, вручну. М’яка посадка.'],{planet:'mars',fuel:20,mode:'manual',T:6,cargo:1},{bonus:1})
   ];
 
 
@@ -282,10 +277,10 @@ details.remind div{margin-top:6px}
     $('task').innerHTML=h;
     t.render($('area'),ctx(n));
     $('chk').addEventListener('click',function(){
-      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=Math.floor(t.max/2), pen=t.nopen?0:Math.min(cap,Math.max(0,f-1)), p=Math.max(0,raw-pen);
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
       if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
       if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
-      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-1)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Перша помилка — без штрафу. Кожна наступна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
       if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
       else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
       else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
@@ -298,7 +293,7 @@ details.remind div{margin-top:6px}
     var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
     h+='<h2 style="margin:0 0 4px">Результат пілота</h2>';
     h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
-    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 10, 11 і 12 — тільки з бонусом</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
     h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
     $('resultBox').innerHTML=h;
     $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });
