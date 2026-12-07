@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101319">
+<title>Тиха гра · STEM 6, 7, 9</title>
+<style>
+:root{
+  --bg:#101319; --surface:#1A1F29; --surface-2:#242B38; --ink:#F2F4F8; --ink-2:#C5CCD8; --muted:#8A94A7;
+  --line:#2E3646; --accent:#8DB3F0; --ok:#5FD3A2; --bad:#F08A8A; --warm:#F2C26B;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#E9ECF2; --ink:#12151B; --ink-2:#3C4555; --muted:#6B7488;
+    --line:#D7DCE5; --accent:#2D4F8C; --ok:#137A55; --bad:#A33333; --warm:#8A5A0F; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#E9ECF2; --ink:#12151B; --ink-2:#3C4555; --muted:#6B7488;
+  --line:#D7DCE5; --accent:#2D4F8C; --ok:#137A55; --bad:#A33333; --warm:#8A5A0F; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+
+/* menu */
+#menu{max-width:620px;margin:0 auto;padding:22px 16px 40px}
+#menu h1{font-size:30px;line-height:1.1;margin:4px 0 8px}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.howto{color:var(--ink-2);font-size:15.5px;line-height:1.5;margin:0 0 16px}
+.howto b{color:var(--ink)}
+.rounds{display:grid;gap:10px}
+.rbtn{appearance:none;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.rbtn .ic{grid-row:span 2;font-size:34px}
+.rbtn b{font-size:18px}
+.rbtn span{font-size:14px;color:var(--muted)}
+.rbtn:active{transform:scale(.99)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:15px;color:var(--ink-2)}
+.tog{appearance:none;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink-2);cursor:pointer;font-size:14px;margin-top:16px}
+
+/* stage */
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;cursor:pointer;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:14px;color:var(--muted);flex:0 0 auto}
+.bar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:10px;min-width:44px;height:40px;padding:0 10px;cursor:pointer;font-size:18px;color:var(--ink-2)}
+.main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1vmin 4vmin;text-align:center;min-height:0;overflow:hidden}
+.fit{display:flex;flex-direction:column;align-items:center;gap:2.2vmin;transform-origin:center center;width:100%}
+.q{font-size:clamp(20px,6.4vmin,46px);font-weight:700;line-height:1.15;max-width:22ch}
+.sub{font-size:clamp(15px,4.4vmin,30px);color:var(--ink-2);line-height:1.3;max-width:28ch}
+.big{font-size:clamp(90px,34vmin,260px);line-height:1}
+.nm{font-size:clamp(24px,8vmin,60px);font-weight:800;line-height:1.05}
+.feats{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vmin 2.4vmin;font-size:clamp(16px,4.6vmin,32px);color:var(--ink-2)}
+.feats span{white-space:nowrap}
+.rule{background:var(--surface);border:2px solid var(--warm);border-radius:14px;padding:1.8vmin 3.6vmin;font-size:clamp(17px,5.2vmin,36px);line-height:1.35;text-align:left}
+.rule .h{font-size:.72em;color:var(--warm);font-weight:700;letter-spacing:.04em;margin-bottom:.4vmin}
+.rule div{white-space:nowrap}
+.rule.small{font-size:clamp(14px,4vmin,26px);padding:1.2vmin 3vmin}
+.gest{font-size:clamp(17px,5vmin,34px);display:grid;grid-template-columns:auto auto;gap:1vmin 3vmin;text-align:left;align-items:center}
+.gest .g{font-size:1.7em}
+.rows{display:grid;gap:1vmin;width:min(100%,640px)}
+.row{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:2.4vmin;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9vmin 2.6vmin;font-size:clamp(16px,4.6vmin,32px);text-align:left}
+.row .n{font-weight:800;font-size:1.25em;color:var(--accent);min-width:1.1em;text-align:center}
+.row .e{font-size:1.65em;line-height:1}
+.row .l{font-weight:700;white-space:nowrap}
+.row .f{color:var(--ink-2);font-size:.92em;white-space:nowrap}
+.row.feat{grid-template-columns:auto auto repeat(4,1fr);gap:1.6vmin}
+.row.feat span{text-align:center}
+.row.head{background:none;border:0;padding:0 2.6vmin;font-size:clamp(12px,3.4vmin,22px);color:var(--muted);font-weight:700}
+.row.head .n{color:var(--muted);font-size:1em}
+.row.hit{border-color:var(--bad);border-width:3px}
+.ans{display:flex;flex-direction:column;align-items:center;gap:.6vmin;animation:pop .25s ease both}
+.ans .g{font-size:clamp(56px,19vmin,150px);line-height:1}
+.ans .w{font-size:clamp(24px,8vmin,58px);font-weight:800}
+.ans .tr{font-size:clamp(16px,5vmin,34px);color:var(--ink-2)}
+.ok{color:var(--ok)} .no{color:var(--bad)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ans{animation:none}}
+.hint{flex:0 0 auto;text-align:center;font-size:13px;color:var(--muted);padding:6px 10px 10px}
+.strip{flex:0 0 auto;display:flex;justify-content:center;gap:4vmin;font-size:clamp(14px,4vmin,26px);color:var(--ink-2);padding:6px 8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.strip span{white-space:nowrap}
+#turn{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;text-align:center;padding:20px}
+#turn b{font-size:70px}
+@media (orientation:landscape) and (max-height:520px){ #stage:not([hidden])~#turn{display:flex} }
+.pill{display:inline-block;background:var(--surface-2);border-radius:999px;padding:.2em .7em;font-size:.8em;color:var(--ink-2)}
+
+.opl{display:grid;gap:1.2vmin;width:min(100%,620px);text-align:left}
+.opl div{display:grid;grid-template-columns:auto 1fr;gap:2.4vmin;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:1.2vmin 2.8vmin;font-size:clamp(17px,5vmin,34px);font-weight:600}
+.opl b{font-size:1.3em;color:var(--accent);min-width:1em;text-align:center}
+.opl div.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}
+.opl div.dim{opacity:.35}
+.fname{font-family:ui-monospace,Consolas,monospace;font-size:clamp(28px,9vmin,64px);font-weight:800;word-break:break-all}
+.msg{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:2vmin 3.4vmin;font-size:clamp(18px,5.4vmin,38px);line-height:1.35;max-width:26ch;text-align:left}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vmin;width:min(100%,560px)}
+.figs div{background:var(--surface);border:3px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:.6vmin 0}
+.figs div.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.figs svg{width:100%;height:auto;max-width:90px}
+.figs span{font-size:clamp(11px,3vmin,18px);color:var(--muted);font-weight:700}
+.sw3{display:flex;gap:3vmin;justify-content:center}
+.sw3 div{display:flex;flex-direction:column;align-items:center;gap:.6vmin;font-weight:800;font-size:clamp(18px,5vmin,34px);color:var(--accent)}
+.sw3 i{display:block;width:clamp(70px,22vmin,170px);height:clamp(70px,22vmin,170px);border-radius:16px;border:2px solid var(--line)}
+.sw3 div.right i{outline:5px solid var(--ok);outline-offset:3px}
+.swatch{width:clamp(120px,40vmin,300px);height:clamp(120px,40vmin,300px);border-radius:20px;border:2px solid var(--line)}
+.rgb{font-family:ui-monospace,Consolas,monospace;font-size:clamp(26px,8vmin,60px);font-weight:800}
+.pxrow{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,520px)}
+.pxrow i{display:block;aspect-ratio:1;border:1px solid var(--line);border-radius:3px}
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:clamp(14px,4.2vmin,28px);line-height:1.35;text-align:left;background:var(--surface);border-radius:14px;padding:1.6vmin 3vmin;white-space:pre;margin:0}
+.duo{display:flex;gap:3vmin;justify-content:center;width:100%}
+.duo div{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:clamp(18px,5vmin,34px);color:var(--accent)}
+.duo svg{width:clamp(120px,40vmin,280px);height:auto;background:var(--surface);border-radius:14px;border:2px solid var(--line)}
+.duo div.right svg{border-color:var(--ok);border-width:4px}
+
+.pgw{display:inline-flex;gap:4px}
+.pgn{display:flex;flex-direction:column;justify-content:space-between;padding:1px 0;color:var(--muted);font-weight:800;font-size:15px}
+.pgn span{display:flex;align-items:center}
+.pg{display:inline-grid;gap:1px;background:#555B66;padding:1px;border-radius:3px}
+.pg i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#E0403A;font-size:16px;line-height:1}
+.opl .pg{vertical-align:middle}
+.duo2{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:30px;font-weight:800}
+.ctab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+.ctab span{display:inline-flex;flex-direction:column;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:22px;line-height:1.2}
+.ctab b{font-size:16px}
+.ctab.mo span{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700}
+.q.code{font-size:clamp(34px,11vmin,72px);letter-spacing:.1em}
+.q.mo{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.ans .w .pgw{margin-bottom:6px}
+
+.tq{font-size:clamp(22px,6.4vmin,46px);font-weight:800;line-height:1.25;text-align:center;max-width:900px}
+.tq b{color:var(--accent)}
+.cap{font-size:clamp(16px,4.6vmin,28px);color:var(--ink-2);text-align:center}
+.cap.mono{font-family:ui-monospace,Consolas,monospace}
+.svgc{width:min(78vw,420px);height:auto;border-radius:10px;border:2px solid var(--line);background:#fff}
+.svgc.sm{width:min(30vw,150px)}
+.opl .svgc{width:min(34vw,150px)}
+.duo2 .col{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(14px,4vmin,22px)}
+.duo2 .col .svgc{width:min(40vw,260px)}
+.big4{font-size:clamp(28px,9vmin,64px);text-align:center;line-height:1.3}
+.ab{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:640px}
+.ab span{background:var(--surface);border:1px solid var(--line);border-radius:5px;min-width:26px;text-align:center;font-weight:800;font-size:17px;padding:2px 3px}
+.tb5{background:#fff;border:2px solid #C9D1DC;border-radius:8px;padding:10px 18px;min-width:120px;text-align:center}
+.duo5{display:grid;grid-template-columns:1fr 1fr;gap:3vmin;width:min(100%,720px)}
+.duo5>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.duo5>div>span{font-size:28px;font-weight:900;color:var(--accent)}
+.duo5 .right .ms{outline:4px solid var(--ok)}
+.ms{width:100%;aspect-ratio:16/9;border:2px solid #C9D1DC;border-radius:6px;padding:5% 6%;font-size:clamp(10px,2.6vmin,18px);overflow:hidden;text-align:left;line-height:1.2}
+.ms .mt{font-weight:800;margin-bottom:6%}
+.ms ul{margin:0;padding-left:1.2em}
+.ln5{font-size:clamp(18px,5vmin,30px);text-align:left;margin:0;padding-left:1.6em;line-height:1.5;white-space:pre-wrap}
+.alg{background:#fff;color:#1E2230;border:2px solid #C9D1DC;border-radius:8px;padding:12px 18px;width:min(100%,520px);font-size:clamp(18px,5vmin,30px);line-height:1.35;text-align:left}
+.duo5>div{position:relative}
+@media (max-aspect-ratio:4/5){.duo5{grid-template-columns:1fr;width:min(100%,420px);gap:2vmin}.duo5>div{flex-direction:row}.duo5>div>span{order:-1;min-width:28px}.ms{font-size:clamp(11px,3.4vw,18px)}}
+.alg ul,.alg ol{margin:0;padding-left:1.3em}
+
+.pic5{border:1px dashed #C9D1DC;background:#fff}
+.pv3{background:#fff;border:2px solid #C9D1DC;border-radius:10px;width:150px;height:110px;display:grid;place-items:center}
+.ms{position:relative}
+.mpic{position:absolute}
+.fname{font-family:ui-monospace,Consolas,monospace;font-size:clamp(28px,9vmin,60px);font-weight:800}
+.clsb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.cb{appearance:none;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:800;font-size:17px;cursor:pointer;color:var(--ink)}
+.cb.on{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <div class="kick">STEM-освіта · на тривогу</div>
+  <h1>Тиха гра: STEM 6, 7, 9</h1>
+  <p class="howto">Тримай телефон екраном до учнів. Відповідають <b>жестами</b> — правила на першій картці кожного раунду, підказка з жестами весь час унизу. <b>Торкнись</b> — відповідь, ще раз — далі. ‹ — назад. Екран не гасне, поки сторінка відкрита.</p>
+  <div class="rounds" id="rounds"></div>
+  <button class="tog" id="theme" type="button">Світла / темна тема</button>
+</div>
+
+<div id="stage" hidden>
+  <div class="bar"><button class="nb" id="bk" type="button" aria-label="Назад">‹</button><span class="t" id="bt"></span><button class="nb" id="mn" type="button" aria-label="Меню">☰</button></div>
+  <div class="main" id="main"></div>
+  <div class="strip" id="strip"></div>
+  <div class="hint" id="hint"></div>
+</div>
+<div id="turn"><b>📱</b>Поверни телефон вертикально</div>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var FINGERS='Покажи пальцями номер: ☝️ 1 · ✌️ 2 · 3 · 4';
+  /* ---------- figures (4 клас) ---------- */
+  var F8=[['r','c','b'],['r','s','m'],['u','t','b'],['y','c','m'],['u','c','m'],['y','s','b'],['r','t','b'],['u','s','b']];
+  var COL={r:'#E0403A',u:'#2F6FD6',y:'#F2BE22'};
+  function fig(f){ var s=f[2]==='b'?44:26,c=COL[f[0]],o=(56-s)/2,sh;
+    if(f[1]==='c') sh='<circle cx="28" cy="28" r="'+s/2+'" fill="'+c+'"/>'; else if(f[1]==='s') sh='<rect x="'+o+'" y="'+o+'" width="'+s+'" height="'+s+'" rx="3" fill="'+c+'"/>'; else sh='<polygon points="28,'+(28-s/2)+' '+(28+s/2)+','+(28+s/2)+' '+(28-s/2)+','+(28+s/2)+'" fill="'+c+'"/>';
+    return '<svg viewBox="0 0 56 56" aria-hidden="true">'+sh+'</svg>'; }
+  function H(i,v){ return F8[i].indexOf(v)>=0; }
+  function figs(on){ return '<div class="figs">'+F8.map(function(f,i){ return '<div class="'+(on&&on.indexOf(i)>=0?'on':'')+'">'+fig(f)+'<span>'+(i+1)+'</span></div>'; }).join('')+'</div>'; }
+  function cnt(label,fn){ var on=[]; F8.forEach(function(_,i){ if(fn(i)) on.push(i); }); return {type:'q',g:'count',figs:1,p:'<div class="q">Скільки фігур: <b>'+label+'</b>?</div>',on:on,ans:String(on.length)}; }
+  /* ---------- angles (STEM) ---------- */
+  function ang(a){ var r=a*Math.PI/180,x=20+110*Math.cos(r),y=110-110*Math.sin(r),ax=20+30*Math.cos(r),ay=110-30*Math.sin(r);
+    return '<svg viewBox="0 0 150 125" aria-hidden="true"><rect x="0" y="110" width="150" height="15" fill="#9BCF7A"/><line x1="20" y1="110" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#2D58B8" stroke-width="5" stroke-linecap="round"/><path d="M50 110 A30 30 0 0 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'" stroke="#C98A00" stroke-width="3" fill="none"/><text x="60" y="104" font-size="18" font-weight="800" fill="#C98A00">'+a+'°</text><circle cx="20" cy="110" r="7" fill="#6B4A2B"/></svg>'; }
+  function duo(a1,a2,q,ans,note){ return {type:'q',g:'num3',duo:[a1,a2],p:'<div class="q">'+q+'</div>',a:ans,note:note}; }
+  function sw(rgb){ return 'rgb('+rgb.join(',')+')'; }
+  function px(row){ return '<div class="pxrow">'+row.split('').map(function(ch){ return '<i style="background:'+(ch==='K'?'#1E2430':'#FFFFFF')+'"></i>'; }).join('')+'</div>'; }
+
+  /* ===== helpers for 4/6 ===== */
+  var PC={'.':'#FFFFFF','1':'#1E2430','2':'#E0403A','3':'#F28A1E','4':'#F7D531','5':'#3FA34D','6':'#9AD3F5','7':'#2D58B8','9':'#F29AC0','*':'#FFFFFF'};
+  function pg(rows,cell,num){ var w=rows[0].length; return '<div class="pgw">'+(num?'<div class="pgn">'+rows.map(function(_,i){ return '<span style="height:'+cell+'px">'+(i+1)+'</span>'; }).join('')+'</div>':'')+'<div class="pg" style="grid-template-columns:repeat('+w+','+cell+'px)">'+rows.join('').split('').map(function(ch){ return '<i style="width:'+cell+'px;height:'+cell+'px;background:'+PC[ch]+'">'+(ch==='*'?'★':'')+'</i>'; }).join('')+'</div></div>'; }
+  function fl(rows,col){ var h=rows.length,w=rows[0].length,a=rows.map(function(r){ return r.split(''); }),sy=-1,sx=-1; a.forEach(function(r,y){ r.forEach(function(ch,x){ if(ch==='*'){ sy=y; sx=x; } }); }); a[sy][sx]='.'; var st=[[sx,sy]],edge=false; while(st.length){ var p=st.pop(),x=p[0],y=p[1]; if(x<0||y<0||x>=w||y>=h||a[y][x]!=='.') continue; a[y][x]=col; if(!x||!y||x===w-1||y===h-1) edge=true; st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); } return {rows:a.map(function(r){ return r.join(''); }),leak:edge}; }
+  function fH(r){ return r.map(function(x){ return x.split('').reverse().join(''); }); }
+  function fV(r){ return r.slice().reverse(); }
+  function rot(r){ var n=r.length,o=[]; for(var x=0;x<r[0].length;x++){ var s=''; for(var y=n-1;y>=0;y--) s+=r[y][x]; o.push(s); } return o; }
+  function mix(arr,k){ var o=arr.map(function(_,i){ return i; }); for(var i=o.length-1;i>0;i--){ k=(k*9301+49297)%233280; var j=Math.floor(k/233280*(i+1)); var t=o[i]; o[i]=o[j]; o[j]=t; } return o; }
+  function pick(q,right,wrong,k,cell){ var all=[right].concat(wrong),o=mix(all,k); return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:o.map(function(i){ return pg(all[i],cell||14); }),a:o.indexOf(0)}; }
+  function nq(q,opts,a,note){ return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:opts,a:a,note:note||''}; }
+
+
+  function sv(L,lab,small){ var h='<svg viewBox="0 0 200 140" class="svgc'+(small?' sm':'')+'"><rect width="200" height="140" fill="#fff"/>'; L.forEach(function(s){ if(s[0]==='r') h+='<rect x="'+s[1]+'" y="'+s[2]+'" width="'+s[3]+'" height="'+s[4]+'" fill="'+s[5]+'" stroke="#1E2430" stroke-width="1.5"/>'; else if(s[0]==='c') h+='<circle cx="'+s[1]+'" cy="'+s[2]+'" r="'+s[3]+'" fill="'+s[4]+'" stroke="#1E2430" stroke-width="1.5"/>'; else h+='<polygon points="'+s[1]+'" fill="'+s[2]+'" stroke="#1E2430" stroke-width="1.5"/>'; }); return h+'</svg>'; }
+  function pxc(){ var h='<svg viewBox="0 0 20 14" class="svgc" shape-rendering="crispEdges"><rect width="20" height="14" fill="#fff"/>'; for(var y=0;y<14;y++) for(var x=0;x<20;x++){ var dx=x+.5-10,dy=y+.5-7; if(dx*dx+dy*dy<=36) h+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#2D58B8"/>'; } return h+'</svg>'; }
+
+  function nq(q,opts,a,note){ return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:opts,a:a,note:note||''}; }
+  function tx(t,st){ return '<div class="tb5" style="'+(st||'')+'">'+t+'</div>'; }
+  function ms(o){ var st='background:'+(o.bg||'#fff')+';'; return '<div class="ms" style="'+st+'"><div class="mt" style="font-family:'+(o.tf||'Arial')+';color:'+(o.tc||'#1E2230')+';font-size:'+(o.ts||1.5)+'em;text-align:'+(o.ta||'left')+'">'+(o.t||'')+'</div><div class="mb" style="font-family:'+(o.bf||'Arial')+';color:'+(o.bc||'#1E2230')+';font-size:'+(o.bs||1)+'em;text-align:'+(o.ba||'left')+'">'+(o.b||'')+'</div></div>'; }
+  function two(a,b){ return '<div class="duo5"><div>'+a+'<span>1</span></div><div>'+b+'<span>2</span></div></div>'; }
+  function ul(a){ return '<ul>'+a.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'; }
+
+  var PIC={
+    del:{n:'Дельфін',vb:[150,100],s:'<path d="M12 60 Q40 20 100 33 Q130 38 142 55 Q122 62 100 60 Q70 76 30 70 Z" fill="#4A90D9"/><path d="M70 37 L84 12 L92 40Z" fill="#3A78B8"/><path d="M14 60 L1 44 L6 64 L1 84 Z" fill="#3A78B8"/><path d="M60 64 Q95 71 136 57" stroke="#DCEBFA" stroke-width="5" fill="none"/><circle cx="123" cy="49" r="3.5" fill="#1E2430"/>'},
+    sun:{n:'Сонце',vb:[100,100],s:'<g stroke="#F2A31A" stroke-width="6" stroke-linecap="round"><line x1="50" y1="5" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="95"/><line x1="5" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="95" y2="50"/><line x1="18" y1="18" x2="27" y2="27"/><line x1="73" y1="73" x2="82" y2="82"/><line x1="18" y1="82" x2="27" y2="73"/><line x1="73" y1="27" x2="82" y2="18"/></g><circle cx="50" cy="50" r="24" fill="#F7D531"/><circle cx="42" cy="46" r="3" fill="#1E2430"/><circle cx="58" cy="46" r="3" fill="#1E2430"/><path d="M40 56 Q50 64 60 56" stroke="#1E2430" stroke-width="3" fill="none"/>'},
+    boat:{n:'Човен',vb:[120,90],s:'<path d="M0 78 Q30 70 60 78 T120 78 V90 H0Z" fill="#2D58B8"/><path d="M15 62 H105 L92 80 H28 Z" fill="#8B5A2B"/><line x1="60" y1="8" x2="60" y2="62" stroke="#5A3A1A" stroke-width="3"/><path d="M62 10 L98 56 H62Z" fill="#FFFFFF" stroke="#C9D1DC"/><path d="M58 18 L30 56 H58Z" fill="#E0403A"/>'},
+    gull:{n:'Чайка',vb:[120,60],s:'<path d="M5 25 Q30 5 55 28 Q80 5 115 22 Q85 18 62 40 L50 40 Q32 20 5 25Z" fill="#9AA3AF"/><ellipse cx="58" cy="40" rx="16" ry="9" fill="#FFFFFF" stroke="#C9D1DC"/><circle cx="70" cy="36" r="5" fill="#FFFFFF"/><path d="M74 36 L84 38 L74 40Z" fill="#F28A1E"/><circle cx="72" cy="35" r="1.3" fill="#1E2430"/>'},
+    shell:{n:'Мушля',vb:[100,100],s:'<path d="M50 90 L10 40 Q50 0 90 40 Z" fill="#F29AC0"/><g stroke="#C2527F" stroke-width="2"><line x1="50" y1="90" x2="22" y2="32"/><line x1="50" y1="90" x2="38" y2="20"/><line x1="50" y1="90" x2="50" y2="17"/><line x1="50" y1="90" x2="62" y2="20"/><line x1="50" y1="90" x2="78" y2="32"/></g>'},
+    duo:{n:'Дельфін і чайка',vb:[300,100],s:'<rect width="300" height="100" fill="#DFF0FB"/><g transform="translate(5,0)"><path d="M12 60 Q40 20 100 33 Q130 38 142 55 Q122 62 100 60 Q70 76 30 70 Z" fill="#4A90D9"/><path d="M70 37 L84 12 L92 40Z" fill="#3A78B8"/><path d="M14 60 L1 44 L6 64 L1 84 Z" fill="#3A78B8"/><circle cx="123" cy="49" r="3.5" fill="#1E2430"/></g><g transform="translate(170,20)"><path d="M5 25 Q30 5 55 28 Q80 5 115 22 Q85 18 62 40 L50 40 Q32 20 5 25Z" fill="#9AA3AF"/><ellipse cx="58" cy="40" rx="16" ry="9" fill="#FFFFFF" stroke="#C9D1DC"/><circle cx="70" cy="36" r="5" fill="#FFFFFF"/><path d="M74 36 L84 38 L74 40Z" fill="#F28A1E"/></g>'}
+  };
+
+  function pic(k,o){ o=o||{}; var p=PIC[k],W=p.vb[0],Hh=p.vb[1],cl=o.cl||0,cr=o.cr||0; return '<svg viewBox="'+(W*cl/100)+' 0 '+(W*(1-(cl+cr)/100))+' '+Hh+'" preserveAspectRatio="none" style="width:100%;height:100%;display:block'+(o.flip?';transform:scaleX(-1)':'')+'">'+p.s+'</svg>'; }
+  function TT(t,b){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(b||'')}; }
+  function gr(kind,lines,xmax,ymax,xl,yl){ var W=240,Hh=160,X=function(x){ return 30+x/xmax*190; },Y=function(y){ return 130-y/ymax*110; };
+    var h='<svg viewBox="0 0 '+W+' '+Hh+'" class="svgc"><rect width="240" height="160" fill="#fff"/><g font-size="10" fill="#667085"><line x1="30" y1="130" x2="225" y2="130" stroke="#1E2430"/><line x1="30" y1="130" x2="30" y2="14" stroke="#1E2430"/><text x="225" y="150" text-anchor="end">'+xl+'</text><text x="34" y="12">'+yl+'</text>';
+    for(var i=0;i<=4;i++){ var xv=xmax*i/4,yv=ymax*i/4; h+='<line x1="'+X(xv)+'" y1="130" x2="'+X(xv)+'" y2="20" stroke="#EEF1F5"/><text x="'+X(xv)+'" y="142" text-anchor="middle">'+xv+'</text><line x1="30" y1="'+Y(yv)+'" x2="225" y2="'+Y(yv)+'" stroke="#EEF1F5"/><text x="26" y="'+(Y(yv)+3)+'" text-anchor="end">'+yv+'</text>'; }
+    h+='</g>'; lines.forEach(function(L){ h+='<polyline points="'+L.p.map(function(q){ return X(q[0])+','+Y(q[1]); }).join(' ')+'" fill="'+(L.fill||'none')+'" stroke="'+L.c+'" stroke-width="3"/>'+(L.lab?'<text x="'+(X(L.p[L.p.length-1][0])-4)+'" y="'+(Y(L.p[L.p.length-1][1])-6)+'" font-size="13" font-weight="800" fill="'+L.c+'" text-anchor="end">'+L.lab+'</text>':''); }); return h+'</svg>'; }
+  var ROUNDS=[
+    /* ---------- 6 клас: посадка ---------- */
+    {id:'l6t',ic:'📖',t:'Тема без слів: посадка',g:'6 клас',build:function(){ return [
+      TT('Модуль падає — його тягне <b>сила тяжіння</b>','<div class="big4">🛸 ⬇️ 🌙</div>'),
+      TT('Повітря на Місяці немає — <b>парашут не допоможе</b>. Гальмує тільки <b>двигун</b> 🔥',''),
+      TT('<b>М’яка посадка</b> — швидкість не більше <b>2 м/с</b>. До 4 — жорстка. Більше — 💥',''),
+      TT('Пального мало? Падай вільно, а гальмуй <b>пізно, але довго й без перерв</b>',''),
+      TT('Модуль з вантажем — <b>важчий</b>: гальмує слабше, починати треба <b>раніше</b>',''),
+      TT('<b>Автопілот</b> — програма: «якщо висота &lt; H <b>і</b> швидкість &gt; V — двигун увімкнено»','')]; }},
+    {id:'l6a',ic:'🌙',t:'Пілот модуля',g:'6 клас',build:function(){
+      var c=[{type:'intro',q:'Пілот модуля',sub:'Покажи пальцями номер відповіді.'}];
+      [['Модуль падає на Місяць, двигун вимкнено. Що буде?',['сяде м’яко','розіб’ється','зависне'],1],
+       ['Де модуль без двигуна розганяється найшвидше?',['🌙 Місяць','🔴 Марс','🌍 Земля'],2,'Тяжіння Землі вшестеро більше, ніж на Місяці.'],
+       ['Чому на Місяці не сядеш на парашуті?',['там немає повітря','там холодно','парашут заважкий'],0],
+       ['Швидкість при посадці 3 м/с. Це…',['м’яка посадка','жорстка посадка','аварія'],1],
+       ['Пального мало. Як гальмувати?',['одразу й потроху','пізніше, але довго й без перерв','в останню секунду'],1],
+       ['Модуль везе важкий ящик. Гальмувати…',['раніше','пізніше','так само'],0],
+       ['Як зависнути на одній висоті?',['тримати двигун весь час','короткими поштовхами','не вмикати зовсім'],1],
+       ['Швидкість ↓ показує −2 м/с. Модуль…',['падає','летить угору','стоїть'],1],
+       ['Автопілот: H = 10 м. Що буде?',['сяде м’яко','не встигне загальмувати','пальне скінчиться високо'],1],
+       ['Автопілот: H = 90 м, пального мало. Що буде?',['сяде м’яко','розіб’ється одразу','пальне скінчиться ще високо'],2]].forEach(function(x){ c.push(nq(x[0],x[1],x[2],x[3])); });
+      return c; }},
+    {id:'l6b',ic:'🪐',t:'Планети й тяжіння',g:'6 клас',build:function(){
+      var c=[{type:'intro',q:'Планети й тяжіння',sub:'Покажи пальцями номер.'}];
+      c.push(nq('Де людина стрибне найвище?',['🌍 Земля','🔴 Марс','🌙 Місяць'],2,'Місяць тягне вшестеро слабше за Землю.'));
+      c.push(nq('Космонавт на Місяці важить…',['стільки ж, скільки на Землі','менше','більше'],1));
+      c.push(nq('А його маса на Місяці…',['та сама','менша','більша'],0,'Маса — скільки речовини, вона не змінюється. Змінюється вага.'));
+      c.push(nq('Перо й молоток на Місяці відпустили разом. Що впаде першим?',['молоток','перо','одночасно'],2));
+      c.push(nq('На Марсі тяжіння…',['слабше, ніж на Землі','сильніше, ніж на Землі','як на Землі'],0));
+      c.push(nq('Чому марсоходи сідають і з парашутом, і з двигунами?',['повітря на Марсі дуже рідке','так красивіше','двигуни дешевші'],0));
+      c.push(nq('Ракета летить у космос. Що її штовхає?',['гази, що вилітають з двигуна','повітря під ракетою','магніт'],0));
+      c.push(nq('Модуль з повним баком важчий, ніж з порожнім. Коли він гальмує сильніше?',['з порожнім баком','з повним баком','однаково'],0));
+      return c; }},
+    /* ---------- 7 клас: дрон ---------- */
+    {id:'d7t',ic:'📖',t:'Тема без слів: швидкість',g:'7 клас',build:function(){ return [
+      TT('<b>Швидкість</b> — який шлях тіло проходить за 1 секунду','<div class="cap mono" style="font-size:clamp(22px,7vmin,40px)">v = s / t</div>'),
+      TT('Шлях = швидкість × час','<div class="cap mono" style="font-size:clamp(22px,7vmin,40px)">s = v · t &nbsp;&nbsp; t = s / v</div><div class="cap">5 м/с × 4 с = 20 м</div>'),
+      TT('Вітер <b>у спину</b> додається, <b>у лице</b> — віднімається','<div class="cap">дрон 8 м/с, вітер у спину 2 → над землею <b>10</b> м/с<br>вітер у лице 2 → <b>6</b> м/с</div>'),
+      TT('<b>Середня швидкість</b> = весь шлях / весь час','<div class="cap">90 м за 10 с + 60 м за 15 с → 150 / 25 = <b>6</b> м/с</div>'),
+      TT('Що швидше летить дрон — то <b>швидше сідає батарея</b>. Повільно теж погано: летиш довго.',''),
+      TT('<b>Графік шляху</b>: що крутіша лінія — то більша швидкість',gr('s',[{p:[[0,0],[10,100]],c:'#E0403A',lab:'швидкий'},{p:[[0,0],[20,60]],c:'#2D58B8',lab:'повільний'}],20,100,'t, с','s, м'))]; }},
+    {id:'d7a',ic:'🧮',t:'Порахуй',g:'7 клас',build:function(){
+      var c=[{type:'intro',q:'Порахуй у голові',sub:'Покажи пальцями номер правильної відповіді.'}];
+      [['Дрон пролетів 100 м за 20 с. Швидкість?',['5 м/с','20 м/с','2000 м/с'],0],['Швидкість 6 м/с. Скільки пролетить за 10 с?',['16 м','60 м','600 м'],1],['120 м зі швидкістю 4 м/с. Скільки часу?',['30 с','480 с','12 с'],0],
+       ['Треба 150 м за 25 с. Яка швидкість?',['6 м/с','5 м/с','125 м/с'],0],['Дрон 9 м/с, вітер у лице 3 м/с. Швидкість над землею?',['12 м/с','6 м/с','3 м/с'],1],['Дрон 7 м/с, вітер у спину 3 м/с. Швидкість над землею?',['10 м/с','4 м/с','21 м/с'],0],
+       ['Проти вітру 2 м/с треба летіти над землею 6 м/с. Швидкість дрона?',['4 м/с','6 м/с','8 м/с'],2],['Кур’єр їде 4 м/с і виїхав на 5 с раніше. На скільки метрів він попереду?',['9 м','20 м','1 м'],1],
+       ['90 м за 10 с, потім 60 м за 15 с. Середня швидкість?',['7,5 м/с','6 м/с','5 м/с'],1],['Два дрони летять назустріч: 4 і 6 м/с, між ними 200 м. Через скільки зустрінуться?',['20 с','50 с','33 с'],0]].forEach(function(x){ c.push(nq(x[0],x[1],x[2])); });
+      return c; }},
+    {id:'d7b',ic:'💨',t:'Вітер і батарея',g:'7 клас',build:function(){
+      var c=[{type:'intro',q:'Вітер і батарея',sub:'Покажи пальцями номер.'}];
+      c.push(nq('Туди 120 м вітер у спину, назад — у лице. Порівняно з безвітряною погодою весь політ…',['довший','коротший','такий самий'],0,'Проти вітру втрачаєш більше часу, ніж виграєш за вітром.'));
+      c.push(nq('Вітер у лице сильніший за швидкість дрона. Що буде?',['дрон полетить назад','полетить швидше','нічого не зміниться'],0));
+      c.push(nq('Дрон летить швидше. Батарея…',['сідає швидше','сідає повільніше','не змінюється'],0));
+      c.push(nq('Дрон летить дуже повільно. Чому це теж погано для батареї?',['летить дуже довго','батарея замерзає','вітер заважає'],0));
+      c.push(nq('Як витратити найменше батареї на 200 м?',['дуже швидко','середня швидкість','дуже повільно'],1,'Є золота середина: і не довго, і не дуже швидко.'));
+      c.push(nq('Буря через 45 с, до лікарні 300 м. Яка найменша швидкість?',['≈ 6,7 м/с','5 м/с','45 м/с'],0,'300 / 45 ≈ 6,7 м/с'));
+      return c; }},
+    {id:'d7c',ic:'📈',t:'Графік шляху',g:'7 клас',build:function(){
+      var c=[{type:'intro',q:'Графік шляху s(t)',sub:'Що крутіша лінія — то швидше. Горизонтальна лінія — стоїть.'}];
+      c.push({type:'q',g:'num',p:gr('s',[{p:[[0,0],[10,100]],c:'#E0403A',lab:'1'},{p:[[0,0],[20,80]],c:'#2D58B8',lab:'2'}],20,100,'t, с','s, м')+'<div class="q">Хто летить швидше?</div>',opts:['1 — червоний','2 — синій','однаково'],a:0});
+      c.push({type:'q',g:'num',p:gr('s',[{p:[[0,0],[20,100]],c:'#E0403A'}],20,100,'t, с','s, м')+'<div class="q">Яка швидкість?</div>',opts:['5 м/с','20 м/с','100 м/с'],a:0});
+      c.push({type:'q',g:'num',p:gr('s',[{p:[[0,0],[8,60],[14,60],[20,100]],c:'#E0403A'}],20,100,'t, с','s, м')+'<div class="q">Що робив дрон з 8 до 14 с?</div>',opts:['летів швидко','висів на місці','летів назад'],a:1});
+      c.push({type:'q',g:'num',p:gr('s',[{p:[[0,0],[10,40]],c:'#E0403A',lab:'1'},{p:[[0,0],[20,80]],c:'#2D58B8',lab:'2'}],20,100,'t, с','s, м')+'<div class="q">Хто швидше?</div>',opts:['1','2','однаково'],a:2,note:'Обидва — 4 м/с: лінії однаково круті.'});
+      c.push({type:'q',g:'num',p:gr('s',[{p:[[0,0],[20,80]],c:'#E0403A',lab:'1'},{p:[[0,100],[20,0]],c:'#2D58B8',lab:'2'}],20,100,'t, с','s, м')+'<div class="q">Коли дрони зустрілися?</div>',opts:['≈ на 11-й секунді','на 20-й','ніколи'],a:0,note:'Там, де лінії перетнулися.'});
+      return c; }},
+    /* ---------- 9 клас: прискорення ---------- */
+    {id:'a9t',ic:'📖',t:'Тема без слів: прискорення',g:'9 клас',build:function(){ var F=function(x){ return '<div class="cap mono" style="font-size:clamp(22px,7vmin,40px)">'+x+'</div>'; }; return [
+      TT('<b>Прискорення</b> a — на скільки змінюється швидкість щосекунди',F('a = Δv / t')),
+      TT('Розгін з місця',F('v = a·t &nbsp;&nbsp; s = a·t² / 2')),
+      TT('<b>Гальмівний шлях</b>',F('s = v² / (2a)')+'<div class="cap">швидкість удвічі більша → шлях <b>учетверо</b> більший</div>'),
+      TT('Розгін — рівномірно — гальмування',F('t = v/a + s/v')),
+      TT('<b>Другий закон Ньютона</b>',F('a = F / m')+'<div class="cap">той самий двигун, удвічі більша маса → прискорення вдвічі менше</div>'),
+      TT('<b>Шлях</b> — площа під графіком швидкості',gr('v',[{p:[[0,0],[5,10],[15,10],[20,0]],c:'#E0403A',fill:'rgba(224,64,58,.15)'}],20,12,'t, с','v, м/с')+'<div class="cap">25 + 100 + 25 = 150 м</div>'),
+      TT('<b>Кінетична енергія</b>',F('E = m·v² / 2'))]; }},
+    {id:'a9a',ic:'🛑',t:'Гальмівний шлях',g:'9 клас',build:function(){
+      var c=[{type:'intro',q:'Порахуй',sub:'Покажи пальцями номер відповіді.'}];
+      [['v = 10 м/с, a = 2 м/с². Гальмівний шлях?',['25 м','5 м','50 м'],0],['v = 12 м/с, a = 3 м/с². Гальмівний шлях?',['24 м','4 м','36 м'],0],['v = 20 м/с, a = 4 м/с². Скільки часу гальмує?',['5 с','80 с','10 с'],0],
+       ['З місця a = 2 м/с². Швидкість через 6 с?',['12 м/с','3 м/с','36 м/с'],0],['З місця a = 2 м/с². Шлях за 5 с?',['25 м','10 м','50 м'],0],['F = 6 Н, m = 2 кг. Прискорення?',['3 м/с²','12 м/с²','4 м/с²'],0],
+       ['m = 2 кг, треба a = 3 м/с². Сила тяги?',['6 Н','1,5 Н','5 Н'],0],['m = 2 кг, v = 10 м/с. Кінетична енергія?',['100 Дж','20 Дж','200 Дж'],0],
+       ['Зупинитися з 15 м/с на 40 м. Мінімальне прискорення?',['≈ 2,8 м/с²','0,4 м/с²','7,5 м/с²'],0,'15² / (2·40) ≈ 2,8'],['s = 120 м, a = 3 м/с², розгін і одразу гальмування. Де почати гальмувати?',['на півдорозі, 60 м','на 100 м','на 20 м'],0]].forEach(function(x){ c.push(nq(x[0],x[1],x[2],x[3])); });
+      return c; }},
+    {id:'a9b',ic:'✖️',t:'Удвічі більше',g:'9 клас',build:function(){
+      var c=[{type:'intro',q:'Що зміниться?',sub:'Одну величину збільшили вдвічі. Покажи пальцями номер.'}];
+      [['Швидкість удвічі більша. Гальмівний шлях…',['удвічі більший','учетверо більший','такий самий'],1],['Прискорення гальмування вдвічі більше. Гальмівний шлях…',['удвічі менший','учетверо менший','удвічі більший'],0],
+       ['Маса вдвічі більша, сила та сама. Прискорення…',['удвічі менше','удвічі більше','те саме'],0],['Сила вдвічі більша, маса та сама. Прискорення…',['удвічі більше','учетверо більше','те саме'],0],
+       ['Швидкість удвічі більша. Кінетична енергія…',['удвічі більша','учетверо більша','та сама'],1],['Маса вдвічі більша, швидкість та сама. Кінетична енергія…',['удвічі більша','учетверо більша','та сама'],0],
+       ['Час розгону з місця вдвічі довший. Пройдений шлях…',['удвічі більший','учетверо більший','такий самий'],1],['Швидкість удвічі більша, прискорення гальмування те саме. Час гальмування…',['удвічі більший','учетверо більший','такий самий'],0]].forEach(function(x){ c.push(nq(x[0],x[1],x[2])); });
+      return c; }},
+    {id:'a9c',ic:'📉',t:'Графік швидкості',g:'9 клас',build:function(){
+      var c=[{type:'intro',q:'Графік швидкості v(t)',sub:'Нахил — прискорення. Площа під графіком — шлях.'}];
+      c.push({type:'q',g:'num',p:gr('v',[{p:[[0,0],[5,10]],c:'#E0403A',lab:'1'},{p:[[0,0],[10,10]],c:'#2D58B8',lab:'2'}],20,12,'t, с','v, м/с')+'<div class="q">У кого більше прискорення?</div>',opts:['1','2','однаково'],a:0});
+      c.push({type:'q',g:'num',p:gr('v',[{p:[[0,0],[5,10]],c:'#E0403A'}],20,12,'t, с','v, м/с')+'<div class="q">Прискорення?</div>',opts:['2 м/с²','10 м/с²','0,5 м/с²'],a:0});
+      c.push({type:'q',g:'num',p:gr('v',[{p:[[0,0],[5,10],[15,10],[20,0]],c:'#E0403A',fill:'rgba(224,64,58,.15)'}],20,12,'t, с','v, м/с')+'<div class="q">Який шлях за 20 с?</div>',opts:['150 м','200 м','100 м'],a:0});
+      c.push({type:'q',g:'num',p:gr('v',[{p:[[0,8],[20,8]],c:'#E0403A'}],20,12,'t, с','v, м/с')+'<div class="q">Як рухається дрон?</div>',opts:['рівномірно','розганяється','гальмує'],a:0});
+      c.push({type:'q',g:'num',p:gr('v',[{p:[[0,12],[6,0]],c:'#E0403A',fill:'rgba(224,64,58,.15)'}],20,12,'t, с','v, м/с')+'<div class="q">Гальмівний шлях?</div>',opts:['36 м','72 м','12 м'],a:0,note:'Площа трикутника: 12 · 6 / 2 = 36 м.'});
+      c.push({type:'q',g:'num',p:gr('v',[{p:[[0,0],[10,10],[20,0]],c:'#E0403A'}],20,12,'t, с','v, м/с')+'<div class="q">Коли дрон почав гальмувати?</div>',opts:['на 10-й секунді','на 20-й','одразу'],a:0});
+      return c; }}
+  ];
+
+
+
+  var STRIP={num:FINGERS,count:'Покажи пальцями число',types:'1 🖼 малюнок · 2 📄 текст · 3 🎵 музика · 4 🎬 відео',tf:'👍 правда · 👎 неправда',tf2:'👍 можна · 👎 шахраї',fo:'✊ факт · ✋ думка',rv:'✊ растр · ✋ вектор',num3:'☝️ перший · ✌️ другий · 3 однаково',kind:'1 людина—людина · 2 людина—пристрій · 3 пристрій—пристрій',ok:'👍 можна · 👎 не можна',leak:'👍 втече · 👎 не втече',kind3:'1 текст · 2 малюнок · 3 і те, і те',rf:'✊ редагування · ✋ форматування',num3b:'☝️ перший · ✌️ другий',row:'Покажи пальцями номер рядка: 1–4'};
+  var deck=[],idx=0,open=false,cur=null;
+  function render(){
+    var c=deck[idx],h='',strip='',hint='торкнись — відповідь';
+    if(c.type==='teach'){ h=c.p; hint='торкнись — далі'; }
+    else if(c.type==='intro'){ h='<div class="q">'+esc(c.q)+'</div>'+(c.legend?'<div class="gest">'+c.legend.map(function(l){ return '<span class="g">'+l[0]+'</span><span>'+esc(l[1])+'</span>'; }).join('')+'</div>':'')+'<div class="sub">'+esc(c.sub||'')+'</div>'; hint='торкнись — почати'; }
+    else if(c.type==='end'){ h='<div class="big">🏁</div><div class="q">Раунд завершено</div><div class="sub">Торкнись — повернутися в меню</div>'; hint=''; }
+    else {
+      strip=STRIP[c.g]||'';
+      if(c.figs) h+=figs(open&&c.on?c.on:null);
+      if(c.duo) h+='<div class="duo">'+c.duo.map(function(a,i){ return '<div class="'+(open&&c.a===i?'right':'')+'">'+ang(a)+'<span>'+(i+1)+'</span></div>'; }).join('')+'</div>';
+      h+=c.p;
+      if(c.sws) h+='<div class="sw3">'+c.sws.map(function(s,i){ return '<div class="'+(open&&c.a===i?'right':'')+'"><i style="background:'+sw(s)+'"></i>'+(i+1)+'</div>'; }).join('')+'</div>';
+      if(c.opts) h+='<div class="opl">'+c.opts.map(function(o,i){ return '<div class="'+(open?(i===c.a?'right':'dim'):'')+'"><b>'+(i+1)+'</b><span>'+o+'</span></div>'; }).join('')+'</div>';
+      if(open){ var w=c.ans||(c.opts?'Відповідь: '+(c.a+1):c.sws?'Відповідь: '+(c.a+1):c.duo?(c.a===2?'3 · однаково':'Відповідь: '+(c.a+1)):''); h+='<div class="ans"><div class="w ok">'+w+'</div>'+(c.note?'<div class="tr">'+c.note+'</div>':'')+'</div>'; hint='торкнись — далі'; }
+    }
+    $('main').innerHTML='<div class="fit" id="fit">'+h+'</div>'; fit(); if(window.requestAnimationFrame) requestAnimationFrame(fit);
+    $('strip').textContent=strip; $('strip').hidden=!strip; $('hint').textContent=hint;
+    var total=deck.filter(function(x){ return x.type==='q'||x.type==='teach'; }).length, num=deck.slice(0,idx+1).filter(function(x){ return x.type==='q'||x.type==='teach'; }).length;
+    $('bt').textContent=cur.ic+' '+cur.t+' · '+num+'/'+total;
+  }
+  function fit(){ var m=$('main'),f=$('fit'); if(!f) return; f.style.transform=''; var k=Math.min(1,(m.clientHeight-8)/f.scrollHeight,(m.clientWidth-4)/f.scrollWidth); if(k<1) f.style.transform='scale('+k.toFixed(3)+')'; }
+  window.addEventListener('resize',fit);
+  function next(){ var c=deck[idx]; if(c.type==='q'&&!open){ open=true; render(); return; } if(c.type==='end'){ showMenu(); return; } open=false; idx=Math.min(idx+1,deck.length-1); render(); }
+  function back(){ if(open){ open=false; render(); return; } if(idx>0){ idx--; render(); } else showMenu(); }
+  function start(id){ cur=ROUNDS.filter(function(r){ return r.id===id; })[0]; deck=cur.build(); deck.forEach(function(c){ if(c.type!=='q'||!c.opts||c.opts.length<2) return; var h=0,k=String(c.p||''); for(var i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))%100003; var ord=mix(c.opts,h+7),ans=c.opts[c.a]; c.opts=ord.map(function(i){ return c.opts[i]; }); c.a=c.opts.indexOf(ans); }); deck.push({type:'end'}); idx=0; open=false; $('menu').hidden=true; $('stage').hidden=false; wake(); render(); }
+  function showMenu(){ $('stage').hidden=true; $('menu').hidden=false; }
+  var CL=['6 клас','7 клас','9 клас'],cls=null; try{ cls=localStorage.getItem('tysha-stem-cls'); }catch(e){} if(CL.indexOf(cls)<0) cls=CL[0];
+  function menu(){ $('rounds').innerHTML='<div class="clsb">'+CL.map(function(k){ return '<button type="button" class="cb'+(k===cls?' on':'')+'" data-c="'+k+'">'+k+'</button>'; }).join('')+'</div>'+ROUNDS.filter(function(r){ return r.g===cls; }).map(function(r){ var n=r.build().filter(function(x){ return x.type==='q'||x.type==='teach'; }).length; return '<button class="rbtn" type="button" data-r="'+r.id+'"><span class="ic">'+r.ic+'</span><b>'+r.t+' <span class="pill">'+r.g+'</span></b><span>'+n+' карток · ≈ '+Math.round(n*0.5+1)+' хв</span></button>'; }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.rbtn'),function(b){ b.addEventListener('click',function(){ start(b.getAttribute('data-r')); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.cb'),function(b){ b.addEventListener('click',function(){ cls=b.getAttribute('data-c'); try{ localStorage.setItem('tysha-stem-cls',cls); }catch(e){} menu(); }); }); }
+  menu();
+  $('stage').addEventListener('click',function(e){ if(e.target.closest('.nb')) return; next(); });
+  $('bk').addEventListener('click',back); $('mn').addEventListener('click',showMenu);
+  document.addEventListener('keydown',function(e){ if($('stage').hidden) return; if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){ e.preventDefault(); next(); } else if(e.key==='ArrowLeft') back(); else if(e.key==='Escape') showMenu(); });
+  var lock=null;
+  function wake(){ try{ if('wakeLock' in navigator&&!lock) navigator.wakeLock.request('screen').then(function(l){ lock=l; l.addEventListener('release',function(){ lock=null; }); }).catch(function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!$('stage').hidden) wake(); });
+  $('theme').addEventListener('click',function(){ var d=document.documentElement, cur2=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'); d.setAttribute('data-theme',cur2==='dark'?'light':'dark'); });
+  window.__tz={ROUNDS:ROUNDS};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101319">
+<title>Тиха гра · фізика 7–11</title>
+<style>
+:root{
+  --bg:#101319; --surface:#1A1F29; --surface-2:#242B38; --ink:#F2F4F8; --ink-2:#C5CCD8; --muted:#8A94A7;
+  --line:#2E3646; --accent:#8DB3F0; --ok:#5FD3A2; --bad:#F08A8A; --warm:#F2C26B;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#E9ECF2; --ink:#12151B; --ink-2:#3C4555; --muted:#6B7488;
+    --line:#D7DCE5; --accent:#2D4F8C; --ok:#137A55; --bad:#A33333; --warm:#8A5A0F; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#F5F6F8; --surface:#FFFFFF; --surface-2:#E9ECF2; --ink:#12151B; --ink-2:#3C4555; --muted:#6B7488;
+  --line:#D7DCE5; --accent:#2D4F8C; --ok:#137A55; --bad:#A33333; --warm:#8A5A0F; color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+
+/* menu */
+#menu{max-width:620px;margin:0 auto;padding:22px 16px 40px}
+#menu h1{font-size:30px;line-height:1.1;margin:4px 0 8px}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.howto{color:var(--ink-2);font-size:15.5px;line-height:1.5;margin:0 0 16px}
+.howto b{color:var(--ink)}
+.rounds{display:grid;gap:10px}
+.rbtn{appearance:none;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.rbtn .ic{grid-row:span 2;font-size:34px}
+.rbtn b{font-size:18px}
+.rbtn span{font-size:14px;color:var(--muted)}
+.rbtn:active{transform:scale(.99)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:15px;color:var(--ink-2)}
+.tog{appearance:none;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink-2);cursor:pointer;font-size:14px;margin-top:16px}
+
+/* stage */
+#stage{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;cursor:pointer;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:14px;color:var(--muted);flex:0 0 auto}
+.bar .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:10px;min-width:44px;height:40px;padding:0 10px;cursor:pointer;font-size:18px;color:var(--ink-2)}
+.main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1vmin 4vmin;text-align:center;min-height:0;overflow:hidden}
+.fit{display:flex;flex-direction:column;align-items:center;gap:2.2vmin;transform-origin:center center;width:100%}
+.q{font-size:clamp(20px,6.4vmin,46px);font-weight:700;line-height:1.15;max-width:22ch}
+.sub{font-size:clamp(15px,4.4vmin,30px);color:var(--ink-2);line-height:1.3;max-width:28ch}
+.big{font-size:clamp(90px,34vmin,260px);line-height:1}
+.nm{font-size:clamp(24px,8vmin,60px);font-weight:800;line-height:1.05}
+.feats{display:flex;flex-wrap:wrap;justify-content:center;gap:1.4vmin 2.4vmin;font-size:clamp(16px,4.6vmin,32px);color:var(--ink-2)}
+.feats span{white-space:nowrap}
+.rule{background:var(--surface);border:2px solid var(--warm);border-radius:14px;padding:1.8vmin 3.6vmin;font-size:clamp(17px,5.2vmin,36px);line-height:1.35;text-align:left}
+.rule .h{font-size:.72em;color:var(--warm);font-weight:700;letter-spacing:.04em;margin-bottom:.4vmin}
+.rule div{white-space:nowrap}
+.rule.small{font-size:clamp(14px,4vmin,26px);padding:1.2vmin 3vmin}
+.gest{font-size:clamp(17px,5vmin,34px);display:grid;grid-template-columns:auto auto;gap:1vmin 3vmin;text-align:left;align-items:center}
+.gest .g{font-size:1.7em}
+.rows{display:grid;gap:1vmin;width:min(100%,640px)}
+.row{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:2.4vmin;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9vmin 2.6vmin;font-size:clamp(16px,4.6vmin,32px);text-align:left}
+.row .n{font-weight:800;font-size:1.25em;color:var(--accent);min-width:1.1em;text-align:center}
+.row .e{font-size:1.65em;line-height:1}
+.row .l{font-weight:700;white-space:nowrap}
+.row .f{color:var(--ink-2);font-size:.92em;white-space:nowrap}
+.row.feat{grid-template-columns:auto auto repeat(4,1fr);gap:1.6vmin}
+.row.feat span{text-align:center}
+.row.head{background:none;border:0;padding:0 2.6vmin;font-size:clamp(12px,3.4vmin,22px);color:var(--muted);font-weight:700}
+.row.head .n{color:var(--muted);font-size:1em}
+.row.hit{border-color:var(--bad);border-width:3px}
+.ans{display:flex;flex-direction:column;align-items:center;gap:.6vmin;animation:pop .25s ease both}
+.ans .g{font-size:clamp(56px,19vmin,150px);line-height:1}
+.ans .w{font-size:clamp(24px,8vmin,58px);font-weight:800}
+.ans .tr{font-size:clamp(16px,5vmin,34px);color:var(--ink-2)}
+.ok{color:var(--ok)} .no{color:var(--bad)}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ans{animation:none}}
+.hint{flex:0 0 auto;text-align:center;font-size:13px;color:var(--muted);padding:6px 10px 10px}
+.strip{flex:0 0 auto;display:flex;justify-content:center;gap:4vmin;font-size:clamp(14px,4vmin,26px);color:var(--ink-2);padding:6px 8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.strip span{white-space:nowrap}
+#turn{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:22px;text-align:center;padding:20px}
+#turn b{font-size:70px}
+@media (orientation:landscape) and (max-height:520px){ #stage:not([hidden])~#turn{display:flex} }
+.pill{display:inline-block;background:var(--surface-2);border-radius:999px;padding:.2em .7em;font-size:.8em;color:var(--ink-2)}
+
+.opl{display:grid;gap:1.2vmin;width:min(100%,620px);text-align:left}
+.opl div{display:grid;grid-template-columns:auto 1fr;gap:2.4vmin;align-items:center;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:1.2vmin 2.8vmin;font-size:clamp(17px,5vmin,34px);font-weight:600}
+.opl b{font-size:1.3em;color:var(--accent);min-width:1em;text-align:center}
+.opl div.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--surface))}
+.opl div.dim{opacity:.35}
+.fname{font-family:ui-monospace,Consolas,monospace;font-size:clamp(28px,9vmin,64px);font-weight:800;word-break:break-all}
+.msg{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:2vmin 3.4vmin;font-size:clamp(18px,5.4vmin,38px);line-height:1.35;max-width:26ch;text-align:left}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4vmin;width:min(100%,560px)}
+.figs div{background:var(--surface);border:3px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;padding:.6vmin 0}
+.figs div.on{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--surface))}
+.figs svg{width:100%;height:auto;max-width:90px}
+.figs span{font-size:clamp(11px,3vmin,18px);color:var(--muted);font-weight:700}
+.sw3{display:flex;gap:3vmin;justify-content:center}
+.sw3 div{display:flex;flex-direction:column;align-items:center;gap:.6vmin;font-weight:800;font-size:clamp(18px,5vmin,34px);color:var(--accent)}
+.sw3 i{display:block;width:clamp(70px,22vmin,170px);height:clamp(70px,22vmin,170px);border-radius:16px;border:2px solid var(--line)}
+.sw3 div.right i{outline:5px solid var(--ok);outline-offset:3px}
+.swatch{width:clamp(120px,40vmin,300px);height:clamp(120px,40vmin,300px);border-radius:20px;border:2px solid var(--line)}
+.rgb{font-family:ui-monospace,Consolas,monospace;font-size:clamp(26px,8vmin,60px);font-weight:800}
+.pxrow{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:min(100%,520px)}
+.pxrow i{display:block;aspect-ratio:1;border:1px solid var(--line);border-radius:3px}
+.tree{font-family:ui-monospace,Consolas,monospace;font-size:clamp(14px,4.2vmin,28px);line-height:1.35;text-align:left;background:var(--surface);border-radius:14px;padding:1.6vmin 3vmin;white-space:pre;margin:0}
+.duo{display:flex;gap:3vmin;justify-content:center;width:100%}
+.duo div{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:clamp(18px,5vmin,34px);color:var(--accent)}
+.duo svg{width:clamp(120px,40vmin,280px);height:auto;background:var(--surface);border-radius:14px;border:2px solid var(--line)}
+.duo div.right svg{border-color:var(--ok);border-width:4px}
+
+.pgw{display:inline-flex;gap:4px}
+.pgn{display:flex;flex-direction:column;justify-content:space-between;padding:1px 0;color:var(--muted);font-weight:800;font-size:15px}
+.pgn span{display:flex;align-items:center}
+.pg{display:inline-grid;gap:1px;background:#555B66;padding:1px;border-radius:3px}
+.pg i{display:flex;align-items:center;justify-content:center;font-style:normal;color:#E0403A;font-size:16px;line-height:1}
+.opl .pg{vertical-align:middle}
+.duo2{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:30px;font-weight:800}
+.ctab{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+.ctab span{display:inline-flex;flex-direction:column;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:3px 7px;font-size:22px;line-height:1.2}
+.ctab b{font-size:16px}
+.ctab.mo span{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700}
+.q.code{font-size:clamp(34px,11vmin,72px);letter-spacing:.1em}
+.q.mo{font-family:ui-monospace,Consolas,monospace;white-space:nowrap}
+.ans .w .pgw{margin-bottom:6px}
+
+.tq{font-size:clamp(22px,6.4vmin,46px);font-weight:800;line-height:1.25;text-align:center;max-width:900px}
+.tq b{color:var(--accent)}
+.cap{font-size:clamp(16px,4.6vmin,28px);color:var(--ink-2);text-align:center}
+.cap.mono{font-family:ui-monospace,Consolas,monospace}
+.svgc{width:min(78vw,420px);height:auto;border-radius:10px;border:2px solid var(--line);background:#fff}
+.svgc.sm{width:min(30vw,150px)}
+.opl .svgc{width:min(34vw,150px)}
+.duo2 .col{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:clamp(14px,4vmin,22px)}
+.duo2 .col .svgc{width:min(40vw,260px)}
+.big4{font-size:clamp(28px,9vmin,64px);text-align:center;line-height:1.3}
+.ab{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:640px}
+.ab span{background:var(--surface);border:1px solid var(--line);border-radius:5px;min-width:26px;text-align:center;font-weight:800;font-size:17px;padding:2px 3px}
+.tb5{background:#fff;border:2px solid #C9D1DC;border-radius:8px;padding:10px 18px;min-width:120px;text-align:center}
+.duo5{display:grid;grid-template-columns:1fr 1fr;gap:3vmin;width:min(100%,720px)}
+.duo5>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.duo5>div>span{font-size:28px;font-weight:900;color:var(--accent)}
+.duo5 .right .ms{outline:4px solid var(--ok)}
+.ms{width:100%;aspect-ratio:16/9;border:2px solid #C9D1DC;border-radius:6px;padding:5% 6%;font-size:clamp(10px,2.6vmin,18px);overflow:hidden;text-align:left;line-height:1.2}
+.ms .mt{font-weight:800;margin-bottom:6%}
+.ms ul{margin:0;padding-left:1.2em}
+.ln5{font-size:clamp(18px,5vmin,30px);text-align:left;margin:0;padding-left:1.6em;line-height:1.5;white-space:pre-wrap}
+.alg{background:#fff;color:#1E2230;border:2px solid #C9D1DC;border-radius:8px;padding:12px 18px;width:min(100%,520px);font-size:clamp(18px,5vmin,30px);line-height:1.35;text-align:left}
+.duo5>div{position:relative}
+@media (max-aspect-ratio:4/5){.duo5{grid-template-columns:1fr;width:min(100%,420px);gap:2vmin}.duo5>div{flex-direction:row}.duo5>div>span{order:-1;min-width:28px}.ms{font-size:clamp(11px,3.4vw,18px)}}
+.alg ul,.alg ol{margin:0;padding-left:1.3em}
+
+.pic5{border:1px dashed #C9D1DC;background:#fff}
+.pv3{background:#fff;border:2px solid #C9D1DC;border-radius:10px;width:150px;height:110px;display:grid;place-items:center}
+.ms{position:relative}
+.mpic{position:absolute}
+.fname{font-family:ui-monospace,Consolas,monospace;font-size:clamp(28px,9vmin,60px);font-weight:800}
+.clsb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.cb{appearance:none;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:800;font-size:17px;cursor:pointer;color:var(--ink)}
+.cb.on{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+</style>
+</head>
+<body>
+
+<div id="menu">
+  <div class="kick">Фізика · на тривогу</div>
+  <h1>Тиха гра: фізика 7–11</h1>
+  <p class="howto">Тримай телефон екраном до учнів. Відповідають <b>жестами</b> — правила на першій картці кожного раунду, підказка з жестами весь час унизу. <b>Торкнись</b> — відповідь, ще раз — далі. ‹ — назад. Екран не гасне, поки сторінка відкрита.</p>
+  <div class="rounds" id="rounds"></div>
+  <button class="tog" id="theme" type="button">Світла / темна тема</button>
+</div>
+
+<div id="stage" hidden>
+  <div class="bar"><button class="nb" id="bk" type="button" aria-label="Назад">‹</button><span class="t" id="bt"></span><button class="nb" id="mn" type="button" aria-label="Меню">☰</button></div>
+  <div class="main" id="main"></div>
+  <div class="strip" id="strip"></div>
+  <div class="hint" id="hint"></div>
+</div>
+<div id="turn"><b>📱</b>Поверни телефон вертикально</div>
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  var FINGERS='Покажи пальцями номер: ☝️ 1 · ✌️ 2 · 3 · 4';
+  /* ---------- figures (4 клас) ---------- */
+  var F8=[['r','c','b'],['r','s','m'],['u','t','b'],['y','c','m'],['u','c','m'],['y','s','b'],['r','t','b'],['u','s','b']];
+  var COL={r:'#E0403A',u:'#2F6FD6',y:'#F2BE22'};
+  function fig(f){ var s=f[2]==='b'?44:26,c=COL[f[0]],o=(56-s)/2,sh;
+    if(f[1]==='c') sh='<circle cx="28" cy="28" r="'+s/2+'" fill="'+c+'"/>'; else if(f[1]==='s') sh='<rect x="'+o+'" y="'+o+'" width="'+s+'" height="'+s+'" rx="3" fill="'+c+'"/>'; else sh='<polygon points="28,'+(28-s/2)+' '+(28+s/2)+','+(28+s/2)+' '+(28-s/2)+','+(28+s/2)+'" fill="'+c+'"/>';
+    return '<svg viewBox="0 0 56 56" aria-hidden="true">'+sh+'</svg>'; }
+  function H(i,v){ return F8[i].indexOf(v)>=0; }
+  function figs(on){ return '<div class="figs">'+F8.map(function(f,i){ return '<div class="'+(on&&on.indexOf(i)>=0?'on':'')+'">'+fig(f)+'<span>'+(i+1)+'</span></div>'; }).join('')+'</div>'; }
+  function cnt(label,fn){ var on=[]; F8.forEach(function(_,i){ if(fn(i)) on.push(i); }); return {type:'q',g:'count',figs:1,p:'<div class="q">Скільки фігур: <b>'+label+'</b>?</div>',on:on,ans:String(on.length)}; }
+  /* ---------- angles (STEM) ---------- */
+  function ang(a){ var r=a*Math.PI/180,x=20+110*Math.cos(r),y=110-110*Math.sin(r),ax=20+30*Math.cos(r),ay=110-30*Math.sin(r);
+    return '<svg viewBox="0 0 150 125" aria-hidden="true"><rect x="0" y="110" width="150" height="15" fill="#9BCF7A"/><line x1="20" y1="110" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="#2D58B8" stroke-width="5" stroke-linecap="round"/><path d="M50 110 A30 30 0 0 0 '+ax.toFixed(1)+' '+ay.toFixed(1)+'" stroke="#C98A00" stroke-width="3" fill="none"/><text x="60" y="104" font-size="18" font-weight="800" fill="#C98A00">'+a+'°</text><circle cx="20" cy="110" r="7" fill="#6B4A2B"/></svg>'; }
+  function duo(a1,a2,q,ans,note){ return {type:'q',g:'num3',duo:[a1,a2],p:'<div class="q">'+q+'</div>',a:ans,note:note}; }
+  function sw(rgb){ return 'rgb('+rgb.join(',')+')'; }
+  function px(row){ return '<div class="pxrow">'+row.split('').map(function(ch){ return '<i style="background:'+(ch==='K'?'#1E2430':'#FFFFFF')+'"></i>'; }).join('')+'</div>'; }
+
+  /* ===== helpers for 4/6 ===== */
+  var PC={'.':'#FFFFFF','1':'#1E2430','2':'#E0403A','3':'#F28A1E','4':'#F7D531','5':'#3FA34D','6':'#9AD3F5','7':'#2D58B8','9':'#F29AC0','*':'#FFFFFF'};
+  function pg(rows,cell,num){ var w=rows[0].length; return '<div class="pgw">'+(num?'<div class="pgn">'+rows.map(function(_,i){ return '<span style="height:'+cell+'px">'+(i+1)+'</span>'; }).join('')+'</div>':'')+'<div class="pg" style="grid-template-columns:repeat('+w+','+cell+'px)">'+rows.join('').split('').map(function(ch){ return '<i style="width:'+cell+'px;height:'+cell+'px;background:'+PC[ch]+'">'+(ch==='*'?'★':'')+'</i>'; }).join('')+'</div></div>'; }
+  function fl(rows,col){ var h=rows.length,w=rows[0].length,a=rows.map(function(r){ return r.split(''); }),sy=-1,sx=-1; a.forEach(function(r,y){ r.forEach(function(ch,x){ if(ch==='*'){ sy=y; sx=x; } }); }); a[sy][sx]='.'; var st=[[sx,sy]],edge=false; while(st.length){ var p=st.pop(),x=p[0],y=p[1]; if(x<0||y<0||x>=w||y>=h||a[y][x]!=='.') continue; a[y][x]=col; if(!x||!y||x===w-1||y===h-1) edge=true; st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]); } return {rows:a.map(function(r){ return r.join(''); }),leak:edge}; }
+  function fH(r){ return r.map(function(x){ return x.split('').reverse().join(''); }); }
+  function fV(r){ return r.slice().reverse(); }
+  function rot(r){ var n=r.length,o=[]; for(var x=0;x<r[0].length;x++){ var s=''; for(var y=n-1;y>=0;y--) s+=r[y][x]; o.push(s); } return o; }
+  function mix(arr,k){ var o=arr.map(function(_,i){ return i; }); for(var i=o.length-1;i>0;i--){ k=(k*9301+49297)%233280; var j=Math.floor(k/233280*(i+1)); var t=o[i]; o[i]=o[j]; o[j]=t; } return o; }
+  function pick(q,right,wrong,k,cell){ var all=[right].concat(wrong),o=mix(all,k); return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:o.map(function(i){ return pg(all[i],cell||14); }),a:o.indexOf(0)}; }
+  function nq(q,opts,a,note){ return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:opts,a:a,note:note||''}; }
+
+
+  function sv(L,lab,small){ var h='<svg viewBox="0 0 200 140" class="svgc'+(small?' sm':'')+'"><rect width="200" height="140" fill="#fff"/>'; L.forEach(function(s){ if(s[0]==='r') h+='<rect x="'+s[1]+'" y="'+s[2]+'" width="'+s[3]+'" height="'+s[4]+'" fill="'+s[5]+'" stroke="#1E2430" stroke-width="1.5"/>'; else if(s[0]==='c') h+='<circle cx="'+s[1]+'" cy="'+s[2]+'" r="'+s[3]+'" fill="'+s[4]+'" stroke="#1E2430" stroke-width="1.5"/>'; else h+='<polygon points="'+s[1]+'" fill="'+s[2]+'" stroke="#1E2430" stroke-width="1.5"/>'; }); return h+'</svg>'; }
+  function pxc(){ var h='<svg viewBox="0 0 20 14" class="svgc" shape-rendering="crispEdges"><rect width="20" height="14" fill="#fff"/>'; for(var y=0;y<14;y++) for(var x=0;x<20;x++){ var dx=x+.5-10,dy=y+.5-7; if(dx*dx+dy*dy<=36) h+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#2D58B8"/>'; } return h+'</svg>'; }
+
+  function nq(q,opts,a,note){ return {type:'q',g:'num',p:'<div class="q">'+q+'</div>',opts:opts,a:a,note:note||''}; }
+  function tx(t,st){ return '<div class="tb5" style="'+(st||'')+'">'+t+'</div>'; }
+  function ms(o){ var st='background:'+(o.bg||'#fff')+';'; return '<div class="ms" style="'+st+'"><div class="mt" style="font-family:'+(o.tf||'Arial')+';color:'+(o.tc||'#1E2230')+';font-size:'+(o.ts||1.5)+'em;text-align:'+(o.ta||'left')+'">'+(o.t||'')+'</div><div class="mb" style="font-family:'+(o.bf||'Arial')+';color:'+(o.bc||'#1E2230')+';font-size:'+(o.bs||1)+'em;text-align:'+(o.ba||'left')+'">'+(o.b||'')+'</div></div>'; }
+  function two(a,b){ return '<div class="duo5"><div>'+a+'<span>1</span></div><div>'+b+'<span>2</span></div></div>'; }
+  function ul(a){ return '<ul>'+a.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>'; }
+
+  var PIC={
+    del:{n:'Дельфін',vb:[150,100],s:'<path d="M12 60 Q40 20 100 33 Q130 38 142 55 Q122 62 100 60 Q70 76 30 70 Z" fill="#4A90D9"/><path d="M70 37 L84 12 L92 40Z" fill="#3A78B8"/><path d="M14 60 L1 44 L6 64 L1 84 Z" fill="#3A78B8"/><path d="M60 64 Q95 71 136 57" stroke="#DCEBFA" stroke-width="5" fill="none"/><circle cx="123" cy="49" r="3.5" fill="#1E2430"/>'},
+    sun:{n:'Сонце',vb:[100,100],s:'<g stroke="#F2A31A" stroke-width="6" stroke-linecap="round"><line x1="50" y1="5" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="95"/><line x1="5" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="95" y2="50"/><line x1="18" y1="18" x2="27" y2="27"/><line x1="73" y1="73" x2="82" y2="82"/><line x1="18" y1="82" x2="27" y2="73"/><line x1="73" y1="27" x2="82" y2="18"/></g><circle cx="50" cy="50" r="24" fill="#F7D531"/><circle cx="42" cy="46" r="3" fill="#1E2430"/><circle cx="58" cy="46" r="3" fill="#1E2430"/><path d="M40 56 Q50 64 60 56" stroke="#1E2430" stroke-width="3" fill="none"/>'},
+    boat:{n:'Човен',vb:[120,90],s:'<path d="M0 78 Q30 70 60 78 T120 78 V90 H0Z" fill="#2D58B8"/><path d="M15 62 H105 L92 80 H28 Z" fill="#8B5A2B"/><line x1="60" y1="8" x2="60" y2="62" stroke="#5A3A1A" stroke-width="3"/><path d="M62 10 L98 56 H62Z" fill="#FFFFFF" stroke="#C9D1DC"/><path d="M58 18 L30 56 H58Z" fill="#E0403A"/>'},
+    gull:{n:'Чайка',vb:[120,60],s:'<path d="M5 25 Q30 5 55 28 Q80 5 115 22 Q85 18 62 40 L50 40 Q32 20 5 25Z" fill="#9AA3AF"/><ellipse cx="58" cy="40" rx="16" ry="9" fill="#FFFFFF" stroke="#C9D1DC"/><circle cx="70" cy="36" r="5" fill="#FFFFFF"/><path d="M74 36 L84 38 L74 40Z" fill="#F28A1E"/><circle cx="72" cy="35" r="1.3" fill="#1E2430"/>'},
+    shell:{n:'Мушля',vb:[100,100],s:'<path d="M50 90 L10 40 Q50 0 90 40 Z" fill="#F29AC0"/><g stroke="#C2527F" stroke-width="2"><line x1="50" y1="90" x2="22" y2="32"/><line x1="50" y1="90" x2="38" y2="20"/><line x1="50" y1="90" x2="50" y2="17"/><line x1="50" y1="90" x2="62" y2="20"/><line x1="50" y1="90" x2="78" y2="32"/></g>'},
+    duo:{n:'Дельфін і чайка',vb:[300,100],s:'<rect width="300" height="100" fill="#DFF0FB"/><g transform="translate(5,0)"><path d="M12 60 Q40 20 100 33 Q130 38 142 55 Q122 62 100 60 Q70 76 30 70 Z" fill="#4A90D9"/><path d="M70 37 L84 12 L92 40Z" fill="#3A78B8"/><path d="M14 60 L1 44 L6 64 L1 84 Z" fill="#3A78B8"/><circle cx="123" cy="49" r="3.5" fill="#1E2430"/></g><g transform="translate(170,20)"><path d="M5 25 Q30 5 55 28 Q80 5 115 22 Q85 18 62 40 L50 40 Q32 20 5 25Z" fill="#9AA3AF"/><ellipse cx="58" cy="40" rx="16" ry="9" fill="#FFFFFF" stroke="#C9D1DC"/><circle cx="70" cy="36" r="5" fill="#FFFFFF"/><path d="M74 36 L84 38 L74 40Z" fill="#F28A1E"/></g>'}
+  };
+
+  function pic(k,o){ o=o||{}; var p=PIC[k],W=p.vb[0],Hh=p.vb[1],cl=o.cl||0,cr=o.cr||0; return '<svg viewBox="'+(W*cl/100)+' 0 '+(W*(1-(cl+cr)/100))+' '+Hh+'" preserveAspectRatio="none" style="width:100%;height:100%;display:block'+(o.flip?';transform:scaleX(-1)':'')+'">'+p.s+'</svg>'; }
+  function TT(t,b){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(b||'')}; }
+  function FM(x){ return '<div class="cap mono" style="font-size:clamp(20px,6.5vmin,38px)">'+x+'</div>'; }
+  function gr(kind,lines,xmax,ymax,xl,yl,ymin){ ymin=ymin||0; var X=function(x){ return 30+x/xmax*190; },Y=function(y){ return 130-(y-ymin)/(ymax-ymin)*110; };
+    var h='<svg viewBox="0 0 240 160" class="svgc"><rect width="240" height="160" fill="#fff"/><g font-size="10" fill="#667085"><line x1="30" y1="'+Y(Math.max(0,ymin))+'" x2="225" y2="'+Y(Math.max(0,ymin))+'" stroke="#1E2430"/><line x1="30" y1="130" x2="30" y2="14" stroke="#1E2430"/><text x="225" y="155" text-anchor="end">'+xl+'</text><text x="34" y="12">'+yl+'</text>';
+    for(var i=0;i<=4;i++){ var xv=+(xmax*i/4).toFixed(2),yv=+(ymin+(ymax-ymin)*i/4).toFixed(2); h+='<line x1="'+X(xv)+'" y1="130" x2="'+X(xv)+'" y2="20" stroke="#EEF1F5"/>'+(i?'<text x="'+X(xv)+'" y="142" text-anchor="middle">'+xv+'</text>':'')+'<line x1="30" y1="'+Y(yv)+'" x2="225" y2="'+Y(yv)+'" stroke="#EEF1F5"/><text x="26" y="'+(Y(yv)+3)+'" text-anchor="end">'+yv+'</text>'; }
+    h+='</g>'; lines.forEach(function(L){ h+='<polyline points="'+L.p.map(function(q){ return X(q[0]).toFixed(1)+','+Y(q[1]).toFixed(1); }).join(' ')+'" fill="none" stroke="'+L.c+'" stroke-width="2.5"/>'; }); return h+'</svg>'; }
+  function sine(A,T,dmp,ph,tmax){ var p=[]; for(var i=0;i<=120;i++){ var t=tmax*i/120; p.push([t,A*Math.exp(-(dmp||0)*t)*Math.cos(2*Math.PI*t/T+(ph||0))]); } return p; }
+  /* vectors */
+  var VEC={'→':[1,0,0],'←':[-1,0,0],'↑':[0,1,0],'↓':[0,-1,0],'⊙':[0,0,1],'⊗':[0,0,-1]};
+  function cross(a,b){ return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]; }
+  function dname(v){ for(var k in VEC){ var w=VEC[k]; if(w[0]===v[0]&&w[1]===v[1]&&w[2]===v[2]) return k; } return '?'; }
+  function arrow(x1,y1,x2,y2,col,w){ var a=Math.atan2(y2-y1,x2-x1),hx=x2-9*Math.cos(a-0.4),hy=y2-9*Math.sin(a-0.4),gx=x2-9*Math.cos(a+0.4),gy=y2-9*Math.sin(a+0.4); return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="'+(w||2)+'"/><polygon points="'+x2+','+y2+' '+hx+','+hy+' '+gx+','+gy+'" fill="'+col+'"/>'; }
+  function bfield(B,skip){ var h=''; if(B==='⊙'||B==='⊗'){ for(var x=30;x<200;x+=34) for(var y=25;y<130;y+=34) if(!skip||!skip(x,y)) h+=B==='⊙'?'<circle cx="'+x+'" cy="'+y+'" r="3" fill="#2D58B8"/>':'<g stroke="#2D58B8" stroke-width="2"><line x1="'+(x-4)+'" y1="'+(y-4)+'" x2="'+(x+4)+'" y2="'+(y+4)+'"/><line x1="'+(x+4)+'" y1="'+(y-4)+'" x2="'+(x-4)+'" y2="'+(y+4)+'"/></g>'; return h; }
+    var v=VEC[B]; for(var k=-1;k<=1;k++){ if(v[0]) h+=arrow(v[0]>0?20:200,70+k*40,v[0]>0?200:20,70+k*40,'#2D58B8'); else h+=arrow(70+k*50+30,v[1]>0?130:12,70+k*50+30,v[1]>0?12:130,'#2D58B8'); } return h; }
+  function ampere(B,I){ var h='<svg viewBox="0 0 220 140" class="svgc"><rect width="220" height="140" fill="#fff"/>'+bfield(B)+'<circle cx="110" cy="70" r="16" fill="#FFF3D6" stroke="#E0403A" stroke-width="3"/>'+(I==='⊙'?'<circle cx="110" cy="70" r="4" fill="#E0403A"/>':'<g stroke="#E0403A" stroke-width="3"><line x1="102" y1="62" x2="118" y2="78"/><line x1="118" y1="62" x2="102" y2="78"/></g>')+'<text x="8" y="14" font-size="13" font-weight="800" fill="#2D58B8">B</text><text x="132" y="62" font-size="13" font-weight="800" fill="#E0403A">I</text></svg>'; return h; }
+  function lorentz(B,v,q){ var d=VEC[v],x2=110+d[0]*58,y2=70-d[1]*58,sk=function(x,y){ var t=Math.max(0,Math.min(1,((x-110)*(x2-110)+(y-70)*(y2-70))/(58*58))),px=110+t*(x2-110),py=70+t*(y2-70); return Math.hypot(x-px,y-py)<20; }; return '<svg viewBox="0 0 220 140" class="svgc"><rect width="220" height="140" fill="#fff"/>'+bfield(B,sk)+arrow(110,70,x2,y2,'#2B8A3E',3)+'<circle cx="110" cy="70" r="13" fill="'+(q>0?'#E0403A':'#2D58B8')+'"/><text x="110" y="75" font-size="16" font-weight="900" fill="#fff" text-anchor="middle">'+(q>0?'+':'−')+'</text><text x="'+(x2+4)+'" y="'+(y2-4)+'" font-size="13" font-weight="800" fill="#2B8A3E">v</text><text x="8" y="14" font-size="13" font-weight="800" fill="#2D58B8">B</text></svg>'; }
+  function coil(down,extra){ var h='<svg viewBox="0 0 240 130" class="svgc"><rect width="240" height="130" fill="#fff"/><rect x="60" y="40" width="120" height="50" rx="6" fill="#EEF1F5" stroke="#9AA3AF"/>'; for(var i=0;i<7;i++){ var x=68+i*16; h+='<line x1="'+x+'" y1="36" x2="'+(x+8)+'" y2="94" stroke="#B5651D" stroke-width="4"/>'; }
+    h+=arrow(down?190:190,down?40:92,190,down?92:40,'#E0403A',3)+'<text x="200" y="70" font-size="12" font-weight="800" fill="#E0403A">I</text><text x="120" y="118" font-size="11" fill="#667085" text-anchor="middle">стрілка — струм у передніх витках</text>'+(extra||'')+'<text x="40" y="70" font-size="14" font-weight="800" text-anchor="middle">?</text><text x="200" y="20" font-size="14" font-weight="800" text-anchor="middle"></text></svg>'; return h; }
+  function cq(text,opts,a,note,pre){ return {type:'q',g:'num',p:(pre||'')+'<div class="q">'+text+'</div>',opts:opts,a:a,note:note||''}; }
+  function many(c,arr){ arr.forEach(function(x){ c.push(cq(x[0],x[1],x[2],x[3])); }); return c; }
+
+  var ROUNDS=[
+    /* ===== 7 клас: інертність, маса ===== */
+    {id:'m7t',ic:'📖',t:'Тема без слів: інертність і маса',g:'7 клас',build:function(){ return [
+      TT('<b>Інертність</b> — властивість тіла: щоб змінити його швидкість, потрібен <b>час</b>','<div class="big4">🛒 порожній ⟶ легко зупинити<br>🛒🥫🥫 повний ⟶ важко</div>'),
+      TT('<b>Маса</b> — міра інертності. Що більша маса — то важче змінити швидкість',FM('m, [m] = 1 кг')),
+      TT('Одиниці маси',FM('1 т = 1000 кг<br>1 кг = 1000 г<br>1 г = 1000 мг')),
+      TT('Масу вимірюють <b>терезами</b> й <b>вагами</b> — зважуванням',''),
+      TT('Два візки розштовхнулися: масивніший набуває <b>меншої</b> швидкості',FM('m₁ / m₂ = v₂ / v₁')),
+      TT('Аркуш з монетою вибили <b>різко</b> — монета падає в склянку: не встигла набрати швидкість','')]; }},
+    {id:'m7a',ic:'🚌',t:'Інертність навколо',g:'7 клас',build:function(){ return many([{type:'intro',q:'Що станеться?',sub:'Покажи пальцями номер.'}],[
+      ['Автобус різко гальмує. Пасажири…',['нахиляються вперед','нахиляються назад','не рухаються'],0,'Тіло зберігає швидкість — продовжує рухатися вперед.'],
+      ['Автобус різко рушає. Пасажири…',['нахиляються назад','нахиляються вперед','підстрибують'],0],
+      ['Аркуш з монетою на склянці вибили різко. Монета…',['падає в склянку','летить разом з аркушем','злітає вгору'],0],
+      ['Який візок важче зупинити?',['повний продуктів','порожній','однаково'],0],
+      ['Лисиця, заєць і білка біжать з однаковою швидкістю й різко зупиняються. Хто проїде найдалі?',['лисиця','заєць','білка'],0,'Найбільша маса — найбільша інертність.'],
+      ['Щоб насадити молоток на ручку, б’ють…',['ручкою об стіл','молотком по цвяху','ручкою вгору в повітрі'],0,'Ручка зупиняється, а молоток за інерцією насувається далі.'],
+      ['Нитку під вантажем смикнули різко. Рветься…',['нижня нитка','верхня нитка','обидві'],0],
+      ['Нитку під вантажем тягнуть повільно. Рветься…',['верхня нитка','нижня нитка','жодна'],0],
+      ['Чому з мокрого одягу струшують воду різким рухом?',['краплі за інерцією продовжують рух','вода стає легшою','одяг нагрівається'],0],
+      ['Що має більшу інертність?',['вантажівка','велосипед','м’яч'],0]]); }},
+    {id:'m7b',ic:'⚖️',t:'Одиниці маси',g:'7 клас',build:function(){ return many([{type:'intro',q:'Переведи одиниці',sub:'1 т = 1000 кг · 1 кг = 1000 г · 1 г = 1000 мг'}],[
+      ['2 т = ? кг',['2000 кг','200 кг','20 кг']],['500 г = ? кг',['0,5 кг','5 кг','50 кг']],['3 кг = ? г',['3000 г','300 г','30 г']],['250 мг = ? г',['0,25 г','2,5 г','25 г']],
+      ['1,5 т = ? кг',['1500 кг','150 кг','15 000 кг']],['Що важче: 1 кг заліза чи 1 кг пір’я?',['однаково','залізо','пір’я']],['Яке число більше: 0,3 кг чи 250 г?',['0,3 кг','250 г','однаково']],
+      ['Маса яблука приблизно…',['200 г','200 кг','2 мг']],['Маса слона приблизно…',['5 т','5 кг','500 г']],['Одиниця маси в СІ —',['кілограм','грам','тонна']]].map(function(x){ return [x[0],x[1],0]; })); }},
+    {id:'m7c',ic:'🛹',t:'Візки розштовхнулися',g:'7 клас',build:function(){ return many([{type:'intro',q:'Візки розштовхнулися',sub:'Масивніший набуває меншої швидкості: m₁ / m₂ = v₂ / v₁'}],[
+      ['Візок 1 набув 2 м/с, візок 2 — 4 м/с. Хто масивніший?',['перший','другий','однакові'],0],
+      ['Швидкості 2 і 4 м/с. У скільки разів перший масивніший?',['у 2','у 4','в 6'],0],
+      ['Візки однакові. Швидкості після поштовху…',['однакові','у першого більша','у другого більша'],0],
+      ['m₁ = 1 кг, m₂ = 3 кг, v₁ = 6 м/с. Яка v₂?',['2 м/с','18 м/с','6 м/с'],0],
+      ['Хлопчик і тато на ковзанах відштовхнулися. Хто поїде швидше?',['хлопчик','тато','однаково'],0],
+      ['З човна стрибнули на берег. Човен…',['відпливає назад','пливе вперед','стоїть'],0]]); }},
+    /* ===== 8 клас: теплопровідність ===== */
+    {id:'h8t',ic:'📖',t:'Тема без слів: теплопровідність',g:'8 клас',build:function(){ return [
+      TT('Три види теплопередачі','<div class="big4">🥄🔥 теплопровідність<br>♨️ конвекція<br>☀️ випромінювання</div>'),
+      TT('<b>Теплопровідність</b>: частинки коливаються сильніше й передають енергію сусідам. <b>Речовина не переноситься</b>',''),
+      TT('Найкраще проводять <b>метали</b>: мідь, алюміній, залізо',''),
+      TT('Погано: дерево, скло, пластмаса, вода. <b>Найгірше — гази</b> (повітря)',''),
+      TT('У <b>вакуумі</b> теплопровідності немає — там нема частинок','<div class="big4">🧴 термос</div>'),
+      TT('Пухнасте, пористе — гріє, бо в ньому багато <b>повітря</b>','<div class="big4">🧥 🐻‍❄️ ❄️ 🧱</div>')]; }},
+    {id:'h8a',ic:'🥄',t:'Хто краще проводить тепло?',g:'8 клас',build:function(){ return many([{type:'intro',q:'Хто краще проводить тепло?',sub:'Покажи пальцями номер.'}],[
+      ['Мідь чи дерево?',['мідь','дерево','однаково'],0],['Вода чи повітря?',['вода','повітря','однаково'],0],['Залізо чи скло?',['залізо','скло','однаково'],0],['Пінопласт чи цегла?',['цегла','пінопласт','однаково'],0],
+      ['Сталева ложка чи пластикова?',['сталева','пластикова','однаково'],0],['Що з цього — найгірший провідник тепла?',['повітря','алюміній','вода'],0],['Де теплопровідності немає зовсім?',['у вакуумі','у воді','у металі'],0],
+      ['Срібна чи керамічна чашка — яка швидше обпече руку?',['срібна','керамічна','однаково'],0],['Лід чи сніг — що краще проводить тепло?',['лід','сніг','однаково'],0,'У снігу багато повітря.']]); }},
+    {id:'h8b',ic:'🤔',t:'Чому так?',g:'8 клас',build:function(){ return many([{type:'intro',q:'Чому так?',sub:'Покажи пальцями номер пояснення.'}],[
+      ['Ручки каструль роблять з дерева чи пластику, бо…',['вони погано проводять тепло','вони легші','вони дешевші'],0],
+      ['Хутро тварин добре гріє, бо…',['між ворсинками повітря','хутро саме виділяє тепло','хутро темне'],0],
+      ['Сніг береже озимину від морозу, бо…',['у снігу багато повітря','сніг теплий','сніг білий'],0],
+      ['Метал на морозі здається холоднішим за дерево, бо…',['метал швидко забирає тепло від руки','метал холодніший','дерево тепле саме по собі'],0,'Температура в них однакова!'],
+      ['Вода вгорі пробірки кипить, а лід на дні не тане. Це показує, що…',['вода погано проводить тепло','лід гарячий','вода легка'],0],
+      ['Між шибками склопакета повітря або аргон, бо…',['гази погано проводять тепло','так легше','так краще видно'],0],
+      ['У термосі між стінками вакуум, бо…',['без частинок немає теплопровідності','вакуум гарячий','так дешевше'],0],
+      ['Каструлі роблять з металу, бо…',['метал швидко передає тепло їжі','метал гарний','метал не іржавіє'],0],
+      ['Чи переносяться частинки металу вздовж нагрітого стержня?',['ні, лише коливаються й передають енергію','так, біжать до холодного кінця','так, вилітають'],0],
+      ['Два светри: один щільний, другий пухнастий з тієї ж вовни. Тепліший…',['пухнастий','щільний','однаково'],0]]); }},
+    {id:'h8c',ic:'♨️',t:'Вид теплопередачі',g:'8 клас',build:function(){ var K=['теплопровідність','конвекція','випромінювання']; return many([{type:'intro',q:'Який вид теплопередачі?',legend:K.map(function(k,i){ return [(i+1)+'',k]; }),sub:'Покажи пальцями номер.'}],[
+      ['Ложка в гарячому чаї нагрілася',0],['Сонце гріє Землю',2],['Тепле повітря від батареї піднімається вгору',1],['Біля вогнища гріє обличчя',2],['Нагрівається ручка сковороди',0],['Вода в каструлі перемішується під час нагрівання',1],['Праска гладить сорочку',0],['Вітер з моря вдень',1]].map(function(x){ return [x[0],K.slice(),x[1]]; })); }},
+    /* ===== 9 клас: котушка зі струмом ===== */
+    {id:'c9t',ic:'📖',t:'Тема без слів: котушка зі струмом',g:'9 клас',build:function(){ return [
+      TT('Навколо витка зі струмом — магнітне поле. Лінії <b>замкнені</b> й проходять крізь центр витка',''),
+      TT('<b>Котушка зі струмом</b> — як смуговий магніт: має північний N і південний S полюси',''),
+      TT('<b>Правило правої руки</b>: чотири пальці — за струмом у витках, відставлений великий палець показує на <b>північний полюс N</b>',''),
+      TT('Струм у передніх витках іде <b>вниз</b> → N праворуч',coil(true,'<text x="200" y="20" font-size="15" font-weight="900" fill="#E0403A" text-anchor="middle">N</text>').replace('>?<','>S<')),
+      TT('Поле котушки сильніше, якщо: більше <b>струм</b>, більше <b>витків</b>, є <b>залізне осердя</b>','<div class="big4">🧲 електромагніт</div>'),
+      TT('Змінили напрям струму — <b>полюси міняються місцями</b>','')]; }},
+    {id:'c9a',ic:'🧲',t:'Де північний полюс?',g:'9 клас',build:function(){ var c=[{type:'intro',q:'Де північний полюс N котушки?',sub:'Права рука: пальці — за струмом, великий палець — на N. Покажи 1 або 2.'}];
+      [true,false,true,false,false,true].forEach(function(d,i){ c.push({type:'q',g:'num',p:coil(d)+'<div class="q">Де N?</div>',opts:['ліворуч','праворуч'],a:d?1:0,note:i===0?'Струм у передніх витках вниз → N праворуч.':''}); });
+      c.push(cq('Змінили напрям струму в котушці. Полюси…',['міняються місцями','не змінюються','зникають'],0));
+      c.push(cq('Біля північного полюса котушки магнітна стрілка повернеться до котушки…',['південним полюсом','північним полюсом','боком'],0));
+      return c; }},
+    {id:'c9b',ic:'💪',t:'Як посилити електромагніт?',g:'9 клас',build:function(){ return many([{type:'intro',q:'Електромагніт',sub:'Покажи пальцями номер.'}],[
+      ['Як посилити магнітне поле котушки?',['збільшити силу струму','зменшити струм','вийняти осердя'],0],['Що ще посилить поле?',['більше витків','менше витків','фарбувати котушку'],0],
+      ['Котушку із залізним осердям називають…',['електромагнітом','конденсатором','резистором'],0],['Вимкнули струм. Електромагніт…',['перестає притягувати','притягує ще сильніше','нагрівається'],0],
+      ['Де використовують електромагніт?',['підйомний кран на звалищі металу','термометр','лінійка'],0],['Яке осердя найкраще посилює поле?',['залізне','дерев’яне','скляне'],0],
+      ['Котушку з N праворуч піднесли правим кінцем до N магніту. Вони…',['відштовхуються','притягуються','нічого'],0],['Котушку з N праворуч піднесли правим кінцем до S магніту. Вони…',['притягуються','відштовхуються','нічого'],0]]); }},
+    /* ===== 10 клас: імпульс ===== */
+    {id:'p10t',ic:'📖',t:'Тема без слів: імпульс',g:'10 клас',build:function(){ return [
+      TT('<b>Імпульс</b> тіла — вектор, напрямлений як швидкість',FM('p = m·v, [p] = кг·м/с')),
+      TT('Другий закон Ньютона в імпульсному вигляді',FM('F·Δt = Δp')),
+      TT('<b>Закон збереження імпульсу</b> для замкненої системи',FM('m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′')),
+      TT('<b>Реактивний рух</b>: частина тіла відлітає в один бік — решта рухається в протилежний','<div class="big4">🚀 🦑 🔫↩️</div>'),
+      TT('<b>Абсолютно непружне</b> зіткнення — тіла рухаються разом',FM('v = (m₁v₁ + m₂v₂)/(m₁ + m₂)')),
+      TT('<b>Пружне</b> центральне зіткнення однакових кульок — вони <b>обмінюються швидкостями</b>','<div class="big4">⚪➡️⚪ &nbsp;→&nbsp; ⚪ ⚪➡️</div>')]; }},
+    {id:'p10a',ic:'🧮',t:'Порахуй імпульс',g:'10 клас',build:function(){ return many([{type:'intro',q:'Порахуй',sub:'Покажи пальцями номер відповіді.'}],[
+      ['m = 2 кг, v = 3 м/с. p = ?',['6 кг·м/с','1,5 кг·м/с','5 кг·м/с'],0],['m = 0,5 кг, v = 10 м/с. p = ?',['5 кг·м/с','20 кг·м/с','50 кг·м/с'],0],
+      ['Візок 2 кг зі швидкістю 3 м/с зчепився з нерухомим візком 1 кг. Спільна швидкість?',['2 м/с','3 м/с','1 м/с'],0],
+      ['Гармата 1 т вистрілила снарядом 10 кг зі швидкістю 500 м/с. Швидкість відкату?',['5 м/с','50 м/с','0,5 м/с'],0],
+      ['F = 10 Н діяла 2 с. Зміна імпульсу?',['20 кг·м/с','5 кг·м/с','12 кг·м/с'],0],
+      ['Два тіла по 1 кг рухаються назустріч по 2 м/с. Сумарний імпульс?',['0','4 кг·м/с','2 кг·м/с'],0],
+      ['М’яч 0,2 кг летів 10 м/с і відскочив зі швидкістю 10 м/с назад. Зміна імпульсу (модуль)?',['4 кг·м/с','0','2 кг·м/с'],0],
+      ['Хлопчик 40 кг стрибнув з човна 80 кг зі швидкістю 2 м/с. Швидкість човна?',['1 м/с','4 м/с','2 м/с'],0]]); }},
+    {id:'p10b',ic:'🎱',t:'Зіткнення й реактивний рух',g:'10 клас',build:function(){ return many([{type:'intro',q:'Зіткнення й реактивний рух',sub:'Покажи пальцями номер.'}],[
+      ['Більярдна куля вдарила таку саму нерухому прямо в центр (пружно). Перша куля…',['зупиняється','відскакує назад','котиться далі разом'],0],
+      ['Пластилінова кулька влипла у візок. Це зіткнення…',['абсолютно непружне','пружне','реактивне'],0],
+      ['Що з цього — реактивний рух?',['кальмар викидає воду','м’яч котиться','санки з гірки'],0],
+      ['Чому ракети роблять багатоступеневими?',['відкидають порожні баки — менша маса','так красивіше','щоб летіти повільніше'],0],
+      ['Чи може ракета розганятися у вакуумі?',['так, їй не потрібне повітря','ні, не має від чого відштовхнутися','тільки біля Землі'],0],
+      ['Після пострілу рушниця б’є в плече через…',['відбій — закон збереження імпульсу','тертя','тяжіння'],0],
+      ['Шланг з водою «смикається» назад, бо…',['вода вилітає вперед — шланг рухається назад','шланг важкий','вода холодна'],0],
+      ['У пружному зіткненні зберігаються…',['імпульс і кінетична енергія','лише імпульс','лише маса'],0]]); }},
+    /* ===== 11 клас: електромагнетизм (КР) ===== */
+    {id:'e11t',ic:'📖',t:'Тема без слів: формули до КР',g:'11 клас',build:function(){ return [
+      TT('<b>Сила Ампера</b> — на провідник зі струмом',FM('F = B·I·l·sin α')+'<div class="cap">напрям — правило лівої руки</div>'),
+      TT('<b>Сила Лоренца</b> — на заряджену частинку',FM('F = q·v·B·sin α<br>r = m·v / (q·B)')),
+      TT('<b>Магнітний потік</b> і <b>ЕРС індукції</b>',FM('Ф = B·S·cos α<br>ε = −N·ΔФ / Δt')),
+      TT('<b>Правило Ленца</b>: індукційний струм своїм полем заважає зміні потоку, що його викликала',''),
+      TT('<b>Самоіндукція</b> й енергія поля',FM('ε = −L·ΔI / Δt<br>W = L·I² / 2'))]; }},
+    {id:'e11a',ic:'🤚',t:'Сила Ампера: напрям',g:'11 клас',build:function(){ var c=[{type:'intro',q:'Куди діє сила Ампера?',sub:'Ліва рука: лінії B входять у долоню, 4 пальці — за струмом, великий палець — сила. ⊗ — струм від нас, ⊙ — до нас.'}];
+      [['→','⊗'],['→','⊙'],['↑','⊗'],['↓','⊙'],['←','⊗'],['↑','⊙']].forEach(function(x){ var F=dname(cross(VEC[x[1]],VEC[x[0]])),O=['↑','↓','←','→']; c.push({type:'q',g:'num',p:ampere(x[0],x[1])+'<div class="q">Куди напрямлена сила?</div>',opts:O,a:O.indexOf(F)}); });
+      return c; }},
+    {id:'e11b',ic:'⚛️',t:'Сила Лоренца: напрям',g:'11 клас',build:function(){ var c=[{type:'intro',q:'Куди діє сила Лоренца?',sub:'Ліва рука для позитивної частинки; для електрона — навпаки. • — поле до нас, × — від нас.'}];
+      [['⊗','→',1],['⊗','→',-1],['⊙','↑',1],['⊙','←',1],['⊗','↓',-1],['⊙','→',-1]].forEach(function(x){ var f=cross(VEC[x[1]],VEC[x[0]]).map(function(k){ return k*x[2]; }),F=dname(f),O=['↑','↓','←','→']; c.push({type:'q',g:'num',p:lorentz(x[0],x[1],x[2])+'<div class="q">Куди напрямлена сила?</div>',opts:O,a:O.indexOf(F)}); });
+      return c; }},
+    {id:'e11c',ic:'🧮',t:'Порахуй до КР',g:'11 клас',build:function(){ return many([{type:'intro',q:'Порахуй',sub:'Покажи пальцями номер відповіді.'}],[
+      ['B = 1 Тл, I = 25 А, l = 0,4 м, F = 5 Н. Кут α?',['30°','45°','90°'],0,'sin α = 5/(1·25·0,4) = 0,5'],
+      ['B = 0,5 Тл, I = 4 А, l = 0,2 м, α = 90°. F = ?',['0,4 Н','4 Н','0,1 Н'],0],
+      ['Потік змінився на 0,6 Вб за 0,2 с, 1 виток. ε = ?',['3 В','0,12 В','1,2 В'],0],
+      ['L = 0,2 Гн, I = 10 А. Енергія поля?',['10 Дж','2 Дж','20 Дж'],0],
+      ['Струм змінився на 10 А за 0,5 с, L = 0,1 Гн. ε самоіндукції?',['2 В','0,5 В','50 В'],0],
+      ['Швидкість частинки збільшили вдвічі. Радіус кола в магнітному полі…',['удвічі більший','удвічі менший','не змінився'],0],
+      ['Котушку повернули на 180° в полі. Зміна потоку…',['2·B·S','B·S','0'],0],
+      ['Частинка влітає вздовж ліній B. Сила Лоренца…',['дорівнює нулю','максимальна','половина максимальної'],0]]); }},
+    {id:'e11d',ic:'🔄',t:'Правило Ленца',g:'11 клас',build:function(){ return many([{type:'intro',q:'Правило Ленца',sub:'Індукційний струм заважає зміні магнітного потоку.'}],[
+      ['Магніт підносять до кільця. Кільце…',['відштовхується','притягується','стоїть'],0],['Магніт віддаляють від кільця. Кільце…',['тягнеться за магнітом','відштовхується','стоїть'],0],
+      ['Магніт вносять у котушку північним полюсом. Котушка до магніту повертається…',['північним полюсом','південним полюсом','ніяк'],0],['Кільце з розрізом. Магніт підносять. Кільце…',['не рухається — струму немає','відштовхується','притягується'],0],
+      ['Струм виникає в замкненому контурі, коли…',['змінюється магнітний потік через нього','потік сталий','контур нерухомий у сталому полі'],0],['Магніт лежить у котушці нерухомо. Струм…',['не виникає','виникає й росте','максимальний'],0]]); }},
+    /* ===== 11 клас: коливання ===== */
+    {id:'k11t',ic:'📖',t:'Тема без слів: коливання',g:'11 клас',build:function(){ return [
+      TT('<b>Коливання</b> — зміни стану системи біля положення рівноваги, що повторюються',''),
+      TT('<b>Вільні</b> — під дією внутрішніх сил після поштовху. <b>Вимушені</b> — під зовнішнім періодичним впливом. <b>Автоколивання</b> — система сама бере енергію від постійного джерела',''),
+      TT('<b>Гармонічні</b> коливання',FM('x = A·cos(ωt + φ₀)')),
+      TT('Період, частота, циклічна частота',FM('T = t / N &nbsp; ν = 1 / T<br>ω = 2π / T = 2πν')),
+      TT('<b>Згасаючі</b> — амплітуда зменшується через втрати енергії',gr('x',[{p:sine(4,2,0.25,0,10),c:'#E0403A'}],10,4,'t, с','x, см',-4)),
+      TT('<b>Резонанс</b> — різке зростання амплітуди, коли частота зовнішнього впливу збігається з власною','')]; }},
+    {id:'k11a',ic:'🎐',t:'Вид коливань',g:'11 клас',build:function(){ var K=['вільні','вимушені','автоколивання']; return many([{type:'intro',q:'Які це коливання?',legend:K.map(function(k,i){ return [(i+1)+'',k]; }),sub:'Покажи пальцями номер.'}],[
+      ['Маятник відхилили й відпустили',0],['Гойдалку ритмічно підштовхують',1],['Маятник механічного годинника',2],['Струна гітари після удару',0],['Струм у побутовій мережі',1],['Коливальний контур після зарядження конденсатора',0],['Повітря в динаміку колонки',1],['Серце, що б’ється',2]].map(function(x){ return [x[0],K.slice(),x[1]]; })); }},
+    {id:'k11b',ic:'📈',t:'Графіки й числа',g:'11 клас',build:function(){ var c=[{type:'intro',q:'Графіки й числа',sub:'Покажи пальцями номер.'}];
+      c.push({type:'q',g:'num',p:gr('x',[{p:sine(3,4,0,0,8),c:'#E0403A'}],8,3,'t, с','x, см',-3)+'<div class="q">Амплітуда?</div>',opts:['3 см','6 см','4 см'],a:0});
+      c.push({type:'q',g:'num',p:gr('x',[{p:sine(3,4,0,0,8),c:'#E0403A'}],8,3,'t, с','x, см',-3)+'<div class="q">Період?</div>',opts:['4 с','8 с','2 с'],a:0});
+      c.push({type:'q',g:'num',p:gr('x',[{p:sine(2,1,0,0,4),c:'#E0403A'}],4,2,'t, с','x, см',-2)+'<div class="q">Частота?</div>',opts:['1 Гц','4 Гц','0,25 Гц'],a:0});
+      c.push({type:'q',g:'num',p:gr('x',[{p:sine(4,2,0.3,0,8),c:'#E0403A'}],8,4,'t, с','x, см',-4)+'<div class="q">Які це коливання?</div>',opts:['згасаючі','незгасаючі','вимушені з резонансом'],a:0});
+      many(c,[['20 коливань за 10 с. Період?',['0,5 с','2 с','200 с'],0],['T = 0,2 с. Частота?',['5 Гц','0,2 Гц','20 Гц'],0],['ν = 50 Гц. Циклічна частота?',['100π рад/с','50π рад/с','25π рад/с'],0],['x = 0,05·cos(4πt). Амплітуда?',['5 см','4 см','0,05 см'],0],['x = 0,05·cos(4πt). Період?',['0,5 с','4 с','2 с'],0],['Резонанс настає, коли…',['частота впливу = власній частоті','амплітуда мала','немає тертя'],0]]);
+      return c; }}
+  ];
+
+
+
+
+  var STRIP={num:FINGERS,count:'Покажи пальцями число',types:'1 🖼 малюнок · 2 📄 текст · 3 🎵 музика · 4 🎬 відео',tf:'👍 правда · 👎 неправда',tf2:'👍 можна · 👎 шахраї',fo:'✊ факт · ✋ думка',rv:'✊ растр · ✋ вектор',num3:'☝️ перший · ✌️ другий · 3 однаково',kind:'1 людина—людина · 2 людина—пристрій · 3 пристрій—пристрій',ok:'👍 можна · 👎 не можна',leak:'👍 втече · 👎 не втече',kind3:'1 текст · 2 малюнок · 3 і те, і те',rf:'✊ редагування · ✋ форматування',num3b:'☝️ перший · ✌️ другий',row:'Покажи пальцями номер рядка: 1–4'};
+  var deck=[],idx=0,open=false,cur=null;
+  function render(){
+    var c=deck[idx],h='',strip='',hint='торкнись — відповідь';
+    if(c.type==='teach'){ h=c.p; hint='торкнись — далі'; }
+    else if(c.type==='intro'){ h='<div class="q">'+esc(c.q)+'</div>'+(c.legend?'<div class="gest">'+c.legend.map(function(l){ return '<span class="g">'+l[0]+'</span><span>'+esc(l[1])+'</span>'; }).join('')+'</div>':'')+'<div class="sub">'+esc(c.sub||'')+'</div>'; hint='торкнись — почати'; }
+    else if(c.type==='end'){ h='<div class="big">🏁</div><div class="q">Раунд завершено</div><div class="sub">Торкнись — повернутися в меню</div>'; hint=''; }
+    else {
+      strip=STRIP[c.g]||'';
+      if(c.figs) h+=figs(open&&c.on?c.on:null);
+      if(c.duo) h+='<div class="duo">'+c.duo.map(function(a,i){ return '<div class="'+(open&&c.a===i?'right':'')+'">'+ang(a)+'<span>'+(i+1)+'</span></div>'; }).join('')+'</div>';
+      h+=c.p;
+      if(c.sws) h+='<div class="sw3">'+c.sws.map(function(s,i){ return '<div class="'+(open&&c.a===i?'right':'')+'"><i style="background:'+sw(s)+'"></i>'+(i+1)+'</div>'; }).join('')+'</div>';
+      if(c.opts) h+='<div class="opl">'+c.opts.map(function(o,i){ return '<div class="'+(open?(i===c.a?'right':'dim'):'')+'"><b>'+(i+1)+'</b><span>'+o+'</span></div>'; }).join('')+'</div>';
+      if(open){ var w=c.ans||(c.opts?'Відповідь: '+(c.a+1):c.sws?'Відповідь: '+(c.a+1):c.duo?(c.a===2?'3 · однаково':'Відповідь: '+(c.a+1)):''); h+='<div class="ans"><div class="w ok">'+w+'</div>'+(c.note?'<div class="tr">'+c.note+'</div>':'')+'</div>'; hint='торкнись — далі'; }
+    }
+    $('main').innerHTML='<div class="fit" id="fit">'+h+'</div>'; fit(); if(window.requestAnimationFrame) requestAnimationFrame(fit);
+    $('strip').textContent=strip; $('strip').hidden=!strip; $('hint').textContent=hint;
+    var total=deck.filter(function(x){ return x.type==='q'||x.type==='teach'; }).length, num=deck.slice(0,idx+1).filter(function(x){ return x.type==='q'||x.type==='teach'; }).length;
+    $('bt').textContent=cur.ic+' '+cur.t+' · '+num+'/'+total;
+  }
+  function fit(){ var m=$('main'),f=$('fit'); if(!f) return; f.style.transform=''; var k=Math.min(1,(m.clientHeight-8)/f.scrollHeight,(m.clientWidth-4)/f.scrollWidth); if(k<1) f.style.transform='scale('+k.toFixed(3)+')'; }
+  window.addEventListener('resize',fit);
+  function next(){ var c=deck[idx]; if(c.type==='q'&&!open){ open=true; render(); return; } if(c.type==='end'){ showMenu(); return; } open=false; idx=Math.min(idx+1,deck.length-1); render(); }
+  function back(){ if(open){ open=false; render(); return; } if(idx>0){ idx--; render(); } else showMenu(); }
+  function start(id){ cur=ROUNDS.filter(function(r){ return r.id===id; })[0]; deck=cur.build(); deck.forEach(function(c){ if(c.type!=='q'||!c.opts||c.opts.length<2) return; var h=0,k=String(c.p||''); for(var i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))%100003; var ord=mix(c.opts,h+7),ans=c.opts[c.a]; c.opts=ord.map(function(i){ return c.opts[i]; }); c.a=c.opts.indexOf(ans); }); deck.push({type:'end'}); idx=0; open=false; $('menu').hidden=true; $('stage').hidden=false; wake(); render(); }
+  function showMenu(){ $('stage').hidden=true; $('menu').hidden=false; }
+  var CL=['7 клас','8 клас','9 клас','10 клас','11 клас'],cls=null; try{ cls=localStorage.getItem('tysha-fiz-cls'); }catch(e){} if(CL.indexOf(cls)<0) cls=CL[0];
+  function menu(){ $('rounds').innerHTML='<div class="clsb">'+CL.map(function(k){ return '<button type="button" class="cb'+(k===cls?' on':'')+'" data-c="'+k+'">'+k+'</button>'; }).join('')+'</div>'+ROUNDS.filter(function(r){ return r.g===cls; }).map(function(r){ var n=r.build().filter(function(x){ return x.type==='q'||x.type==='teach'; }).length; return '<button class="rbtn" type="button" data-r="'+r.id+'"><span class="ic">'+r.ic+'</span><b>'+r.t+' <span class="pill">'+r.g+'</span></b><span>'+n+' карток · ≈ '+Math.round(n*0.5+1)+' хв</span></button>'; }).join('');
+  Array.prototype.forEach.call(document.querySelectorAll('.rbtn'),function(b){ b.addEventListener('click',function(){ start(b.getAttribute('data-r')); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.cb'),function(b){ b.addEventListener('click',function(){ cls=b.getAttribute('data-c'); try{ localStorage.setItem('tysha-fiz-cls',cls); }catch(e){} menu(); }); }); }
+  menu();
+  $('stage').addEventListener('click',function(e){ if(e.target.closest('.nb')) return; next(); });
+  $('bk').addEventListener('click',back); $('mn').addEventListener('click',showMenu);
+  document.addEventListener('keydown',function(e){ if($('stage').hidden) return; if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){ e.preventDefault(); next(); } else if(e.key==='ArrowLeft') back(); else if(e.key==='Escape') showMenu(); });
+  var lock=null;
+  function wake(){ try{ if('wakeLock' in navigator&&!lock) navigator.wakeLock.request('screen').then(function(l){ lock=l; l.addEventListener('release',function(){ lock=null; }); }).catch(function(){}); }catch(e){} }
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!$('stage').hidden) wake(); });
+  $('theme').addEventListener('click',function(){ var d=document.documentElement, cur2=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'); d.setAttribute('data-theme',cur2==='dark'?'light':'dark'); });
+  window.__tz={ROUNDS:ROUNDS};
+})();
+</script>
+</body>
+</html>
