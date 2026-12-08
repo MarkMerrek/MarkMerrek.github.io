@@ -107,6 +107,9 @@ details.remind div{margin-top:6px}
 .kres.ok{color:#2F9E44}.kres.bad{color:#E03131}
 .ext{display:inline-block;margin:4px 0 8px;font-weight:800}
 
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.seg button[aria-pressed="true"]:disabled{opacity:.8}
+
 @media print{.tabs,.bottom{display:none}}
 #rst.arm{border-color:#E03131;color:#E03131}
 </style>
@@ -193,32 +196,72 @@ details.remind div{margin-top:6px}
     loop(K,function(dt){ var x=K.ctx,s=pipeState(c),cy=cfg.noTubes?140:360,col=FL[c.d.fl||'w'][2],sc={S1:c.d.S1,S2:c.d.S2}; x.clearRect(0,0,K.W,K.H); x.fillStyle='#fff'; x.fillRect(0,0,K.W,K.H);
       x.beginPath(); x.moveTo(0,cy-half(0,sc)); for(var X=0;X<=1000;X+=10) x.lineTo(X,cy-half(X,sc)); for(X=1000;X>=0;X-=10) x.lineTo(X,cy+half(X,sc)); x.closePath(); x.fillStyle=col; x.globalAlpha=.35; x.fill(); x.globalAlpha=1; x.lineWidth=5; x.strokeStyle='#495057'; x.stroke();
       P.forEach(function(p){ var hh=half(p.x,sc),v=(c.d.Q/1000)/((hh/7)*(hh/7)/1e4); p.x+=v*dt*60; if(p.x>1000){ p.x=0; p.y=Math.random(); } x.beginPath(); x.arc(p.x,cy+(p.y*2-1)*hh*.85,5,0,7); x.fillStyle='#1864AB'; x.fill(); });
-      if(!cfg.noTubes) [[200,s.p1,'1'],[500,s.p2,'2']].forEach(function(m){ var top=cy-half(m[0],sc),hpx=m[1]/(s.rho*9.8)*110; x.fillStyle='#F1F3F5'; x.fillRect(m[0]-14,20,28,top-20); x.strokeStyle='#495057'; x.lineWidth=3; x.strokeRect(m[0]-14,20,28,top-20);
-        if(hpx>0){ x.fillStyle=col; x.fillRect(m[0]-12,Math.max(22,top-hpx),24,Math.min(hpx,top-22)); } else { x.fillStyle='#868E96'; for(var b=0;b<4;b++){ x.beginPath(); x.arc(m[0]+(b%2?6:-6),top-20-((Date.now()/8+b*40)%Math.max(20,top-40)),5,0,7); x.fill(); } if(cfg.suck){ x.fillStyle='#E03131'; x.font='bold 22px system-ui'; x.fillText('засмоктує повітря',m[0]+22,top-40); } }
+      if(!cfg.noTubes) [[200,s.p1,'1'],[500,s.p2,'2']].forEach(function(m){ var top=cy-half(m[0],sc),lev=cy-m[1]/(s.rho*9.8)*110; x.fillStyle='#F1F3F5'; x.fillRect(m[0]-14,20,28,top-20); x.strokeStyle='#495057'; x.lineWidth=3; x.strokeRect(m[0]-14,20,28,top-20);
+        if(m[1]>0&&lev<top){ x.fillStyle=col; x.fillRect(m[0]-12,Math.max(22,lev),24,top-Math.max(22,lev)); } else { x.fillStyle='#868E96'; for(var b=0;b<4;b++){ x.beginPath(); x.arc(m[0]+(b%2?6:-6),top-20-((Date.now()/8+b*40)%Math.max(20,top-40)),5,0,7); x.fill(); } if(cfg.suck){ x.fillStyle='#E03131'; x.font='bold 22px system-ui'; x.fillText('засмоктує повітря',m[0]+22,top-40); } }
         x.fillStyle='#1F2230'; x.font='bold 24px system-ui'; x.fillText(m[2],m[0]-6,top+half(m[0],sc)*2+36); });
-      if(!cfg.noTubes){ x.fillStyle='#667085'; x.font='20px system-ui'; x.fillText('манометричні трубки: висота стовпчика = p/(ρg)',20,K.H-14); } }); }
+      if(!cfg.noTubes){ x.fillStyle='#667085'; x.font='20px system-ui'; x.fillText('манометричні трубки: висота стовпчика над віссю труби = p/(ρg)',20,K.H-14);
+        if(!cfg.hideP){ x.strokeStyle='#868E96'; x.lineWidth=2; x.beginPath(); x.moveTo(60,cy); x.lineTo(60,20); x.stroke(); x.font='16px system-ui'; x.fillStyle='#495057'; for(var hm=0;hm<=3;hm+=0.25){ var yy=cy-hm*110; if(yy<20) break; x.beginPath(); x.moveTo(hm%1?52:46,yy); x.lineTo(60,yy); x.stroke(); if(hm%1===0||hm%1===0.5) x.fillText(fmt(hm,1).replace(',0','')+' м',hm%1?6:12,yy+5); } }
+        x.setLineDash([4,6]); x.strokeStyle='#ADB5BD'; x.beginPath(); x.moveTo(60,cy); x.lineTo(1000,cy); x.stroke(); x.setLineDash([]); } }); }
 
-  /* ---------- крило ---------- */
+  /* ---------- крило: потенціальна течія навколо профілю Жуковського ---------- */
   var WS=16,WM=1000;
   function CL(a,prof){ var a0=prof==='cam'?-3:0,mx=0.1*(15-a0); if(a<=15) return 0.1*(a-a0); return mx*(1-0.06*(a-15)); }
   function wingState(c){ var a=c.d.al,v=c.d.wv,cl=CL(a,c.d.pr||'sym'),L=0.5*1.2*v*v*WS*cl; return {cl:cl,L:L,G:WM*9.8,stall:a>15,dp:L/WS}; }
-  function wing(el,c,cfg){ var box=document.createElement('div'); box.className='sim'; el.appendChild(box); var K=canvas(box,0.5),rd,T=0;
+  function Cx(r,i){ return {r:r,i:i}; } function cA(a,b){ return Cx(a.r+b.r,a.i+b.i); } function cS(a,b){ return Cx(a.r-b.r,a.i-b.i); } function cM(a,b){ return Cx(a.r*b.r-a.i*b.i,a.r*b.i+a.i*b.r); }
+  function cD(a,b){ var d=b.r*b.r+b.i*b.i; return Cx((a.r*b.r+a.i*b.i)/d,(a.i*b.r-a.r*b.i)/d); } function cE(t){ return Cx(Math.cos(t),Math.sin(t)); } function cAb(a){ return Math.hypot(a.r,a.i); }
+  function cSq(a){ var r=Math.sqrt(cAb(a)),t=Math.atan2(a.i,a.r)/2; return Cx(r*Math.cos(t),r*Math.sin(t)); }
+  function jkFlow(prof,alDeg){ var a=1,eps=0.1,mu=prof==='cam'?0.058:0,R=Math.hypot(a+eps,mu),z0=Cx(-eps,mu),beta=Math.asin(mu/R),al=Math.min(alDeg,15)*Math.PI/180,G=4*Math.PI*R*Math.sin(al+beta);
+    var F={a:a,R:R,z0:z0,al:al,G:G,rot:cE(-alDeg*Math.PI/180),unrot:cE(alDeg*Math.PI/180)};
+    F.w=function(zt){ var d=cS(zt,z0),t=cS(cE(-al),cD(cM(Cx(R*R,0),cE(al)),cM(d,d))); return cA(t,cD(Cx(0,G/(2*Math.PI)),d)); };
+    F.vel=function(zt){ var fp=cS(Cx(1,0),cD(Cx(a*a,0),cM(zt,zt))); if(cAb(fp)<1e-6) return Cx(0,0); var W=cD(F.w(zt),fp); return Cx(W.r,-W.i); };
+    F.inv=function(z,prev){ var s=cSq(cS(cM(z,z),Cx(4*a*a,0))),c1=Cx((z.r+s.r)/2,(z.i+s.i)/2),c2=Cx((z.r-s.r)/2,(z.i-s.i)/2),o1=cAb(cS(c1,z0))>=R,o2=cAb(cS(c2,z0))>=R; if(o1&&!o2) return c1; if(o2&&!o1) return c2; if(!o1&&!o2) return null; if(prev) return cAb(cS(c1,prev))<cAb(cS(c2,prev))?c1:c2; return cAb(c1)>cAb(c2)?c1:c2; };
+    F.fwd=function(zt){ return cA(zt,cD(Cx(a*a,0),zt)); };
+    F.shape=[]; for(var k=0;k<=180;k++){ var th=k/180*2*Math.PI; F.shape.push(cM(F.fwd(cA(z0,Cx(R*Math.cos(th),R*Math.sin(th)))),F.rot)); }
+    F.trace=function(yw){ var p=cM(Cx(-6.5,yw),F.unrot),zt=F.inv(p,null),pts=[],T=0,h=0.035; if(!zt) return null;
+      for(var n=0;n<1400;n++){ var V=F.vel(zt),sp=cAb(V); var wpt=cM(p,F.rot); pts.push([wpt.r,wpt.i,T,sp]); if(wpt.r>6.5) break; if(sp<1e-3){ break; } var dz=Cx(V.r/sp*h,V.i/sp*h),np=cA(p,dz),nz=F.inv(np,zt); if(!nz) break; T+=h/Math.max(sp,0.05); p=np; zt=nz; }
+      return pts; };
+    F.cp=function(wpt){ var z=cM(wpt,F.unrot),zt=F.inv(z,null); if(!zt) return null; var V=F.vel(zt),q=V.r*V.r+V.i*V.i; return 1-q; };
+    /* розділова лінія — бісекція за висотою старту */
+    function side(y){ var t=F.trace(y); if(!t) return 0; var mid=null; for(var i=0;i<t.length;i++) if(Math.abs(t[i][0])<0.3){ mid=t[i][1]; break; } return mid==null?0:(mid>0?1:-1); }
+    var lo=-1.2,hi=1.2; for(var it=0;it<26;it++){ var m=(lo+hi)/2; if(side(m)>0) hi=m; else lo=m; } F.ysplit=(lo+hi)/2;
+    var ys=[]; [-2.6,-2.0,-1.5,-1.1,-0.75,-0.45,-0.2,-0.06].forEach(function(d){ ys.push(F.ysplit+d); }); [0.06,0.2,0.45,0.75,1.1,1.5,2.0,2.6].forEach(function(d){ ys.push(F.ysplit+d); });
+    F.lines=ys.map(function(y){ return {y:y,up:y>F.ysplit,pts:F.trace(y)}; }).filter(function(l){ return l.pts&&l.pts.length>2; });
+    var th=Math.PI+2*al+beta,zs=cA(z0,Cx(R*Math.cos(th),R*Math.sin(th))),sw=cM(F.fwd(zs),F.rot),st=F.trace(F.ysplit);
+    if(st){ var bi=0,bd=1e9; st.forEach(function(p,i){ var d=Math.hypot(p[0]-sw.r,p[1]-sw.i); if(d<bd){ bd=d; bi=i; } }); st=st.slice(0,bi+1); st.push([sw.r,sw.i,0,0]); } else st=[[sw.r-4,sw.i,0,0],[sw.r,sw.i,0,0]];
+    F.stag=st; return F; }
+  var jkCache={};
+  function jkGet(pr,al){ var k=pr+':'+al; if(!jkCache[k]) jkCache[k]=jkFlow(pr,al); return jkCache[k]; }
+  function wing(el,c,cfg){ var box=document.createElement('div'); box.className='sim'; el.appendChild(box); var K=canvas(box,0.5),rd,T=0,heat=null,heatKey='';
     if(!c.d.pr) c.d.pr=cfg.pr||'sym'; if(cfg.lockPr) c.d.pr=cfg.pr;
-    box.insertAdjacentHTML('beforeend','<div class="seg" style="margin-top:8px">Профіль крила: <button type="button" data-p="sym" aria-pressed="'+(c.d.pr==='sym')+'"'+(cfg.lockPr?' disabled':'')+'>симетричний</button><button type="button" data-p="cam" aria-pressed="'+(c.d.pr==='cam')+'"'+(cfg.lockPr?' disabled':'')+'>опуклий зверху</button></div>');
+    box.insertAdjacentHTML('beforeend','<p class="note" style="margin:6px 0 0">Синє — тиск нижчий за тиск далеко від крила, червоне — вищий. Пунктир і помаранчева точка — лінія, на якій потік розділяється: вище неї повітря обтікає крило зверху, нижче — знизу. Відстань між точками на лінії показує швидкість.</p>');
+    box.insertAdjacentHTML('beforeend','<div class="seg" style="margin-top:8px">Профіль крила: <button type="button" data-p="sym" aria-pressed="'+(c.d.pr==='sym')+'"'+(cfg.lockPr?' disabled':'')+'>симетричний</button><button type="button" data-p="cam" aria-pressed="'+(c.d.pr==='cam')+'"'+(cfg.lockPr?' disabled':'')+'>опуклий зверху</button>'+(cfg.lockPr?'<span class="note">🔒 у цьому завданні профіль заданий</span>':'')+'</div>');
     Array.prototype.forEach.call(box.querySelectorAll('[data-p]'),function(b){ b.onclick=function(){ c.d.pr=b.getAttribute('data-p'); c.save(); Array.prototype.forEach.call(box.querySelectorAll('[data-p]'),function(x){ x.setAttribute('aria-pressed',x===b); }); upd(); }; });
     sliders(box,c,[{k:'al',l:'Кут атаки α',min:-5,max:20,st:0.5,v:cfg.al||0,u:'°',d:1},{k:'wv',l:'Швидкість потоку v',min:0,max:80,st:0.5,v:cfg.v||30,u:'м/с',d:1}],upd);
     box.insertAdjacentHTML('beforeend','<div class="rd"></div>'); rd=box.querySelector('.rd');
     function upd(){ var s=wingState(c); rd.innerHTML='<span>C<sub>L</sub> = <b>'+fmt(s.cl,2)+'</b></span><span>Підіймальна сила L = <b>'+fmt(s.L/1000,2)+'</b> кН</span><span>Вага mg = <b>'+fmt(s.G/1000,1)+'</b> кН</span><span>S крила = '+WS+' м², m = '+WM+' кг</span>'+(s.stall?'<span style="color:#E03131"><b>ЗРИВ ПОТОКУ!</b></span>':'')+(s.L>=s.G&&!s.stall?'<span style="color:#2F9E44"><b>✈ Літак тримається в повітрі</b></span>':''); }
     upd();
-    var prof=[]; for(var i=0;i<=40;i++){ var t=i/40,yt=0.12*5*(0.2969*Math.sqrt(t)-0.126*t-0.3516*t*t+0.2843*t*t*t-0.1015*t*t*t*t); prof.push([t,yt]); }
-    loop(K,function(dt){ T+=dt; var x=K.ctx,s=wingState(c),a=c.d.al*Math.PI/180,cx=480,cy=260,ch=360,cam=c.d.pr==='cam'?0.06:0; x.clearRect(0,0,K.W,K.H); x.fillStyle='#F8FBFF'; x.fillRect(0,0,K.W,K.H);
-      var k=Math.max(-1,Math.min(1.6,s.cl)),sp=c.d.wv/30;
-      for(var j=-5;j<=5;j++){ if(j===0) continue; var y0=cy+j*44+(j<0?-14:14),above=j<0; x.beginPath(); for(var X=0;X<=1000;X+=8){ var u=(X-cx)/ch+0.5,dist=Math.abs(j)/5,bump=Math.exp(-Math.pow((X-cx)/(ch*0.55),2)),def=(above?-1:1)*(22*(1-dist)*bump)-(k*22*bump*(1-dist*0.6))+(X-cx)*Math.tan(a)*bump*(1-dist*0.7)+(X>cx?k*26*(1-Math.exp(-(X-cx)/200))*(1-dist*.5):0),wob=(s.stall&&above&&X>cx-40&&j>-4)?Math.sin(X/18+T*9+j)*12*(1-dist):0; var Y=y0+def+wob; if(X===0) x.moveTo(X,Y); else x.lineTo(X,Y); } x.strokeStyle=above?'rgba(34,139,230,.55)':'rgba(224,49,49,.45)'; x.lineWidth=2; x.stroke();
-        var spd=above?(1+0.35*k):(1-0.25*k); if(s.stall&&above) spd=0.6; for(var m=0;m<4;m++){ var px=((T*sp*spd*220+m*250+j*37)%1000+1000)%1000,bp=Math.exp(-Math.pow((px-cx)/(ch*0.55),2)),dd=Math.abs(j)/5,py=y0+(above?-1:1)*(22*(1-dd)*bp)-(k*22*bp*(1-dd*0.6))+(px-cx)*Math.tan(a)*bp*(1-dd*0.7)+(px>cx?k*26*(1-Math.exp(-(px-cx)/200))*(1-dd*.5):0); x.beginPath(); x.arc(px,py,4,0,7); x.fillStyle=above?'#1C7ED6':'#C92A2A'; x.fill(); } }
-      x.save(); x.translate(cx,cy); x.rotate(a); x.beginPath(); prof.forEach(function(p,i){ var X=(p[0]-0.5)*ch,Y=-(p[1]+cam*Math.sin(Math.PI*p[0])*1)*ch; if(i===0) x.moveTo(X,Y); else x.lineTo(X,Y); }); for(i=prof.length-1;i>=0;i--){ var p=prof[i]; x.lineTo((p[0]-0.5)*ch,(p[1]-cam*Math.sin(Math.PI*p[0])*0.2)*ch*(cam?0.55:1)); } x.closePath(); x.fillStyle='#ADB5BD'; x.fill(); x.strokeStyle='#343A40'; x.lineWidth=3; x.stroke(); x.restore();
-      if(c.d.wv>0){ var Lp=Math.max(-150,Math.min(200,s.L/s.G*110)); x.strokeStyle='#2F9E44'; x.fillStyle='#2F9E44'; x.lineWidth=7; x.beginPath(); x.moveTo(cx,cy-20); x.lineTo(cx,cy-20-Lp); x.stroke(); if(Math.abs(Lp)>12){ x.beginPath(); x.moveTo(cx-12,cy-20-Lp+(Lp>0?14:-14)); x.lineTo(cx+12,cy-20-Lp+(Lp>0?14:-14)); x.lineTo(cx,cy-20-Lp); x.fill(); } x.font='bold 22px system-ui'; x.fillText('L',cx+14,cy-30-Math.max(0,Lp)); }
-      x.strokeStyle='#495057'; x.fillStyle='#495057'; x.lineWidth=5; x.beginPath(); x.moveTo(cx+40,cy+20); x.lineTo(cx+40,cy+130); x.stroke(); x.beginPath(); x.moveTo(cx+28,cy+116); x.lineTo(cx+52,cy+116); x.lineTo(cx+40,cy+134); x.fill(); x.font='bold 22px system-ui'; x.fillText('mg',cx+52,cy+120);
-      x.fillStyle='#1C7ED6'; x.font='bold 20px system-ui'; x.fillText('над крилом: швидше, тиск менший',20,30); x.fillStyle='#C92A2A'; x.fillText('під крилом: повільніше, тиск більший',20,K.H-16); }); }
+    var SC=78,CX=470,CY=250;
+    function scr(p){ return [CX+p[0]*SC,CY-p[1]*SC]; }
+    function arrow(x,x1,y1,x2,y2,col,lab){ x.strokeStyle=col; x.fillStyle=col; x.lineWidth=7; x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2,y2); x.stroke(); var an=Math.atan2(y2-y1,x2-x1); x.beginPath(); x.moveTo(x2+Math.cos(an)*4,y2+Math.sin(an)*4); x.lineTo(x2-Math.cos(an-0.45)*20,y2-Math.sin(an-0.45)*20); x.lineTo(x2-Math.cos(an+0.45)*20,y2-Math.sin(an+0.45)*20); x.fill(); x.font='bold 24px system-ui'; x.fillText(lab,x2+12,y2+(y2<y1?16:0)); }
+    loop(K,function(dt){ var x=K.ctx,s=wingState(c),F=jkGet(c.d.pr,c.d.al),key=c.d.pr+':'+c.d.al,v=c.d.wv; T+=dt;
+      var hk=key+':'+(s.stall?1:0)+':'+(v>0?1:0); if(heatKey!==hk){ heatKey=hk; var HW=125,HH=Math.round(K.H/8); heat=document.createElement('canvas'); heat.width=HW; heat.height=HH; var hx=heat.getContext('2d'),img=hx.createImageData(HW,HH);
+        for(var gy=0;gy<HH;gy++){ for(var gx=0;gx<HW;gx++){ var cp=v>0?F.cp(Cx((gx*8+4-CX)/SC,(CY-gy*8-4)/SC)):0,o4=(gy*HW+gx)*4; if(cp==null) cp=0; var t=Math.max(-1,Math.min(1,cp)); if(s.stall&&t<0) t*=0.45; var al=Math.abs(t)*0.55;
+          if(t<0){ img.data[o4]=34; img.data[o4+1]=139; img.data[o4+2]=230; } else { img.data[o4]=224; img.data[o4+1]=49; img.data[o4+2]=49; } img.data[o4+3]=Math.round(al*255); } }
+        hx.putImageData(img,0,0); }
+      x.fillStyle='#FFFFFF'; x.fillRect(0,0,K.W,K.H);
+      x.imageSmoothingEnabled=true; x.drawImage(heat,0,0,K.W,K.H);
+      var sp=v/30;
+      F.lines.forEach(function(L){ var P=L.pts,sep=s.stall&&L.up&&Math.abs(L.y-F.ysplit)<1.2; x.beginPath(); P.forEach(function(p,i){ var q=scr(p),off=0; if(sep&&p[0]>-0.5){ off=Math.sin(p[0]*7+T*8+L.y*5)*10*Math.min(1,(p[0]+0.5)/1.5); } if(i===0) x.moveTo(q[0],q[1]+off); else x.lineTo(q[0],q[1]+off); }); x.strokeStyle=L.up?'rgba(25,113,194,.75)':'rgba(201,42,42,.6)'; x.lineWidth=2; x.stroke();
+        if(v>0){ var Tm=P[P.length-1][2],gap=0.9; for(var k=0;k<20;k++){ var tt=((T*sp+k*gap)%(gap*20)); if(tt>Tm) continue; var j=1; while(j<P.length&&P[j][2]<tt) j++; if(j>=P.length) continue; var f=(tt-P[j-1][2])/Math.max(1e-6,P[j][2]-P[j-1][2]),px=P[j-1][0]+(P[j][0]-P[j-1][0])*f,py=P[j-1][1]+(P[j][1]-P[j-1][1])*f,q=scr([px,py]),off=sep&&px>-0.5?Math.sin(px*7+T*8+L.y*5)*10*Math.min(1,(px+0.5)/1.5):0; x.beginPath(); x.arc(q[0],q[1]+off,4.5,0,7); x.fillStyle=L.up?'#1864AB':'#C92A2A'; x.fill(); } } });
+      if(F.stag){ x.beginPath(); F.stag.forEach(function(p,i){ var q=scr(p); if(i===0) x.moveTo(q[0],q[1]); else x.lineTo(q[0],q[1]); }); x.strokeStyle='rgba(73,80,87,.9)'; x.setLineDash([6,6]); x.lineWidth=2; x.stroke(); x.setLineDash([]); }
+      x.beginPath(); F.shape.forEach(function(p,i){ var q=scr([p.r,p.i]); if(i===0) x.moveTo(q[0],q[1]); else x.lineTo(q[0],q[1]); }); x.closePath(); x.fillStyle='#ADB5BD'; x.fill(); x.strokeStyle='#343A40'; x.lineWidth=3; x.stroke();
+      if(F.stag&&v>0){ var e=scr(F.stag[F.stag.length-1]); x.beginPath(); x.arc(e[0],e[1],7,0,7); x.fillStyle='#E8590C'; x.fill(); x.strokeStyle='#fff'; x.lineWidth=2; x.stroke(); }
+      var o=scr([0,0]),G=110,Lp=Math.max(-230,Math.min(230,s.L/s.G*G));
+      if(v>0&&Math.abs(Lp)>6) arrow(x,o[0]-14,o[1],o[0]-14,o[1]-Lp,'#2F9E44','L'+(Math.abs(s.L/s.G*G)>230?' (більше)':''));
+      arrow(x,o[0]+14,o[1],o[0]+14,o[1]+G,'#495057','mg');
+      x.font='bold 20px system-ui'; var top,bot; if(v===0){ top='потоку немає'; bot=''; } else if(s.cl>0.04){ top='над крилом: швидше, тиск менший'; bot='під крилом: повільніше, тиск більший'; } else if(s.cl<-0.04){ top='над крилом: повільніше, тиск більший'; bot='під крилом: швидше, тиск менший'; } else { top='над і під крилом тиск однаковий'; bot=''; }
+      function lab(t,y,col){ if(!t) return; var w=x.measureText(t).width; x.fillStyle='rgba(255,255,255,.88)'; x.fillRect(10,y-20,w+12,28); x.fillStyle=col; x.fillText(t,16,y); } lab(top,28,'#1864AB'); lab(bot,K.H-14,'#C92A2A');
+      if(s.stall){ x.fillStyle='#E03131'; x.font='bold 22px system-ui'; x.textAlign='right'; x.fillText('зрив потоку: над крилом вихори',K.W-16,K.H-14); x.textAlign='left'; } }); }
 
   /* ---------- Магнус ---------- */
   function kick(v0,th,n){ var X=0,Y=0,a=th*Math.PI/180,vx=v0*Math.sin(a),vy=v0*Math.cos(a),dt=0.005,side=null,t=0,path=[[0,0]];
@@ -236,27 +279,28 @@ details.remind div{margin-top:6px}
     loop(K,function(){ var x=K.ctx; x.fillStyle='#2B8A3E'; x.fillRect(0,0,K.W,K.H); for(var i=0;i<8;i++){ x.fillStyle=i%2?'#2F9E44':'#2B8A3E'; x.fillRect(0,i*K.H/8,K.W,K.H/8); }
       var g1=P(-3.66,25),g2=P(3.66,25); x.strokeStyle='#fff'; x.lineWidth=4; x.beginPath(); x.moveTo(0,g1[1]); x.lineTo(1000,g1[1]); x.stroke(); x.lineWidth=8; x.beginPath(); x.moveTo(g1[0],g1[1]); x.lineTo(g1[0],g1[1]-26); x.lineTo(g2[0],g2[1]-26); x.lineTo(g2[0],g2[1]); x.stroke();
       for(var w=-2;w<=2;w++){ var q=P(w*0.88,9.15); x.beginPath(); x.arc(q[0],q[1],13,0,7); x.fillStyle='#E03131'; x.fill(); x.strokeStyle='#fff'; x.lineWidth=2; x.stroke(); }
-      var b=P(0,0); x.fillStyle='rgba(255,255,255,.35)'; x.font='18px system-ui'; x.fillText('стінка 9,15 м',P(2.6,9.15)[0],P(0,9.15)[1]+6); x.fillText('ворота 25 м',P(4.2,25)[0],P(0,25)[1]+6);
+      var b=P(0,0); x.fillStyle='rgba(255,255,255,.35)'; x.font='18px system-ui'; x.fillText('стінка 9,15 м',P(2.6,9.15)[0],P(0,9.15)[1]+6); x.fillText('ворота 25 м',P(4.2,25)[0],P(0,25)[1]-10);
       if(anim){ var pts=anim.r.path,k=Math.min(pts.length,Math.floor((performance.now()-anim.t0)/12)); x.strokeStyle='rgba(255,255,255,.8)'; x.setLineDash([8,8]); x.lineWidth=3; x.beginPath(); for(var j=0;j<k;j++){ var p=P(pts[j][0],pts[j][1]); if(j===0) x.moveTo(p[0],p[1]); else x.lineTo(p[0],p[1]); } x.stroke(); x.setLineDash([]); if(k>0) b=P(pts[k-1][0],pts[k-1][1]); if(k>=pts.length&&!msg.textContent) show(c.d.res); }
       else { var a=c.d.mt*Math.PI/180,e=P(Math.sin(a)*5,Math.cos(a)*5); x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=3; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(e[0],e[1]); x.stroke(); }
-      x.beginPath(); x.arc(b[0],b[1],10,0,7); x.fillStyle='#fff'; x.fill(); x.strokeStyle='#111'; x.lineWidth=2; x.stroke(); }); }
+      x.beginPath(); x.arc(b[0],b[1],10,0,7); x.fillStyle='#fff'; x.fill(); x.strokeStyle='#111'; x.lineWidth=2; x.stroke();
+      if(c.d.mn){ var cw=c.d.mn>0,ang=(performance.now()/1000)*Math.min(10,Math.abs(c.d.mn))*(cw?1:-1)*2; x.strokeStyle='#FFD43B'; x.lineWidth=4; x.beginPath(); x.arc(b[0],b[1],20,ang,ang+4.4*(cw?1:-1),!cw); x.stroke(); var ea=ang+4.4*(cw?1:-1),ex=b[0]+20*Math.cos(ea),ey=b[1]+20*Math.sin(ea),ta=ea+(cw?1:-1)*Math.PI/2; x.fillStyle='#FFD43B'; x.beginPath(); x.moveTo(ex+Math.cos(ta)*9,ey+Math.sin(ta)*9); x.lineTo(ex+Math.cos(ta+2.3)*8,ey+Math.sin(ta+2.3)*8); x.lineTo(ex+Math.cos(ta-2.3)*8,ey+Math.sin(ta-2.3)*8); x.fill(); } }); }
 
-  var QB=[q('a','Повз перон мчить потяг. Тиск повітря між людиною й потягом…',['менший — людину тягне до потягу','більший — людину відштовхує','такий самий']),
-    q('b','Два кораблі швидко пливуть паралельно поруч. Вони…',['зближуються','розходяться','не впливають один на одного']),
-    q('c','Ураган зриває дах, бо…',['над дахом тиск менший, ніж під ним','вітер штовхає дах знизу','дах нагрівається']),
-    q('d','Дмухнули між двома аркушами, що висять поруч. Аркуші…',['зближуються','розлітаються','не рухаються']),
-    q('e','Кінець шланга затиснули пальцем. Вода б’є далі, бо…',['менший переріз — більша швидкість','збільшився тиск у крані','вода стала легшою']),
-    q('f','Пульверизатор: струмінь повітря над вертикальною трубкою…',['знижує там тиск — рідина піднімається','підвищує тиск — рідина опускається','нагріває рідину'])];
-  var QP=[q('pa','Витрату Q збільшили вдвічі. Перепад тиску p₁ − p₂…',['у 4 рази більший','удвічі більший','не змінився']),
-    q('pb','Воду замінили медом, Q і труба ті самі. Перепад тиску…',['більший у 1,42 раза','менший','такий самий']),
-    q('pc','Вузьку частину зробили ще вужчою. Швидкість у ній…',['зросла','зменшилась','не змінилась']),
-    q('pd','S₂ = S₁. Перепад тиску…',['нуль','максимальний','від’ємний'])];
-  var QW=[q('wa','Над опуклою частиною крила повітря рухається…',['швидше — тиск менший','повільніше — тиск менший','швидше — тиск більший']),
-    q('wb','Кут атаки збільшили з 5° до 10°. Підіймальна сила…',['зросла','зменшилась','не змінилась']),
-    q('wc','Кут атаки 18°. Що сталося?',['зрив потоку — сила різко впала','сила ще зросла','нічого']),
-    q('wd','Чому літає літак із симетричним профілем крила?',['завдяки куту атаки','двигун тягне вгору','він не може літати']),
+  var QB=[q('a','Повз перон мчить потяг. Повітря між людиною й потягом…',['рухається швидше, тиск у ньому менший','рухається швидше, тиск у ньому більший','рухається повільніше, тиск у ньому менший']),
+    q('b','Два кораблі швидко пливуть паралельно поруч. Вода між ними…',['тече швидше — кораблі зближуються','тече швидше — кораблі розходяться','тече повільніше — кораблі зближуються']),
+    q('c','Ураган. Чому дах може злетіти?',['над дахом тиск менший, ніж під ним','над дахом тиск більший, ніж під ним','під дахом утворюється розрідження']),
+    q('d','Дмухнули між двома аркушами, що висять поруч. Аркуші…',['зближуються: між ними тиск менший','розлітаються: між ними тиск більший','розлітаються: струмінь їх розштовхує']),
+    q('e','Кінець шланга частково затиснули пальцем. Чому струмінь б’є далі?',['менший переріз — більша швидкість на виході','у вузькому місці вищий тиск виштовхує воду','витрата зменшується, тому вода летить далі']),
+    q('f','Пульверизатор: швидкий струмінь повітря над трубкою…',['знижує там тиск — рідину вгору виштовхує атмосферний тиск','підвищує там тиск — рідина піднімається','захоплює рідину силою тертя об повітря'])];
+  var QP=[q('pa','Витрату Q збільшили вдвічі. Перепад тиску p₁ − p₂…',['збільшився в 4 рази','збільшився вдвічі','не змінився']),
+    q('pb','Воду замінили бензином (Q і труба ті самі). Перепад тиску p₁ − p₂…',['зменшився','збільшився','не змінився, бо швидкості ті самі']),
+    q('pc','S₂ зменшили вдвічі (Q і S₁ ті самі). Швидкість у вузькій частині…',['зросла вдвічі','зросла в 4 рази','зросла в √2 раза']),
+    q('pd','Коли тиски p₁ і p₂ однакові?',['коли S₂ = S₁','коли S₂ удвічі менше за S₁','за будь-яких S, якщо Q мала'])];
+  var QW=[q('wa','Симетричне крило, α = 5°. Де тиск повітря менший?',['над крилом','під крилом','однаковий']),
+    q('wb','Симетричне крило: кут атаки збільшили з 5° до 10° (швидкість та сама). Підіймальна сила…',['зросла приблизно вдвічі','зросла в 4 рази','не змінилась']),
+    q('wc','Симетричне крило, α = 18°. Що з підіймальною силою порівняно з α = 15°?',['менша — потік зірвався','більша — кут більший','дорівнює нулю']),
+    q('wd','Симетричне крило, α = 0°. Підіймальна сила…',['дорівнює нулю','така сама, як в опуклого','найбільша']),
     q('we','Швидкість зросла вдвічі (кут той самий). Підіймальна сила…',['у 4 рази більша','удвічі більша','не змінилась']),
-    q('wf','На посадці швидкість мала. Що робить пілот, щоб не впасти?',['збільшує кут атаки й випускає закрилки','зменшує кут атаки','вимикає двигуни'])];
+    q('wf','Опукле зверху крило, α = 0°. Підіймальна сила…',['є, напрямлена вгору','дорівнює нулю, бо кут 0°','напрямлена вниз'])];
 
   var TASKS=[
     {t:'Розминка: тиск у рідині',max:1,remindOpen:1,remind:'<p>Нерухома рідина: тиск на глибині h — <b>p = p<sub>атм</sub> + ρgh</b>, p<sub>атм</sub> = 101,325 кПа, g = 9,8 м/с². Сьогодні рідина <b>рухається</b> — і з’являється новий ефект.</p>',
