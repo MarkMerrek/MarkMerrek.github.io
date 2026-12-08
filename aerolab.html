@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Аеролабораторія · 10 клас</title>
+<style>
+:root{
+  --bg:#F3F6FA; --surface:#FFFFFF; --surface-2:#E9EEF5; --ink:#141922; --ink-2:#3D4656; --muted:#667085;
+  --line:#D5DCE6; --line-strong:#BBC5D3; --accent:#2D58B8; --accent-soft:#E2EAF8;
+  --ok:#14804F; --ok-soft:#DDF3E8; --bad:#B23A3A; --bad-soft:#F8E1E1; --warm:#8A570F; --warm-soft:#F6EAD6;
+  --shadow:0 1px 2px rgba(20,25,34,.05),0 8px 24px -16px rgba(20,25,34,.35); color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+    --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+    --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+  --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+  --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:22px 0 10px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:4px 0 0;letter-spacing:-.01em}
+.who{text-align:right;font-size:15px;color:var(--ink-2)}
+.who b{font-size:24px;color:var(--ink)}
+.who small{display:block;font-size:12.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.start{max-width:600px;margin:28px auto;display:grid;gap:14px}
+.start h2{margin:0;font-size:22px}
+.start label{display:grid;gap:6px;font-weight:600}
+input[type=text],select{background:var(--surface);border:2px solid var(--line-strong);border-radius:10px;padding:10px 12px;font-size:17px}
+input[type=text]:focus,select:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.btn{appearance:none;border:2px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.pen{color:var(--warm);font-weight:600;margin:8px 0 0;font-size:15px}
+.err{color:var(--bad);font-weight:600;min-height:1.3em}
+.note{color:var(--muted);font-size:15px}
+.intro{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+.intro h3{margin:0 0 6px;font-size:16px}
+.intro p{margin:0 0 6px}.intro p:last-child{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tab{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tab .pt{font-size:13px;color:var(--muted);font-weight:600}
+.tab.full .pt{color:var(--ok)}
+.tab.bonus{border-style:dashed}
+.tabsep{align-self:center;font-size:13px;font-weight:700;color:var(--muted);padding:0 4px 0 10px;border-left:2px solid var(--line-strong);margin-left:4px}
+.task h2{margin:0 0 6px;font-size:21px}
+.task h2 .note{font-size:14px;font-weight:600}
+.task ol.steps{margin:6px 0 12px;padding-left:22px}
+.task ol.steps li{margin:3px 0}
+details.remind{margin:0 0 12px;background:var(--warm-soft);border-radius:10px;padding:8px 12px}
+details.remind summary{cursor:pointer;font-weight:700;color:var(--warm)}
+details.remind div{margin-top:6px}
+.area{margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.feedback{margin-top:12px;border-radius:10px;padding:10px 14px;font-weight:600}
+.feedback:empty{display:none}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.part{background:var(--warm-soft);color:var(--ink)}
+.feedback ul{margin:6px 0 0;padding-left:20px;font-weight:500}
+/* common widgets */
+.q{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0}
+.q > p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:15.5px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.res{width:100%;border-collapse:collapse;margin:10px 0}
+.res td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.res td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.res td[colspan]{white-space:normal;text-align:left}
+.big{font-size:64px;font-weight:800;line-height:1}
+.bottom{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.confirm{display:inline-flex;gap:8px;align-items:center}
+.sim{background:var(--surface-2);border-radius:12px;padding:10px;margin:6px 0 10px}
+.sim canvas{width:100%;display:block;border-radius:8px;background:#fff;touch-action:none}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 16px;margin-top:10px}
+.ctl label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;font-weight:700;font-size:15px}
+.ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.ctl output{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800}
+.ctl .lk{opacity:.55}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:700;font-size:15px}
+.seg button{border:2px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 10px;font:inherit;font-size:15px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.rd{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15.5px}
+.rd span{background:var(--surface);border-radius:8px;padding:4px 9px}
+.rd b{font-weight:800}
+.ans{display:grid;grid-template-columns:auto 130px auto;gap:8px 10px;align-items:center;margin-top:10px;font-size:17px}
+.ans input{font-size:17px;padding:6px 8px;border:2px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);width:120px}
+.kres{font-weight:800;font-size:18px;margin-left:8px}
+.kres.ok{color:#2F9E44}.kres.bad{color:#E03131}
+.ext{display:inline-block;margin:4px 0 8px;font-weight:800}
+
+@media print{.tabs,.bottom{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="kicker">Фізика · 10 клас · урок у комп’ютерному класі</div><h1>Рух рідини та газу. Підіймальна сила крила</h1></div>
+    <div class="who" id="who" hidden></div>
+  </header>
+
+  <section class="card start" id="startBox" hidden>
+    <h2>Початок</h2>
+    <div class="intro"><h3>Аеролабораторія</h3><p>Труба з манометрами, аеродинамічна труба з крилом і штрафний удар з ефектом Магнуса — досліджуємо, рахуємо, перевіряємо.</p><p><b>9 основних завдань — по 1 балу, разом не більше 9.</b> 10, 11 і 12 — тільки з бонусними ★. Бал — лише коли в завданні все правильно. Знадобиться калькулятор.</p></div>
+    <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
+    <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
+      <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
+    <div class="err" id="startErr"></div>
+    <div><button class="btn" type="button" id="startGo">Почати</button></div>
+    <p class="note" style="margin:0">Робота зберігається на цьому комп'ютері. Урок перервали? Наступного разу введи те саме ім'я — продовжиш з того ж місця.</p>
+  </section>
+
+  <div id="work" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <section class="card task" id="task" aria-live="polite"></section>
+  </div>
+
+  <section class="card" id="resultBox" hidden></section>
+
+  <div class="bottom">
+    <button class="btn ghost sm" type="button" id="other" hidden>Інший учень</button>
+    <button class="btn ghost sm" type="button" id="restart" hidden>Почати заново</button>
+    <span class="confirm" id="ask" hidden><span>Усі бали цього учня зітруться. Точно?</span>
+      <button class="btn sm" type="button" id="askYes" style="background:var(--bad);border-color:var(--bad)">Так</button>
+      <button class="btn ghost sm" type="button" id="askNo">Ні</button></span>
+    <button class="btn ghost sm" type="button" id="theme" style="margin-left:auto">Світла / темна</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='fiz10-aero-v1', GRADE='10';
+  var $=function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  /* choose-one rows: rows=[{id,text,opts:[..]}]; answer saved in d[id] */
+  function choiceRows(el,d,rows,save){
+    el.innerHTML=rows.map(function(r){ var ord=r.order||r.opts.map(function(_,i){ return i; }); return '<div class="q"><p>'+r.text+'</p><div class="opts">'+ord.map(function(i){ var o=r.opts[i]; return '<button type="button" class="opt" data-r="'+r.id+'" data-i="'+i+'" aria-pressed="'+(d[r.id]===i)+'">'+o+'</button>'; }).join('')+'</div></div>'; }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('.opt'),function(b){ b.addEventListener('click',function(){ var r=b.getAttribute('data-r'); d[r]=+b.getAttribute('data-i'); save(); Array.prototype.forEach.call(el.querySelectorAll('.opt[data-r="'+r+'"]'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); }); });
+  }
+  function countRight(d,rows,key){ var n=0; rows.forEach(function(r){ if(d[r.id]===key[r.id]) n++; }); return n; }
+  var H={esc:esc,shuffle:shuffle,choiceRows:choiceRows,countRight:countRight};
+
+  /* ===== 10 клас: рух рідини й газу, підіймальна сила крила ===== */
+  function one(ok,msg){ return ok?[1,[]]:[0,msg?(Array.isArray(msg)?msg:[msg]):[]]; }
+  function q(id,text,opts){ return {id:id,text:text,opts:opts}; }
+  function rows(el,c,R,seed){ var d=document.createElement('div'); el.appendChild(d); H.choiceRows(d,c.d,R.map(function(r,k){ return {id:r.id,text:r.text,opts:r.opts,order:H.shuffle(r.opts.map(function(_,i){ return i; }),seed*7+k*31+3)}; }),c.save); }
+  function cntR(c,R){ var n=0; R.forEach(function(r){ if(c.d[r.id]===0) n++; }); return n; }
+  function num(x){ var v=parseFloat(String(x==null?'':x).replace(',','.').replace(/\s/g,'')); return isNaN(v)?null:v; }
+  function near(v,t,tol){ return v!=null&&Math.abs(v-t)<=tol; }
+  function fmt(x,d){ return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d).replace('.',','); }
+  function inputs(el,c,F){ var h='<div class="ans">'; F.forEach(function(f){ h+='<label for="'+f[0]+'">'+f[1]+'</label><input id="'+f[0]+'" data-k="'+f[0]+'" inputmode="decimal" autocomplete="off" value="'+H.esc(c.d[f[0]]||'')+'"><span>'+f[2]+'</span>'; }); el.insertAdjacentHTML('beforeend',h+'</div>');
+    F.forEach(function(f){ var i=el.querySelector('[data-k="'+f[0]+'"]'); i.oninput=function(){ c.d[f[0]]=i.value; c.save(); }; }); }
+  function sliders(box,c,S,on){ var h='<div class="ctl">'; S.forEach(function(s){ if(c.d[s.k]==null) c.d[s.k]=s.v; if(s.lock) c.d[s.k]=s.v; h+='<label class="'+(s.lock?'lk':'')+'">'+s.l+' <output data-o="'+s.k+'"></output><input type="range" min="'+s.min+'" max="'+s.max+'" step="'+s.st+'" value="'+c.d[s.k]+'" data-s="'+s.k+'"'+(s.lock?' disabled':'')+'></label>'; }); box.insertAdjacentHTML('beforeend',h+'</div>');
+    function out(){ S.forEach(function(s){ box.querySelector('[data-o="'+s.k+'"]').textContent=fmt(c.d[s.k],s.d||0)+' '+s.u+(s.lock?' 🔒':''); }); }
+    S.forEach(function(s){ var r=box.querySelector('[data-s="'+s.k+'"]'); r.oninput=function(){ c.d[s.k]=+r.value; out(); c.save(); if(on) on(); }; }); out(); }
+  function canvas(box,ratio){ var cv=document.createElement('canvas'); box.appendChild(cv); var ctx=cv.getContext('2d');
+    function size(){ var w=cv.clientWidth||600,dpr=window.devicePixelRatio||1; cv.width=Math.round(w*dpr); cv.height=Math.round(w*ratio*dpr); cv.style.height=(w*ratio)+'px'; ctx.setTransform(cv.width/1000,0,0,cv.width/1000,0,0); } size();
+    return {cv:cv,ctx:ctx,W:1000,H:1000*ratio,size:size,alive:function(){ return document.body.contains(cv); }}; }
+  function loop(K,f){ var last=0; function fr(t){ if(!K.alive()) return; if((K.cv.clientWidth|0)!==K._w){ K._w=K.cv.clientWidth|0; K.size(); } f(Math.min(0.05,(t-(last||t))/1000)); last=t; requestAnimationFrame(fr); } requestAnimationFrame(fr); }
+
+  /* ---------- труба ---------- */
+  var FL={w:['вода',1000,'#4DABF7'],b:['бензин',700,'#FFD43B'],h:['мед',1420,'#F59F00']};
+  function pipeState(c){ var S1=c.d.S1/1e4,S2=c.d.S2/1e4,Q=c.d.Q/1000,rho=FL[c.d.fl||'w'][1],v1=Q/S1,v2=Q/S2,p1=20000,p2=p1+rho*(v1*v1-v2*v2)/2; return {v1:v1,v2:v2,p1:p1,p2:p2,rho:rho}; }
+  function pipe(el,c,cfg){ var box=document.createElement('div'); box.className='sim'; el.appendChild(box); var K=canvas(box,0.5),P=[],rd;
+    if(cfg.fluid){ box.insertAdjacentHTML('beforeend','<div class="seg" style="margin-top:8px">Рідина: '+Object.keys(FL).map(function(k){ return '<button type="button" data-f="'+k+'" aria-pressed="'+((c.d.fl||'w')===k)+'">'+FL[k][0]+' ('+FL[k][1]+' кг/м³)</button>'; }).join('')+'</div>');
+      Array.prototype.forEach.call(box.querySelectorAll('[data-f]'),function(b){ b.onclick=function(){ c.d.fl=b.getAttribute('data-f'); c.save(); Array.prototype.forEach.call(box.querySelectorAll('[data-f]'),function(x){ x.setAttribute('aria-pressed',x===b); }); upd(); }; }); }
+    sliders(box,c,[{k:'Q',l:'Витрата Q',min:0,max:10,st:0.1,v:cfg.Q,u:'л/с',d:1,lock:cfg.lockQ},{k:'S1',l:'Переріз S₁ (широка)',min:10,max:40,st:1,v:cfg.S1,u:'см²',lock:cfg.lockS},{k:'S2',l:'Переріз S₂ (вузька)',min:2,max:40,st:1,v:cfg.S2,u:'см²',lock:cfg.lockS}],upd);
+    box.insertAdjacentHTML('beforeend','<div class="rd"></div>'); rd=box.querySelector('.rd');
+    function upd(){ var s=pipeState(c); rd.innerHTML='<span>v₁ = <b>'+fmt(s.v1,2)+'</b> м/с</span><span>v₂ = <b>'+fmt(s.v2,2)+'</b> м/с</span>'+(cfg.hideP?'<span>тиски — порахуй сам</span>':'<span>p₁ = <b>'+fmt(s.p1/1000,2)+'</b> кПа</span><span>p₂ = <b>'+fmt(s.p2/1000,2)+'</b> кПа</span>')+'<span class="note">p — надлишковий тиск (понад атмосферний)</span>'; }
+    upd();
+    for(var i=0;i<70;i++) P.push({x:Math.random()*1000,y:Math.random()});
+    function half(x,s){ var r1=Math.sqrt(s.S1)*7,r2=Math.sqrt(s.S2)*7; if(x<330) return r1; if(x<420) return r1+(r2-r1)*(x-330)/90; if(x<580) return r2; if(x<670) return r2+(r1-r2)*(x-580)/90; return r1; }
+    loop(K,function(dt){ var x=K.ctx,s=pipeState(c),cy=360,col=FL[c.d.fl||'w'][2],sc={S1:c.d.S1,S2:c.d.S2}; x.clearRect(0,0,K.W,K.H); x.fillStyle='#fff'; x.fillRect(0,0,K.W,K.H);
+      x.beginPath(); x.moveTo(0,cy-half(0,sc)); for(var X=0;X<=1000;X+=10) x.lineTo(X,cy-half(X,sc)); for(X=1000;X>=0;X-=10) x.lineTo(X,cy+half(X,sc)); x.closePath(); x.fillStyle=col; x.globalAlpha=.35; x.fill(); x.globalAlpha=1; x.lineWidth=5; x.strokeStyle='#495057'; x.stroke();
+      P.forEach(function(p){ var hh=half(p.x,sc),v=(c.d.Q/1000)/((hh/7)*(hh/7)/1e4); p.x+=v*dt*60; if(p.x>1000){ p.x=0; p.y=Math.random(); } x.beginPath(); x.arc(p.x,cy+(p.y*2-1)*hh*.85,5,0,7); x.fillStyle='#1864AB'; x.fill(); });
+      [[200,s.p1,'1'],[500,s.p2,'2']].forEach(function(m){ var top=cy-half(m[0],sc),hpx=m[1]/(s.rho*9.8)*110; x.fillStyle='#F1F3F5'; x.fillRect(m[0]-14,20,28,top-20); x.strokeStyle='#495057'; x.lineWidth=3; x.strokeRect(m[0]-14,20,28,top-20);
+        if(hpx>0){ x.fillStyle=col; x.fillRect(m[0]-12,Math.max(22,top-hpx),24,Math.min(hpx,top-22)); } else { x.fillStyle='#868E96'; for(var b=0;b<4;b++){ x.beginPath(); x.arc(m[0]+(b%2?6:-6),top-20-((Date.now()/8+b*40)%Math.max(20,top-40)),5,0,7); x.fill(); } x.fillStyle='#E03131'; x.font='bold 22px system-ui'; x.fillText('засмоктує повітря',m[0]+22,top-40); }
+        x.fillStyle='#1F2230'; x.font='bold 24px system-ui'; x.fillText(m[2],m[0]-6,top+half(m[0],sc)*2+36); });
+      x.fillStyle='#667085'; x.font='20px system-ui'; x.fillText('манометричні трубки: висота стовпчика = p/(ρg)',20,K.H-14); }); }
+
+  /* ---------- крило ---------- */
+  var WS=16,WM=1000;
+  function CL(a,prof){ var a0=prof==='cam'?-3:0,mx=0.1*(15-a0); if(a<=15) return 0.1*(a-a0); return mx*(1-0.06*(a-15)); }
+  function wingState(c){ var a=c.d.al,v=c.d.wv,cl=CL(a,c.d.pr||'sym'),L=0.5*1.2*v*v*WS*cl; return {cl:cl,L:L,G:WM*9.8,stall:a>15,dp:L/WS}; }
+  function wing(el,c,cfg){ var box=document.createElement('div'); box.className='sim'; el.appendChild(box); var K=canvas(box,0.5),rd,T=0;
+    if(!c.d.pr) c.d.pr=cfg.pr||'sym'; if(cfg.lockPr) c.d.pr=cfg.pr;
+    box.insertAdjacentHTML('beforeend','<div class="seg" style="margin-top:8px">Профіль крила: <button type="button" data-p="sym" aria-pressed="'+(c.d.pr==='sym')+'"'+(cfg.lockPr?' disabled':'')+'>симетричний</button><button type="button" data-p="cam" aria-pressed="'+(c.d.pr==='cam')+'"'+(cfg.lockPr?' disabled':'')+'>опуклий зверху</button></div>');
+    Array.prototype.forEach.call(box.querySelectorAll('[data-p]'),function(b){ b.onclick=function(){ c.d.pr=b.getAttribute('data-p'); c.save(); Array.prototype.forEach.call(box.querySelectorAll('[data-p]'),function(x){ x.setAttribute('aria-pressed',x===b); }); upd(); }; });
+    sliders(box,c,[{k:'al',l:'Кут атаки α',min:-5,max:20,st:0.5,v:cfg.al||0,u:'°',d:1},{k:'wv',l:'Швидкість потоку v',min:0,max:80,st:0.5,v:cfg.v||30,u:'м/с',d:1}],upd);
+    box.insertAdjacentHTML('beforeend','<div class="rd"></div>'); rd=box.querySelector('.rd');
+    function upd(){ var s=wingState(c); rd.innerHTML='<span>C<sub>L</sub> = <b>'+fmt(s.cl,2)+'</b></span><span>Підіймальна сила L = <b>'+fmt(s.L/1000,2)+'</b> кН</span><span>Вага mg = <b>'+fmt(s.G/1000,1)+'</b> кН</span><span>S крила = '+WS+' м², m = '+WM+' кг</span>'+(s.stall?'<span style="color:#E03131"><b>ЗРИВ ПОТОКУ!</b></span>':'')+(s.L>=s.G&&!s.stall?'<span style="color:#2F9E44"><b>✈ Літак тримається в повітрі</b></span>':''); }
+    upd();
+    var prof=[]; for(var i=0;i<=40;i++){ var t=i/40,yt=0.12*5*(0.2969*Math.sqrt(t)-0.126*t-0.3516*t*t+0.2843*t*t*t-0.1015*t*t*t*t); prof.push([t,yt]); }
+    loop(K,function(dt){ T+=dt; var x=K.ctx,s=wingState(c),a=c.d.al*Math.PI/180,cx=480,cy=260,ch=360,cam=c.d.pr==='cam'?0.06:0; x.clearRect(0,0,K.W,K.H); x.fillStyle='#F8FBFF'; x.fillRect(0,0,K.W,K.H);
+      var k=Math.max(-1,Math.min(1.6,s.cl)),sp=c.d.wv/30;
+      for(var j=-5;j<=5;j++){ if(j===0) continue; var y0=cy+j*44+(j<0?-14:14),above=j<0; x.beginPath(); for(var X=0;X<=1000;X+=8){ var u=(X-cx)/ch+0.5,dist=Math.abs(j)/5,bump=Math.exp(-Math.pow((X-cx)/(ch*0.55),2)),def=(above?-1:1)*(22*(1-dist)*bump)-(k*22*bump*(1-dist*0.6))+(X-cx)*Math.tan(a)*bump*(1-dist*0.7)+(X>cx?k*26*(1-Math.exp(-(X-cx)/200))*(1-dist*.5):0),wob=(s.stall&&above&&X>cx-40&&j>-4)?Math.sin(X/18+T*9+j)*12*(1-dist):0; var Y=y0+def+wob; if(X===0) x.moveTo(X,Y); else x.lineTo(X,Y); } x.strokeStyle=above?'rgba(34,139,230,.55)':'rgba(224,49,49,.45)'; x.lineWidth=2; x.stroke();
+        var spd=above?(1+0.35*k):(1-0.25*k); if(s.stall&&above) spd=0.6; for(var m=0;m<4;m++){ var px=((T*sp*spd*220+m*250+j*37)%1000+1000)%1000,bp=Math.exp(-Math.pow((px-cx)/(ch*0.55),2)),dd=Math.abs(j)/5,py=y0+(above?-1:1)*(22*(1-dd)*bp)-(k*22*bp*(1-dd*0.6))+(px-cx)*Math.tan(a)*bp*(1-dd*0.7)+(px>cx?k*26*(1-Math.exp(-(px-cx)/200))*(1-dd*.5):0); x.beginPath(); x.arc(px,py,4,0,7); x.fillStyle=above?'#1C7ED6':'#C92A2A'; x.fill(); } }
+      x.save(); x.translate(cx,cy); x.rotate(a); x.beginPath(); prof.forEach(function(p,i){ var X=(p[0]-0.5)*ch,Y=-(p[1]+cam*Math.sin(Math.PI*p[0])*1)*ch; if(i===0) x.moveTo(X,Y); else x.lineTo(X,Y); }); for(i=prof.length-1;i>=0;i--){ var p=prof[i]; x.lineTo((p[0]-0.5)*ch,(p[1]-cam*Math.sin(Math.PI*p[0])*0.2)*ch*(cam?0.55:1)); } x.closePath(); x.fillStyle='#ADB5BD'; x.fill(); x.strokeStyle='#343A40'; x.lineWidth=3; x.stroke(); x.restore();
+      if(c.d.wv>0){ var Lp=Math.max(-150,Math.min(200,s.L/s.G*110)); x.strokeStyle='#2F9E44'; x.fillStyle='#2F9E44'; x.lineWidth=7; x.beginPath(); x.moveTo(cx,cy-20); x.lineTo(cx,cy-20-Lp); x.stroke(); if(Math.abs(Lp)>12){ x.beginPath(); x.moveTo(cx-12,cy-20-Lp+(Lp>0?14:-14)); x.lineTo(cx+12,cy-20-Lp+(Lp>0?14:-14)); x.lineTo(cx,cy-20-Lp); x.fill(); } x.font='bold 22px system-ui'; x.fillText('L',cx+14,cy-30-Math.max(0,Lp)); }
+      x.strokeStyle='#495057'; x.fillStyle='#495057'; x.lineWidth=5; x.beginPath(); x.moveTo(cx+40,cy+20); x.lineTo(cx+40,cy+130); x.stroke(); x.beginPath(); x.moveTo(cx+28,cy+116); x.lineTo(cx+52,cy+116); x.lineTo(cx+40,cy+134); x.fill(); x.font='bold 22px system-ui'; x.fillText('mg',cx+52,cy+120);
+      x.fillStyle='#1C7ED6'; x.font='bold 20px system-ui'; x.fillText('над крилом: швидше, тиск менший',20,30); x.fillStyle='#C92A2A'; x.fillText('під крилом: повільніше, тиск більший',20,K.H-16); }); }
+
+  /* ---------- Магнус ---------- */
+  function kick(v0,th,n){ var X=0,Y=0,a=th*Math.PI/180,vx=v0*Math.sin(a),vy=v0*Math.cos(a),dt=0.005,side=null,t=0,path=[[0,0]];
+    while(t<4){ var sp=Math.hypot(vx,vy),acc=0.05*n*sp,px=vy/sp,py=-vx/sp; vx+=acc*px*dt; vy+=acc*py*dt; var nx=X+vx*dt,ny=Y+vy*dt;
+      if(Y<9.15&&ny>=9.15){ var xc=X+(nx-X)*(9.15-Y)/(ny-Y); if(Math.abs(xc)<2.31){ path.push([xc,9.15]); return {r:'wall',path:path}; } side=xc>0?'R':'L'; }
+      if(Y<25&&ny>=25){ var xg=X+(nx-X)*(25-Y)/(ny-Y); path.push([xg,25]); return {r:Math.abs(xg)<3.55?'goal':'miss',side:side,x:xg,path:path}; }
+      X=nx; Y=ny; t+=dt; if(Math.round(t/dt)%6===0) path.push([X,Y]); if(vy<0) break; } return {r:'miss',side:side,path:path}; }
+  function magnus(el,c,cfg){ var box=document.createElement('div'); box.className='sim'; el.appendChild(box); var K=canvas(box,0.62),anim=null,msg;
+    sliders(box,c,[{k:'mv',l:'Швидкість удару v',min:15,max:35,st:0.5,v:25,u:'м/с',d:1},{k:'mt',l:'Напрям удару (− ліворуч, + праворуч)',min:-25,max:25,st:0.5,v:0,u:'°',d:1},{k:'mn',l:'Обертання (+ за годинниковою, якщо дивитися згори)',min:-10,max:10,st:0.5,v:0,u:'об/с',d:1}],function(){ anim=null; });
+    box.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:8px"><button class="btn" type="button" data-kick>⚽ Удар!</button><span class="kres"></span></div>'); msg=box.querySelector('.kres');
+    function show(r){ msg.className='kres '+(r.r==='goal'?'ok':'bad'); msg.textContent=r.r==='goal'?'ГОЛ! '+(r.side==='R'?'(обійшов стінку праворуч)':'(обійшов стінку ліворуч)'):r.r==='wall'?'У стінку…':'Мимо воріт'; }
+    if(c.d.res) show(c.d.res);
+    box.querySelector('[data-kick]').onclick=function(){ var r=kick(c.d.mv,c.d.mt,c.d.mn); c.d.res={r:r.r,side:r.side,v:c.d.mv,n:c.d.mn,t:c.d.mt}; c.save(); anim={r:r,t0:performance.now()}; msg.textContent=''; };
+    function P(xm,ym){ return [500+xm*30,K.H-40-ym*(K.H-90)/26]; }
+    loop(K,function(){ var x=K.ctx; x.fillStyle='#2B8A3E'; x.fillRect(0,0,K.W,K.H); for(var i=0;i<8;i++){ x.fillStyle=i%2?'#2F9E44':'#2B8A3E'; x.fillRect(0,i*K.H/8,K.W,K.H/8); }
+      var g1=P(-3.66,25),g2=P(3.66,25); x.strokeStyle='#fff'; x.lineWidth=4; x.beginPath(); x.moveTo(0,g1[1]); x.lineTo(1000,g1[1]); x.stroke(); x.lineWidth=8; x.beginPath(); x.moveTo(g1[0],g1[1]); x.lineTo(g1[0],g1[1]-26); x.lineTo(g2[0],g2[1]-26); x.lineTo(g2[0],g2[1]); x.stroke();
+      for(var w=-2;w<=2;w++){ var q=P(w*0.88,9.15); x.beginPath(); x.arc(q[0],q[1],13,0,7); x.fillStyle='#E03131'; x.fill(); x.strokeStyle='#fff'; x.lineWidth=2; x.stroke(); }
+      var b=P(0,0); x.fillStyle='rgba(255,255,255,.35)'; x.font='18px system-ui'; x.fillText('стінка 9,15 м',P(2.6,9.15)[0],P(0,9.15)[1]+6); x.fillText('ворота 25 м',P(4.2,25)[0],P(0,25)[1]+6);
+      if(anim){ var pts=anim.r.path,k=Math.min(pts.length,Math.floor((performance.now()-anim.t0)/12)); x.strokeStyle='rgba(255,255,255,.8)'; x.setLineDash([8,8]); x.lineWidth=3; x.beginPath(); for(var j=0;j<k;j++){ var p=P(pts[j][0],pts[j][1]); if(j===0) x.moveTo(p[0],p[1]); else x.lineTo(p[0],p[1]); } x.stroke(); x.setLineDash([]); if(k>0) b=P(pts[k-1][0],pts[k-1][1]); if(k>=pts.length&&!msg.textContent) show(c.d.res); }
+      else { var a=c.d.mt*Math.PI/180,e=P(Math.sin(a)*5,Math.cos(a)*5); x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=3; x.beginPath(); x.moveTo(b[0],b[1]); x.lineTo(e[0],e[1]); x.stroke(); }
+      x.beginPath(); x.arc(b[0],b[1],10,0,7); x.fillStyle='#fff'; x.fill(); x.strokeStyle='#111'; x.lineWidth=2; x.stroke(); }); }
+
+  var QB=[q('a','Повз перон мчить потяг. Тиск повітря між людиною й потягом…',['менший — людину тягне до потягу','більший — людину відштовхує','такий самий']),
+    q('b','Два кораблі швидко пливуть паралельно поруч. Вони…',['зближуються','розходяться','не впливають один на одного']),
+    q('c','Ураган зриває дах, бо…',['над дахом тиск менший, ніж під ним','вітер штовхає дах знизу','дах нагрівається']),
+    q('d','Дмухнули між двома аркушами, що висять поруч. Аркуші…',['зближуються','розлітаються','не рухаються']),
+    q('e','Кінець шланга затиснули пальцем. Вода б’є далі, бо…',['менший переріз — більша швидкість','збільшився тиск у крані','вода стала легшою']),
+    q('f','Пульверизатор: струмінь повітря над вертикальною трубкою…',['знижує там тиск — рідина піднімається','підвищує тиск — рідина опускається','нагріває рідину'])];
+  var QP=[q('pa','Витрату Q збільшили вдвічі. Перепад тиску p₁ − p₂…',['у 4 рази більший','удвічі більший','не змінився']),
+    q('pb','Воду замінили медом, Q і труба ті самі. Перепад тиску…',['більший у 1,42 раза','менший','такий самий']),
+    q('pc','Вузьку частину зробили ще вужчою. Швидкість у ній…',['зросла','зменшилась','не змінилась']),
+    q('pd','S₂ = S₁. Перепад тиску…',['нуль','максимальний','від’ємний'])];
+  var QW=[q('wa','Над опуклою частиною крила повітря рухається…',['швидше — тиск менший','повільніше — тиск менший','швидше — тиск більший']),
+    q('wb','Кут атаки збільшили з 5° до 10°. Підіймальна сила…',['зросла','зменшилась','не змінилась']),
+    q('wc','Кут атаки 18°. Що сталося?',['зрив потоку — сила різко впала','сила ще зросла','нічого']),
+    q('wd','Чому літає літак із симетричним профілем крила?',['завдяки куту атаки','двигун тягне вгору','він не може літати']),
+    q('we','Швидкість зросла вдвічі (кут той самий). Підіймальна сила…',['у 4 рази більша','удвічі більша','не змінилась']),
+    q('wf','На посадці швидкість мала. Що робить пілот, щоб не впасти?',['збільшує кут атаки й випускає закрилки','зменшує кут атаки','вимикає двигуни'])];
+
+  var TASKS=[
+    {t:'Розминка: тиск у рідині',max:1,remindOpen:1,remind:'<p>Нерухома рідина: тиск на глибині h — <b>p = p<sub>атм</sub> + ρgh</b>, p<sub>атм</sub> ≈ 101,3 кПа, g = 9,8 м/с². Сьогодні рідина <b>рухається</b> — і з’являється новий ефект.</p>',
+      steps:['Відкрий симуляцію <a class="ext" href="under-pressure_uk.html" target="_blank">«Під тиском» ↗</a>, перший екран, налий воду, постав манометр на глибину <b>2 м</b> (лінійка допоможе).','Запиши тиск <b>без атмосфери</b> і <b>з атмосферою</b>. Перевір себе формулою.'],
+      render:function(el,c){ el.innerHTML=''; inputs(el,c,[['h1','Без атмосфери, p =','кПа'],['h2','З атмосферою, p =','кПа']]); },
+      check:function(c){ var a=near(num(c.d.h1),19.6,0.6),b=near(num(c.d.h2),120.9,1.2); return one(a&&b,(a?'':'Без атмосфери: ще не так. ')+(b?'':'З атмосферою: ще не так.')); }},
+    {t:'Нерозривність струменя',max:1,remindOpen:1,remind:'<p>За той самий час через кожен переріз проходить однаковий об’єм: <b>S₁v₁ = S₂v₂ = Q</b> (витрата, м³/с). Вужче — швидше. 1 л = 0,001 м³, 1 см² = 0,0001 м².</p>',
+      steps:['Труба: S₁ = 20 см², S₂ = 5 см² (зафіксовано). Підбери витрату Q так, щоб у вузькій частині вода текла зі швидкістю <b>8 м/с</b>.','Запиши, яка тоді швидкість у широкій частині.'],
+      render:function(el,c){ el.innerHTML=''; pipe(el,c,{Q:1,S1:20,S2:5,lockS:1}); inputs(el,c,[['c1','v₁ =','м/с']]); },
+      check:function(c){ var s=pipeState(c),m=[]; if(!near(s.v2,8,0.05)) m.push('У вузькій частині зараз '+fmt(s.v2,2)+' м/с, а треба 8.'); if(!near(num(c.d.c1),2,0.05)) m.push('v₁ ще не та.'); return [m.length?0:1,m]; }},
+    {t:'Закон Бернуллі',max:1,remindOpen:1,remind:'<p>Горизонтальна труба: <b>p + ρv²/2 = const</b>. Де швидкість більша — тиск менший: <b>p₁ − p₂ = ρ(v₂² − v₁²)/2</b>. Різниця висот у манометричних трубках: <b>Δh = (p₁ − p₂)/(ρg)</b>.</p>',
+      steps:['Тут числа тиску сховані. S₁ = 20 см², S₂ = 10 см², Q = 4 л/с, вода.','Порахуй перепад тиску p₁ − p₂ і різницю рівнів у трубках Δh.'],
+      render:function(el,c){ el.innerHTML=''; pipe(el,c,{Q:4,S1:20,S2:10,lockS:1,lockQ:1,hideP:1}); inputs(el,c,[['b1','p₁ − p₂ =','кПа'],['b2','Δh =','см']]); },
+      check:function(c){ var a=near(num(c.d.b1),6,0.1),b=near(num(c.d.b2),61.2,1.5); return one(a&&b,(a?'':'Перепад тиску ще не той. ')+(b?'':'Δh ще не та.')); }},
+    {t:'Бернуллі навколо нас',max:1,steps:['Поясни явища. Бал — якщо всі 6 правильні.'],
+      render:function(el,c){ el.innerHTML=''; rows(el,c,QB,c.seed); }, check:function(c){ var n=cntR(c,QB); return one(n===6,'Правильних: '+n+' з 6.'); }},
+    {t:'Водоструминний насос',max:1,remindOpen:1,remind:'<p>Якщо швидкість у вузькому місці дуже велика, тиск там падає нижче атмосферного — трубка <b>засмоктує повітря</b>. Так працюють водоструминний насос і пульверизатор.</p>',
+      steps:['S₁ = 20 см², S₂ = 5 см², на вході надлишковий тиск p₁ = 20 кПа.','Знайди <b>найменшу</b> витрату Q (з точністю 0,1 л/с), за якої у вузькій частині p₂ ≤ 0 — трубка 2 засмоктує повітря. Залиш повзунок на цьому значенні.'],
+      render:function(el,c){ el.innerHTML=''; pipe(el,c,{Q:1,S1:20,S2:5,lockS:1}); },
+      check:function(c){ var s=pipeState(c); if(s.p2>0) return [0,['p₂ ще більший за нуль.']]; return one(near(c.d.Q,3.3,0.01),'Засмоктує, але витрата не найменша.'); }},
+    {t:'Передбач і перевір',max:1,steps:['Спочатку дай відповідь, потім перевір у симуляції (є вибір рідини).'],
+      render:function(el,c){ el.innerHTML=''; rows(el,c,QP,c.seed+3); pipe(el,c,{Q:3,S1:20,S2:10,fluid:1}); }, check:function(c){ var n=cntR(c,QP); return one(n===4,'Правильних: '+n+' з 4.'); }},
+    {t:'Злітаємо',max:1,remindOpen:1,remind:'<p>Підіймальна сила: <b>L = ½ ρ v² S C<sub>L</sub></b>, ρ<sub>пов</sub> = 1,2 кг/м³. Коефіцієнт C<sub>L</sub> росте з кутом атаки α, але після ≈ 15° настає <b>зрив потоку</b>. Літак тримається, коли L ≥ mg, а різниця тисків під і над крилом Δp = L/S.</p>',
+      steps:['Літак m = 1000 кг, крило S = 16 м², профіль симетричний. Злети на швидкості <b>не більше 35 м/с</b> без зриву потоку: L ≥ mg. Залиш повзунки в цьому положенні.','Яка різниця тисків під і над крилом потрібна, щоб утримати літак у горизонтальному польоті (L = mg)?'],
+      render:function(el,c){ el.innerHTML=''; wing(el,c,{pr:'sym',lockPr:1,al:2,v:30}); inputs(el,c,[['w1','Δp =','Па']]); },
+      check:function(c){ var s=wingState(c),m=[]; if(c.d.wv>35) m.push('Швидкість більша за 35 м/с.'); if(s.stall) m.push('Зрив потоку — кут завеликий.'); if(s.L<s.G) m.push('Сили не вистачає: L < mg.'); if(!near(num(c.d.w1),612.5,5)) m.push('Δp ще не та.'); return [m.length?0:1,m]; }},
+    {t:'Кут атаки',max:1,steps:['Досліди в аеротрубі й дай відповіді. Бал — якщо всі 6 правильні.'],
+      render:function(el,c){ el.innerHTML=''; wing(el,c,{pr:'sym',al:5,v:40}); rows(el,c,QW,c.seed+5); }, check:function(c){ var n=cntR(c,QW); return one(n===6,'Правильних: '+n+' з 6.'); }},
+    {t:'Штрафний: ефект Магнуса',max:1,remindOpen:1,remind:'<p>М’яч, що обертається, тягне за собою повітря. З боку, де обертання <b>збігається</b> з потоком, повітря тече швидше — тиск менший, і м’яч зносить у цей бік. Обертання за годинниковою стрілкою (згори) — м’яч закручується <b>праворуч</b>. Сила Магнуса F ~ ωv, а кривизна траєкторії ~ ω/v: що повільніший м’яч і що сильніше обертання, то крутіше він завертає.</p>',
+      steps:['Прямий удар не проходить — заважає стінка. Закрути м’яч так, щоб він обійшов стінку й залетів у ворота.','Бал — коли останній удар став голом.'],
+      render:function(el,c){ el.innerHTML=''; magnus(el,c,{}); }, check:function(c){ var r=c.d.res; return one(!!r&&r.r==='goal','Останній удар — не гол.'); }},
+    {t:'Найменша швидкість зльоту',max:1,bonus:1,steps:['Той самий літак (1000 кг, 16 м²). Можна обрати будь-який профіль і кут без зриву. Яка <b>найменша</b> швидкість, на якій він ще тримається в повітрі? Знайди в аеротрубі й перевір формулою.'],
+      render:function(el,c){ el.innerHTML=''; wing(el,c,{pr:'sym',al:5,v:40}); inputs(el,c,[['m1','v<sub>min</sub> ≈','м/с']]); },
+      check:function(c){ return one(near(num(c.d.m1),23.8,0.6),'Ще не найменша (або не та).'); }},
+    {t:'Пульверизатор',max:1,bonus:1,steps:['Над верхнім кінцем трубки пульверизатора дме повітря (ρ = 1,2 кг/м³). Вода (1000 кг/м³) має піднятися по трубці на <b>5 см</b>. Яка найменша швидкість повітря? Вважай, що ρ<sub>пов</sub>v²/2 = ρ<sub>в</sub>gh.'],
+      render:function(el,c){ el.innerHTML=''; inputs(el,c,[['u1','v =','м/с']]); }, check:function(c){ return one(near(num(c.d.u1),28.6,0.6),'Ще не так.'); }},
+    {t:'Ураган і дах',max:1,bonus:1,steps:['Над пласким дахом площею <b>100 м²</b> вітер дме зі швидкістю <b>30 м/с</b>, під дахом повітря нерухоме (ρ = 1,2 кг/м³). З якою силою вітер «тягне» дах угору?'],
+      render:function(el,c){ el.innerHTML=''; inputs(el,c,[['r1','F =','кН']]); }, check:function(c){ return one(near(num(c.d.r1),54,1),'Ще не так.'); }},
+    {t:'Банан на швидкості',max:1,bonus:1,steps:['Удар зі швидкістю <b>не менше 30 м/с</b>, м’яч має обійти стінку <b>праворуч</b> і залетіти у ворота. Швидкий м’яч закручується слабше — підбирай точно.'],
+      render:function(el,c){ el.innerHTML=''; magnus(el,c,{}); }, check:function(c){ var r=c.d.res; if(!r||r.r!=='goal') return [0,['Останній удар — не гол.']]; var m=[]; if(r.v<30) m.push('Швидкість удару менша за 30 м/с.'); if(r.side!=='R') m.push('М’яч обійшов стінку не праворуч.'); return [m.length?0:1,m]; }}
+  ];
+
+
+  /* ---------- storage: one profile per student name ---------- */
+  var DB={cur:null,p:{}};
+  try{ var rd=JSON.parse(localStorage.getItem(KEY)||'null'); if(rd&&rd.p) DB=rd; }catch(e){}
+  function nnorm(n){ return String(n).toLowerCase().replace(/[’'ʼ`]/g,'').trim().split(/\s+/).sort().join(' '); }
+  function nhash(n){ var h=0,x=nnorm(n); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; return h%97; }
+  function fresh(){ return {name:'',pts:{},data:{},task:1,view:'work',act:0,last:0}; }
+  var st=(DB.cur&&DB.p[DB.cur])||fresh();
+  function save(){
+    if(st.name){ var id=nnorm(st.name); st.upd=Date.now(); DB.p[id]=st; DB.cur=id; } else DB.cur=null;
+    var ids=Object.keys(DB.p); if(ids.length>80){ ids.sort(function(a,b){ return (DB.p[a].upd||0)-(DB.p[b].upd||0); }); ids.slice(0,ids.length-80).forEach(function(k){ delete DB.p[k]; }); }
+    try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){}
+  }
+  function tick(){ if(!st.name) return; var now=Date.now(), g=now-(st.last||now); if(g>0&&g<180000) st.act=(st.act||0)+g; st.last=now; }
+  ['click','input','keydown'].forEach(function(ev){ document.addEventListener(ev,tick,true); });
+
+  function isBonus(n){ return !!TASKS[n-1].bonus; }
+  function total(){ var s=0; for(var n=1;n<=TASKS.length;n++) s+=st.pts[n]||0; return Math.min(12,s); }
+  function lastCore(){ var k=0; TASKS.forEach(function(t,i){ if(!t.bonus) k=i+1; }); return k; }
+  /* continue code */
+  var INV=17679;
+  function encode(pts,nm){ var idx=0,mul=1; TASKS.forEach(function(t,i){ idx+=Math.min(pts[i+1]||0,t.max)*mul; mul*=t.max+1; }); var N=idx,X=(N*7919+40427)%100000,C=(N*61+29+nhash(nm))%97,d=('0000'+X).slice(-5)+('0'+C).slice(-2); return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5); }
+  function decode(c,nm){ if(!/^\d{7}$/.test(c)) return null; var X=+c.slice(0,5),C=+c.slice(5),N=((X-40427+100000)%100000)*INV%100000; if((N*61+29+nhash(nm))%97!==C) return null; var pts={},idx=N; for(var i=0;i<TASKS.length;i++){ var r=TASKS[i].max+1; pts[i+1]=idx%r; idx=Math.floor(idx/r); } return idx?null:pts; }
+
+  function ctx(n){ if(!st.data[n]) st.data[n]={}; var sd=0,nm=nnorm(st.name||''); for(var i=0;i<nm.length;i++) sd=(sd*31+nm.charCodeAt(i))%100003; return {d:st.data[n],save:save,H:H,rerender:renderTask,seed:sd+n*101+1}; }
+  function renderTabs(){
+    $('tabs').innerHTML=TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<span class="tabsep">★ бонус</span>':'')+'<button type="button" role="tab" class="tab'+(p>=t.max?' full':'')+(t.bonus?' bonus':'')+'" data-n="'+n+'" aria-selected="'+(st.task===n)+'">'+n+'. '+esc(t.t)+' <span class="pt">'+(t.bonus?'+'+p+'★':p+'/'+t.max)+'</span></button>'; }).join('')+'<button type="button" role="tab" class="tab" data-n="r">Результат <span class="pt">'+total()+'/12</span></button>';
+    Array.prototype.forEach.call($('tabs').querySelectorAll('.tab'),function(b){ b.addEventListener('click',function(){ var n=b.getAttribute('data-n'); if(n==='r') showResult(); else { st.task=+n; st.view='work'; save(); renderAll(); window.scrollTo(0,0); } }); });
+  }
+  function renderTask(){
+    var n=st.task,t=TASKS[n-1],h='';
+    h+='<h2>Завдання '+n+' · '+esc(t.t)+' <span class="note">('+(t.bonus?'★ бонус, +'+t.max:t.max+' '+(t.max===1?'бал':t.max<5?'бали':'балів'))+')</span></h2>';
+    if(t.remind) h+='<details class="remind"'+(t.remindOpen?' open':'')+'><summary>Нагадування</summary><div>'+t.remind+'</div></details>';
+    h+='<ol class="steps">'+t.steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol><div class="area" id="area"></div>';
+    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'</div><div class="feedback" id="fb"></div>';
+    $('task').innerHTML=h;
+    t.render($('area'),ctx(n));
+    $('chk').addEventListener('click',function(){
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
+      if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
+      if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
+      else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
+      else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
+    });
+    if($('nxt')) $('nxt').addEventListener('click',function(){ st.task=n+1; save(); renderAll(); window.scrollTo(0,0); });
+    if($('fin')) $('fin').addEventListener('click',showResult);
+  }
+  function showResult(){ st.view='result'; save(); renderAll(); window.scrollTo(0,0); }
+  function renderResult(){
+    var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
+    h+='<h2 style="margin:0 0 4px">Результат практичної роботы</h2>'.replace('роботы','роботи');
+    h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
+    $('resultBox').innerHTML=h;
+    $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });
+  }
+  function renderWho(){ var on=!!st.name; $('who').hidden=!on; if(on) $('who').innerHTML=esc(st.name)+' · '+GRADE+' клас<br><b>'+total()+'</b> / 12<small>код продовження: '+encode(st.pts,st.name)+'</small>'; }
+  function renderAll(){
+    var on=!!st.name;
+    $('startBox').hidden=on; $('work').hidden=!on||st.view==='result'; $('resultBox').hidden=!on||st.view!=='result';
+    $('other').hidden=!on; $('restart').hidden=!on; $('ask').hidden=true;
+    renderWho(); if(!on) return;
+    if(st.view==='result'){ renderResult(); return; }
+    renderTabs(); renderTask();
+  }
+  function go(){
+    var n=$('nameIn').value.trim(), c=$('codeIn').value.replace(/\D/g,'');
+    if(n.length<3||n.indexOf(' ')<0&&n.length<5){ $('startErr').textContent='Напиши ім\'я та прізвище.'; return; }
+    var id=nnorm(n);
+    if(DB.p[id]){ st=DB.p[id]; st.view='work'; } else { st=fresh(); st.name=n; }
+    if(c){ var d=decode(c,n); if(!d){ $('startErr').textContent='Код не підходить. Перевір цифри й ім\'я — пиши так само, як першого разу.'; return; } Object.keys(d).forEach(function(k){ if(d[k]>(st.pts[k]||0)) st.pts[k]=d[k]; }); }
+    st.last=Date.now(); $('startErr').textContent=''; save(); renderAll();
+  }
+  $('startGo').addEventListener('click',go);
+  $('nameIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('codeIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('other').addEventListener('click',function(){ save(); st=fresh(); save(); $('nameIn').value=''; $('codeIn').value=''; renderAll(); window.scrollTo(0,0); });
+  $('restart').addEventListener('click',function(){ $('ask').hidden=false; });
+  $('askNo').addEventListener('click',function(){ $('ask').hidden=true; });
+  $('askYes').addEventListener('click',function(){ if(DB.cur) delete DB.p[DB.cur]; st=fresh(); save(); $('nameIn').value=''; renderAll(); });
+  $('theme').addEventListener('click',function(){ var d=document.documentElement, cur=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); d.setAttribute('data-theme',cur==='dark'?'light':'dark'); });
+  renderAll();
+  window.__p={st:function(){ return st; },TASKS:TASKS};
+})();
+</script>
+</body>
+</html>
