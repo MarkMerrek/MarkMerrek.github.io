@@ -181,22 +181,22 @@ details.remind div{margin-top:6px}
   /* ---------- труба ---------- */
   var FL={w:['вода',1000,'#4DABF7'],b:['бензин',700,'#FFD43B'],h:['мед',1420,'#F59F00']};
   function pipeState(c){ var S1=c.d.S1/1e4,S2=c.d.S2/1e4,Q=c.d.Q/1000,rho=FL[c.d.fl||'w'][1],v1=Q/S1,v2=Q/S2,p1=20000,p2=p1+rho*(v1*v1-v2*v2)/2; return {v1:v1,v2:v2,p1:p1,p2:p2,rho:rho}; }
-  function pipe(el,c,cfg){ var box=document.createElement('div'); box.className='sim'; el.appendChild(box); var K=canvas(box,0.5),P=[],rd;
+  function pipe(el,c,cfg){ var box=document.createElement('div'); box.className='sim'; el.appendChild(box); var K=canvas(box,cfg.noTubes?0.28:0.5),P=[],rd;
     if(cfg.fluid){ box.insertAdjacentHTML('beforeend','<div class="seg" style="margin-top:8px">Рідина: '+Object.keys(FL).map(function(k){ return '<button type="button" data-f="'+k+'" aria-pressed="'+((c.d.fl||'w')===k)+'">'+FL[k][0]+' ('+FL[k][1]+' кг/м³)</button>'; }).join('')+'</div>');
       Array.prototype.forEach.call(box.querySelectorAll('[data-f]'),function(b){ b.onclick=function(){ c.d.fl=b.getAttribute('data-f'); c.save(); Array.prototype.forEach.call(box.querySelectorAll('[data-f]'),function(x){ x.setAttribute('aria-pressed',x===b); }); upd(); }; }); }
     sliders(box,c,[{k:'Q',l:'Витрата Q',min:0,max:10,st:0.1,v:cfg.Q,u:'л/с',d:1,lock:cfg.lockQ},{k:'S1',l:'Переріз S₁ (широка)',min:10,max:40,st:1,v:cfg.S1,u:'см²',lock:cfg.lockS},{k:'S2',l:'Переріз S₂ (вузька)',min:2,max:40,st:1,v:cfg.S2,u:'см²',lock:cfg.lockS}],upd);
     box.insertAdjacentHTML('beforeend','<div class="rd"></div>'); rd=box.querySelector('.rd');
-    function upd(){ var s=pipeState(c); rd.innerHTML='<span>v₁ = <b>'+fmt(s.v1,2)+'</b> м/с</span><span>v₂ = <b>'+fmt(s.v2,2)+'</b> м/с</span>'+(cfg.hideP?'<span>тиски — порахуй сам</span>':'<span>p₁ = <b>'+fmt(s.p1/1000,2)+'</b> кПа</span><span>p₂ = <b>'+fmt(s.p2/1000,2)+'</b> кПа</span>')+'<span class="note">p — надлишковий тиск (понад атмосферний)</span>'; }
+    function upd(){ var s=pipeState(c); rd.innerHTML=(cfg.noTubes?'':'<span>v₁ = <b>'+fmt(s.v1,2)+'</b> м/с</span>')+'<span>v₂ = <b>'+fmt(s.v2,2)+'</b> м/с</span>'+(cfg.noTubes?'':cfg.hideP?'<span>тиски — порахуй сам</span>':'<span>p₁ = <b>'+fmt(s.p1/1000,2)+'</b> кПа</span><span>p₂ = <b>'+fmt(s.p2/1000,2)+'</b> кПа</span>')+(cfg.noTubes?'':'<span class="note">p — надлишковий тиск (понад атмосферний)</span>'); }
     upd();
     for(var i=0;i<70;i++) P.push({x:Math.random()*1000,y:Math.random()});
     function half(x,s){ var r1=Math.sqrt(s.S1)*7,r2=Math.sqrt(s.S2)*7; if(x<330) return r1; if(x<420) return r1+(r2-r1)*(x-330)/90; if(x<580) return r2; if(x<670) return r2+(r1-r2)*(x-580)/90; return r1; }
-    loop(K,function(dt){ var x=K.ctx,s=pipeState(c),cy=360,col=FL[c.d.fl||'w'][2],sc={S1:c.d.S1,S2:c.d.S2}; x.clearRect(0,0,K.W,K.H); x.fillStyle='#fff'; x.fillRect(0,0,K.W,K.H);
+    loop(K,function(dt){ var x=K.ctx,s=pipeState(c),cy=cfg.noTubes?140:360,col=FL[c.d.fl||'w'][2],sc={S1:c.d.S1,S2:c.d.S2}; x.clearRect(0,0,K.W,K.H); x.fillStyle='#fff'; x.fillRect(0,0,K.W,K.H);
       x.beginPath(); x.moveTo(0,cy-half(0,sc)); for(var X=0;X<=1000;X+=10) x.lineTo(X,cy-half(X,sc)); for(X=1000;X>=0;X-=10) x.lineTo(X,cy+half(X,sc)); x.closePath(); x.fillStyle=col; x.globalAlpha=.35; x.fill(); x.globalAlpha=1; x.lineWidth=5; x.strokeStyle='#495057'; x.stroke();
       P.forEach(function(p){ var hh=half(p.x,sc),v=(c.d.Q/1000)/((hh/7)*(hh/7)/1e4); p.x+=v*dt*60; if(p.x>1000){ p.x=0; p.y=Math.random(); } x.beginPath(); x.arc(p.x,cy+(p.y*2-1)*hh*.85,5,0,7); x.fillStyle='#1864AB'; x.fill(); });
-      [[200,s.p1,'1'],[500,s.p2,'2']].forEach(function(m){ var top=cy-half(m[0],sc),hpx=m[1]/(s.rho*9.8)*110; x.fillStyle='#F1F3F5'; x.fillRect(m[0]-14,20,28,top-20); x.strokeStyle='#495057'; x.lineWidth=3; x.strokeRect(m[0]-14,20,28,top-20);
-        if(hpx>0){ x.fillStyle=col; x.fillRect(m[0]-12,Math.max(22,top-hpx),24,Math.min(hpx,top-22)); } else { x.fillStyle='#868E96'; for(var b=0;b<4;b++){ x.beginPath(); x.arc(m[0]+(b%2?6:-6),top-20-((Date.now()/8+b*40)%Math.max(20,top-40)),5,0,7); x.fill(); } x.fillStyle='#E03131'; x.font='bold 22px system-ui'; x.fillText('засмоктує повітря',m[0]+22,top-40); }
+      if(!cfg.noTubes) [[200,s.p1,'1'],[500,s.p2,'2']].forEach(function(m){ var top=cy-half(m[0],sc),hpx=m[1]/(s.rho*9.8)*110; x.fillStyle='#F1F3F5'; x.fillRect(m[0]-14,20,28,top-20); x.strokeStyle='#495057'; x.lineWidth=3; x.strokeRect(m[0]-14,20,28,top-20);
+        if(hpx>0){ x.fillStyle=col; x.fillRect(m[0]-12,Math.max(22,top-hpx),24,Math.min(hpx,top-22)); } else { x.fillStyle='#868E96'; for(var b=0;b<4;b++){ x.beginPath(); x.arc(m[0]+(b%2?6:-6),top-20-((Date.now()/8+b*40)%Math.max(20,top-40)),5,0,7); x.fill(); } if(cfg.suck){ x.fillStyle='#E03131'; x.font='bold 22px system-ui'; x.fillText('засмоктує повітря',m[0]+22,top-40); } }
         x.fillStyle='#1F2230'; x.font='bold 24px system-ui'; x.fillText(m[2],m[0]-6,top+half(m[0],sc)*2+36); });
-      x.fillStyle='#667085'; x.font='20px system-ui'; x.fillText('манометричні трубки: висота стовпчика = p/(ρg)',20,K.H-14); }); }
+      if(!cfg.noTubes){ x.fillStyle='#667085'; x.font='20px system-ui'; x.fillText('манометричні трубки: висота стовпчика = p/(ρg)',20,K.H-14); } }); }
 
   /* ---------- крило ---------- */
   var WS=16,WM=1000;
@@ -267,7 +267,7 @@ details.remind div{margin-top:6px}
         return [m.length?0:1,m]; }},
     {t:'Нерозривність струменя',max:1,remindOpen:1,remind:'<p>За той самий час через кожен переріз проходить однаковий об’єм: <b>S₁v₁ = S₂v₂ = Q</b> (витрата, м³/с). Вужче — швидше. 1 л = 0,001 м³, 1 см² = 0,0001 м².</p>',
       steps:['Труба: S₁ = 20 см², S₂ = 5 см² (зафіксовано). Підбери витрату Q так, щоб у вузькій частині вода текла зі швидкістю <b>8 м/с</b>.','Запиши, яка тоді швидкість у широкій частині.'],
-      render:function(el,c){ el.innerHTML=''; pipe(el,c,{Q:1,S1:20,S2:5,lockS:1}); inputs(el,c,[['c1','v₁ =','м/с']]); },
+      render:function(el,c){ el.innerHTML=''; pipe(el,c,{Q:1,S1:20,S2:5,lockS:1,noTubes:1,hideP:1}); inputs(el,c,[['c1','v₁ =','м/с']]); },
       check:function(c){ var s=pipeState(c),m=[]; if(!near(s.v2,8,0.05)) m.push('У вузькій частині зараз '+fmt(s.v2,2)+' м/с, а треба 8.'); if(!near(num(c.d.c1),2,0.05)) m.push('v₁ ще не та.'); return [m.length?0:1,m]; }},
     {t:'Закон Бернуллі',max:1,remindOpen:1,remind:'<p>Горизонтальна труба: <b>p + ρv²/2 = const</b>. Де швидкість більша — тиск менший: <b>p₁ − p₂ = ρ(v₂² − v₁²)/2</b>. Різниця висот у манометричних трубках: <b>Δh = (p₁ − p₂)/(ρg)</b>.</p>',
       steps:['Тут числа тиску сховані. S₁ = 20 см², S₂ = 10 см², Q = 4 л/с, вода.','Порахуй перепад тиску p₁ − p₂ і різницю рівнів у трубках Δh.'],
@@ -277,10 +277,10 @@ details.remind div{margin-top:6px}
       render:function(el,c){ el.innerHTML=''; rows(el,c,QB,c.seed); }, check:function(c){ var n=cntR(c,QB); return one(n===6,'Правильних: '+n+' з 6.'); }},
     {t:'Водоструминний насос',max:1,remindOpen:1,remind:'<p>Якщо швидкість у вузькому місці дуже велика, тиск там падає нижче атмосферного — трубка <b>засмоктує повітря</b>. Так працюють водоструминний насос і пульверизатор.</p>',
       steps:['S₁ = 20 см², S₂ = 5 см², на вході надлишковий тиск p₁ = 20 кПа.','Знайди <b>найменшу</b> витрату Q (з точністю 0,1 л/с), за якої у вузькій частині p₂ ≤ 0 — трубка 2 засмоктує повітря. Залиш повзунок на цьому значенні.'],
-      render:function(el,c){ el.innerHTML=''; pipe(el,c,{Q:1,S1:20,S2:5,lockS:1}); },
+      render:function(el,c){ el.innerHTML=''; pipe(el,c,{Q:1,S1:20,S2:5,lockS:1,suck:1}); },
       check:function(c){ var s=pipeState(c); if(s.p2>0) return [0,['p₂ ще більший за нуль.']]; return one(near(c.d.Q,3.3,0.01),'Засмоктує, але витрата не найменша.'); }},
     {t:'Передбач і перевір',max:1,steps:['Спочатку дай відповідь, потім перевір у симуляції (є вибір рідини).'],
-      render:function(el,c){ el.innerHTML=''; rows(el,c,QP,c.seed+3); pipe(el,c,{Q:3,S1:20,S2:10,fluid:1}); }, check:function(c){ var n=cntR(c,QP); return one(n===4,'Правильних: '+n+' з 4.'); }},
+      render:function(el,c){ el.innerHTML=''; rows(el,c,QP,c.seed+3); pipe(el,c,{Q:3,S1:20,S2:10,fluid:1,suck:1}); }, check:function(c){ var n=cntR(c,QP); return one(n===4,'Правильних: '+n+' з 4.'); }},
     {t:'Злітаємо',max:1,remindOpen:1,remind:'<p>Підіймальна сила: <b>L = ½ ρ v² S C<sub>L</sub></b>, ρ<sub>пов</sub> = 1,2 кг/м³. Коефіцієнт C<sub>L</sub> росте з кутом атаки α, але після ≈ 15° настає <b>зрив потоку</b>. Літак тримається, коли L ≥ mg, а різниця тисків під і над крилом Δp = L/S.</p>',
       steps:['Літак m = 1000 кг, крило S = 16 м², профіль симетричний. Злети на швидкості <b>не більше 35 м/с</b> без зриву потоку: L ≥ mg. Залиш повзунки в цьому положенні.','Яка різниця тисків під і над крилом потрібна, щоб утримати літак у горизонтальному польоті (L = mg)?'],
       render:function(el,c){ el.innerHTML=''; wing(el,c,{pr:'sym',lockPr:1,al:2,v:30}); inputs(el,c,[['w1','Δp =','Па']]); },
