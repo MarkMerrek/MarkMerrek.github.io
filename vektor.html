@@ -119,6 +119,7 @@ details.remind div{margin-top:6px}
 .csw:disabled{opacity:.4}
 
 @media print{.tabs,.bottom{display:none}}
+#rst.arm{border-color:#E03131;color:#E03131}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@ details.remind div{margin-top:6px}
 
   <section class="card start" id="startBox" hidden>
     <h2>Початок</h2>
-    <div class="intro"><h3>Векторні зображення й шари</h3><p>Малюємо фігурами, задаємо числа, розставляємо шари, ховаємо й блокуємо — у редакторі просто на сторінці. Основні 5 завдань дають до 10 балів, 11 і 12 — тільки з бонусними ★.</p><p><b>Почни з першого завдання — там коротко вся тема.</b> Перша помилкова перевірка завдання безкоштовна, кожна наступна знімає бал.</p></div>
+    <div class="intro"><h3>Векторні зображення й шари</h3><p>Малюємо фігурами, задаємо числа, розставляємо, перейменовуємо, ховаємо й блокуємо шари — у редакторі просто на сторінці.</p><p><b>9 основних завдань — по 1 балу, разом не більше 9.</b> 10, 11 і 12 — тільки з бонусними ★. Бал — лише коли в завданні все правильно. Почни з першого завдання — там коротко вся тема.</p></div>
     <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
     <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
       <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
@@ -158,7 +159,7 @@ details.remind div{margin-top:6px}
 
 <script>
 (function(){
-  var KEY='inf6-vektor-v1', GRADE='6';
+  var KEY='inf6-vektor-v2', GRADE='6';
   var $=function(id){ return document.getElementById(id); };
   function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -207,7 +208,7 @@ details.remind div{margin-top:6px}
         (o.t==='l'?'':'<p class="vh2">Контур: '+cn(o.s)+'</p><div class="vsw">'+VC.map(function(x){ return '<button type="button" class="csw'+(o.s===x[1]?' on':'')+'" data-st="'+x[1]+'" title="'+x[0]+'" style="background:'+x[1]+'"'+dis+'></button>'; }).join('')+'</div>')+
         '<label class="vf">Товщина '+(o.t==='l'?'лінії':'контуру')+' <select data-p="sw"'+dis+'>'+[0,1,2,3,4,6].map(function(v){ return '<option'+(o.sw===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select></label>'+
         '<div class="row"><button type="button" class="btn sm ghost" data-dup'+dis+'>⧉ Дублювати</button><button type="button" class="btn sm ghost" data-del'+dis+'>🗑 Видалити</button></div>';
-      Array.prototype.forEach.call(prop.querySelectorAll('[data-p]'),function(x){ x.onchange=x.oninput=function(){ var k=x.getAttribute('data-p'); if(k==='name') o.name=x.value; else { var v=parseFloat(x.value); if(isNaN(v)) return; o[k]=Math.round(v); } save(); draw(); if(k==='name'||k==='sw') layers(); }; });
+      Array.prototype.forEach.call(prop.querySelectorAll('[data-p]'),function(x){ x.onchange=x.oninput=function(){ var k=x.getAttribute('data-p'); if(k==='name'){ o.name=x.value; var lb=lay.querySelector('[data-s="'+o.id+'"]'); if(lb) lb.lastChild.textContent=o.name; save(); return; } var v=parseFloat(x.value); if(isNaN(v)) return; o[k]=Math.round(v); save(); draw(); }; });
       Array.prototype.forEach.call(prop.querySelectorAll('[data-f]'),function(x){ x.onclick=function(){ o.f=x.getAttribute('data-f'); save(); all(); }; });
       Array.prototype.forEach.call(prop.querySelectorAll('[data-st]'),function(x){ x.onclick=function(){ o.s=x.getAttribute('data-st'); save(); all(); }; });
       var dp=prop.querySelector('[data-dup]'); if(dp) dp.onclick=function(){ var n=JSON.parse(JSON.stringify(o)); n.id='o'+(V.n++); n.x+=10; n.y+=10; n.lock=false; V.objs.splice(i+1,0,n); V.sel=n.id; save(); all(); };
@@ -241,36 +242,70 @@ details.remind div{margin-top:6px}
   var FACE=[O('c','Голова',50,20,100,100,'#F7D531'),O('c','Ліве око',70,50,15,15,'#1E2430'),O('r','Ліве вухо',35,40,15,30,'#F28A1E'),O('r','Рот',80,90,40,8,'#E0403A')];
   var ROBOT=[O('l','Антена',100,10,0,20,'#1E2430',{sw:2}),O('r','Голова',60,30,80,60,'#9AA3AF'),O('c','Око 1',75,45,15,15,'#2D58B8'),O('c','Око 2',110,45,15,15,'#2D58B8'),O('r','Рот',80,72,40,8,'#E0403A')];
 
+
+  function one(ok,msg){ return ok?[1,[]]:[0,msg?(Array.isArray(msg)?msg:[msg]):[]]; }
+  function all(c){ return c.d.v?c.d.v.objs:[]; }
+  var STROKE=[O('c','Коло',20,40,50,50,'#F7D531',{s:'#1E2430',sw:2}),O('r','Квадрат',85,40,50,50,'#9AD3F5',{s:'#1E2430',sw:1}),O('l','Лінія',150,30,30,70,'#1E2430',{sw:1})];
+  var REN=[O('r','Прямокутник 1',60,70,80,60,'#8B5A2B'),O('p','Трикутник 1',50,30,100,40,'#E0403A'),O('r','Прямокутник 2',85,85,20,20,'#9AD3F5'),O('c','Коло 1',150,10,30,30,'#F7D531')];
+  var PLANK=[O('r','Земля',0,120,200,30,'#3FA34D',{sw:0}),O('r','Дошка',20,60,20,60,'#8B5A2B')];
+  var TREAS=[O('r','Небо',0,0,200,150,'#9AD3F5',{sw:0}),O('c','Скарб',120,95,20,20,'#F7D531'),O('r','Скеля',90,70,90,80,'#9AA3AF'),O('p','Пастка',20,90,40,40,'#E0403A')];
   var TASKS=[
-    {t:'Інструктаж і поняття',max:2,remindOpen:1,remind:'<p><b>Безпека:</b> екран на відстані витягнутої руки, біля комп’ютера не їмо й не п’ємо, дроти не чіпаємо, дим чи запах — одразу кажемо вчителю.</p><p><b>Векторне зображення</b> — набір фігур, кожна описана числами: положення X і Y, ширина, висота, колір заливки й контуру. Тому його можна збільшувати без втрати якості. <b>Шари</b> — як прозорі плівки: верхній закриває нижній. Шар можна підняти ↑, опустити ↓, сховати 👁, заблокувати 🔒. Редактори: Inkscape, Figma, Canva, Google Малюнки.</p>',
-      steps:['Дай відповіді на 8 запитань.','Усі 8 — 2 бали, 6–7 — 1 бал.'],
+    {t:'Інструктаж і поняття',max:1,remindOpen:1,remind:'<p><b>Безпека:</b> екран на відстані витягнутої руки, біля комп’ютера не їмо й не п’ємо, дроти не чіпаємо, дим чи запах — одразу кажемо вчителю.</p><p><b>Векторне зображення</b> — набір фігур, кожна описана числами: положення X і Y (Y рахують згори вниз), ширина, висота, колір заливки й контуру, товщина контуру. Його можна збільшувати без втрати якості. <b>Шари</b> — як прозорі плівки: верхній закриває нижній. Шар можна підняти ↑, опустити ↓, сховати 👁, заблокувати 🔒, дублювати ⧉, перейменувати. Редактори: Inkscape, Figma, Canva, Google Малюнки.</p>',
+      steps:['Дай відповіді на 8 запитань.','Бал — лише якщо всі 8 правильні.'],
       render:function(el,c){ H.choiceRows(el,c.d,QZ.map(function(r,k){ return {id:r.id,text:r.text,opts:r.opts,order:H.shuffle([0,1,2,3],c.seed*7+k*31+3)}; }),c.save); },
-      check:function(c){ var n=0; QZ.forEach(function(r){ if(c.d[r.id]===0) n++; }); return [n===8?2:n>=6?1:0,n<8?['Правильних відповідей: '+n+' з 8.']:[]]; }},
-    {t:'Будинок за числами',max:2,remindOpen:1,remind:'<p>Додай фігуру кнопкою внизу, потім впиши її числа праворуч: <b>X</b> і <b>Y</b> — де лівий верхній кут (Y рахують <b>згори вниз</b>), <b>ширина</b> й <b>висота</b>. Колір — кнопками заливки.</p>',
-      steps:['Намалюй 3 фігури з такими числами:','▭ прямокутник-стіна: X 20, Y 80, ширина 60, висота 50, <b>коричневий</b>','△ трикутник-дах: X 15, Y 45, ширина 70, висота 35, <b>червоний</b>','◯ коло-сонце: X 150, Y 15, ширина 30, висота 30, <b>жовте</b>','Усі 3 — 2 бали, 2 — 1 бал.'],
+      check:function(c){ var n=0; QZ.forEach(function(r){ if(c.d[r.id]===0) n++; }); return one(n===8,'Правильних відповідей: '+n+' з 8.'); }},
+    {t:'Будинок за числами',max:1,remindOpen:1,remind:'<p>Додай фігуру кнопкою під полотном, потім впиши її числа праворуч: <b>X</b> і <b>Y</b> — де лівий верхній кут, <b>ширина</b> й <b>висота</b>. Колір — кнопками заливки.</p>',
+      steps:['▭ прямокутник-стіна: X 20, Y 80, ширина 60, висота 50, <b>коричневий</b>','△ трикутник-дах: X 15, Y 45, ширина 70, висота 35, <b>червоний</b>','◯ коло-сонце: X 150, Y 15, ширина 30, висота 30, <b>жовте</b>'],
       render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:[]}); },
-      check:function(c){ var o=vis(c),S=[{t:'r',x:20,y:80,w:60,h:50,f:'#8B5A2B',n:'стіна'},{t:'p',x:15,y:45,w:70,h:35,f:'#E0403A',n:'дах'},{t:'c',x:150,y:15,w:30,h:30,f:'#F7D531',n:'сонце'}],ok=S.filter(function(s){ return fnd(o,s,1); }); return [ok.length===3?2:ok.length===2?1:0,ok.length<3?['Правильних фігур: '+ok.length+' з 3. Перевір числа й колір.']:[]]; }},
-    {t:'Порядок шарів',max:2,
-      steps:['Шари переплутані. Розстав їх кнопками ↑ ↓, щоб вийшла картина «Сонце сідає за гору».','Найнижче — <b>Небо</b>. Над ним — <b>Сонце</b>, далі <b>Гора</b> (закриває сонце), потім <b>Море</b>, а <b>Човен</b> — на самому верху.','Точний порядок — 2 бали. Якщо правильно хоча б небо внизу й сонце під горою — 1.'],
+      check:function(c){ var o=vis(c),S=[{t:'r',x:20,y:80,w:60,h:50,f:'#8B5A2B'},{t:'p',x:15,y:45,w:70,h:35,f:'#E0403A'},{t:'c',x:150,y:15,w:30,h:30,f:'#F7D531'}],n=S.filter(function(s){ return fnd(o,s,1); }).length; return one(n===3,'Правильних фігур: '+n+' з 3. Перевір числа й колір.'); }},
+    {t:'Порядок шарів',max:1,
+      steps:['Розстав шари кнопками ↑ ↓, щоб вийшла картина «Сонце сідає за гору».','Знизу вгору: <b>Небо</b> → <b>Сонце</b> → <b>Гора</b> → <b>Море</b> → <b>Човен</b>.'],
       render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:SCENE}); },
-      check:function(c){ var n=names(c),want=['небо','сонце','гора','море','човен']; if(n.join()===want.join()) return [2,[]]; var p=n[0]==='небо'&&n.indexOf('сонце')<n.indexOf('гора')?1:0; return [p,['Порядок ще не той (знизу вгору зараз: '+c.d.v.objs.map(function(o){ return o.name; }).join(' → ')+').']]; }},
-    {t:'Відредагуй сніговика',max:2,
-      steps:['1) Капелюх — <b>чорний</b>. 2) Ніс — <b>помаранчевий</b>. 3) Видали шар <b>«Пляма»</b>. 4) Збільш шар <b>«Середина»</b>: ширина 50, висота 46, X 75 — щоб тулуб лишився по центру.','Усі 4 — 2 бали, 3 — 1 бал.'],
+      check:function(c){ return one(names(c).join()==='небо,сонце,гора,море,човен','Порядок ще не той (знизу вгору зараз: '+(c.d.v?c.d.v.objs.map(function(o){ return o.name; }).join(' → '):'')+').'); }},
+    {t:'Відредагуй сніговика',max:1,
+      steps:['1) Капелюх — <b>чорний</b>. 2) Ніс — <b>помаранчевий</b>. 3) Видали шар <b>«Пляма»</b>. 4) Шар <b>«Середина»</b>: ширина 50, висота 46, X 75.'],
       render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:SNOW}); },
-      check:function(c){ var h=obj(c,'капелюх'),n=obj(c,'ніс'),m=obj(c,'середина'),k=[!!h&&h.f==='#1E2430',!!n&&n.f==='#F28A1E',!obj(c,'пляма'),!!m&&m.w===50&&m.h===46&&m.x===75],p=k.filter(Boolean).length; return [p===4?2:p===3?1:0,p<4?['Виконано вимог: '+p+' з 4.']:[]]; }},
-    {t:'Сховай, заблокуй, дублюй',max:2,
-      steps:['1) Сховай шар <b>«Сітка-чорновик»</b> 👁 (не видаляй!). 2) Заблокуй шар <b>«Земля»</b> 🔒.','3) Зроби <b>три ялинки</b>: двічі дублюй ⧉ «Ялинку» й розстав копії так, щоб вони стояли на землі й не налазили одна на одну.','Усі 3 вимоги — 2 бали, 2 — 1 бал.'],
+      check:function(c){ var h=obj(c,'капелюх'),n=obj(c,'ніс'),m=obj(c,'середина'),k=[!!h&&h.f==='#1E2430',!!n&&n.f==='#F28A1E',!obj(c,'пляма'),!!m&&m.w===50&&m.h===46&&m.x===75],p=k.filter(Boolean).length; return one(p===4,'Виконано вимог: '+p+' з 4.'); }},
+    {t:'Сховай, заблокуй, дублюй',max:1,
+      steps:['1) Сховай шар <b>«Сітка-чорновик»</b> 👁 (не видаляй!). 2) Заблокуй шар <b>«Земля»</b> 🔒.','3) Зроби <b>три ялинки</b>, що стоять на землі (низ на Y 120) і не налазять одна на одну.'],
       render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:TREES}); },
-      check:function(c){ var g=obj(c,'сітка-чорновик'),z=obj(c,'земля'),tr=(c.d.v?c.d.v.objs:[]).filter(function(o){ return o.t==='p'&&o.f==='#2B8A3E'&&!o.hid; }).sort(function(a,b){ return a.x-b.x; }),sep=tr.length>=3&&tr.every(function(o,i){ return i===0||o.x>=tr[i-1].x+tr[i-1].w; })&&tr.every(function(o){ return near(o.y+o.h,120,3); });
-        var k=[!!g&&g.hid,!!z&&z.lock,sep],p=k.filter(Boolean).length,m=[]; if(!k[0]) m.push(g?'Сітка-чорновик ще видна.':'Сітку-чорновик видалено — її треба було тільки сховати.'); if(!k[1]) m.push('Земля не заблокована.'); if(!k[2]) m.push('Ще немає трьох ялинок, що стоять на землі окремо (низ ялинки — на Y 120).'); return [p===3?2:p===2?1:0,m]; }},
-    {t:'Симетричне обличчя',max:2,bonus:1,
-      steps:['Обличчя симетричне відносно вертикальної лінії X = 100 (середина полотна).','Дублюй «Ліве око» й «Ліве вухо» і впиши копіям такі X, щоб вони стали дзеркальними праворуч. Y, ширина й висота — ті самі.','Підказка: ліве око від 70 до 85. Справа воно має бути на тій самій відстані від 100.','Око й вухо — +2, одне з двох — +1.'],
+      check:function(c){ var g=obj(c,'сітка-чорновик'),z=obj(c,'земля'),tr=all(c).filter(function(o){ return o.t==='p'&&o.f==='#2B8A3E'&&!o.hid; }).sort(function(a,b){ return a.x-b.x; }),sep=tr.length>=3&&tr.every(function(o,i){ return i===0||o.x>=tr[i-1].x+tr[i-1].w; })&&tr.every(function(o){ return near(o.y+o.h,120,3); }),m=[];
+        if(!(g&&g.hid)) m.push(g?'Сітка-чорновик ще видна.':'Сітку-чорновик видалено — її треба було сховати.'); if(!(z&&z.lock)) m.push('Земля не заблокована.'); if(!sep) m.push('Ще немає трьох окремих ялинок на землі.'); return [m.length?0:1,m]; }},
+    {t:'Контур і товщина',max:1,remindOpen:1,remind:'<p><b>Контур</b> — лінія по краю фігури. У нього свій колір і товщина. Товщина 0 — контуру немає.</p>',
+      steps:['Коло — <b>без контуру</b> (товщина 0).','Квадрат — контур <b>червоний</b>, товщина <b>4</b>.','Лінія — <b>синя</b>, товщина <b>6</b>.'],
+      render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:STROKE}); },
+      check:function(c){ var a=obj(c,'коло'),b=obj(c,'квадрат'),l=obj(c,'лінія'),k=[!!a&&a.sw===0,!!b&&b.s==='#E0403A'&&b.sw===4,!!l&&l.f==='#2D58B8'&&l.sw===6],n=k.filter(Boolean).length; return one(n===3,'Виконано вимог: '+n+' з 3.'); }},
+    {t:'Перейменуй шари',max:1,
+      steps:['Шари мають незрозумілі назви. Дай кожному назву за змістом: коричневий прямокутник — <b>Стіна</b>, червоний трикутник — <b>Дах</b>, маленький блакитний прямокутник — <b>Вікно</b>, жовте коло — <b>Сонце</b>.','Назву змінюють у полі «Назва» праворуч.'],
+      render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:REN}); },
+      check:function(c){ var A=all(c),f=function(t,col){ var o=A.filter(function(x){ return x.t===t&&x.f===col; })[0]; return o?o.name.trim().toLowerCase():''; },k=[f('r','#8B5A2B')==='стіна',f('p','#E0403A')==='дах',f('r','#9AD3F5')==='вікно',f('c','#F7D531')==='сонце'],n=k.filter(Boolean).length; return one(n===4,'Правильних назв: '+n+' з 4.'); }},
+    {t:'Світлофор',max:1,
+      steps:['Намалюй світлофор: ▭ <b>чорний</b> прямокутник X 80, Y 10, ширина 40, висота 120.','Три кола шириною й висотою 30, X 85: <b>червоне</b> Y 15, <b>жовте</b> Y 55, <b>зелене</b> Y 95.','Кола мають бути <b>над</b> прямокутником (у верхніх шарах), інакше їх не видно.'],
+      render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:[]}); },
+      check:function(c){ var A=vis(c),ri=-1,ok=true,m=[]; A.forEach(function(o,i){ if(o.t==='r'&&o.f==='#1E2430'&&near(o.x,80,1)&&near(o.y,10,1)&&near(o.w,40,1)&&near(o.h,120,1)) ri=i; }); if(ri<0) m.push('Чорного прямокутника з такими числами немає.');
+        [['#E0403A',15,'червоного'],['#F7D531',55,'жовтого'],['#3FA34D',95,'зеленого']].forEach(function(s){ var j=-1; A.forEach(function(o,i){ if(o.t==='c'&&o.f===s[0]&&near(o.x,85,1)&&near(o.y,s[1],1)&&near(o.w,30,1)&&near(o.h,30,1)) j=i; }); if(j<0) m.push('Немає '+s[2]+' кола з потрібними числами.'); else if(ri>=0&&j<ri) m.push('Коло '+s[2]+' кольору під прямокутником — його не видно.'); });
+        return [m.length?0:1,m]; }},
+    {t:'Паркан',max:1,
+      steps:['На землі стоїть одна дошка паркану (X 20). Зроби паркан з <b>5 дощок</b>: дублюй дошку ⧉ і постав копії на X <b>50, 80, 110, 140</b>.','Усі дошки на однаковій висоті (Y 60) і однакового розміру.'],
+      render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:PLANK}); },
+      check:function(c){ var P=vis(c).filter(function(o){ return o.t==='r'&&o.f==='#8B5A2B'; }).sort(function(a,b){ return a.x-b.x; }); return one(P.length===5&&P.every(function(o,i){ return o.x===20+30*i&&o.y===60&&o.w===20&&o.h===60; }),'Має бути рівно 5 дощок 20×60 на Y 60 з X 20, 50, 80, 110, 140 (зараз дощок: '+P.length+').'); }},
+    {t:'Симетричне обличчя',max:1,bonus:1,
+      steps:['Обличчя симетричне відносно X = 100. Дублюй «Ліве око» й «Ліве вухо» й впиши копіям такі X, щоб вони стали дзеркальними праворуч. Y і розміри — ті самі.','Підказка: ліве око від 70 до 85 — на якій відстані воно від 100?'],
       render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:FACE}); },
-      check:function(c){ var o=vis(c),e=fnd(o,{t:'c',x:115,y:50,w:15,h:15,f:'#1E2430'},0),r=fnd(o,{t:'r',x:150,y:40,w:15,h:30,f:'#F28A1E'},0),p=(e?1:0)+(r?1:0); return [p,p<2?['Дзеркальних деталей: '+p+' з 2.']:[]]; }},
-    {t:'Робот за зразком',max:2,bonus:1,
-      steps:['Намалюй робота точно як на зразку. Числа визначай за сіткою: тонка лінія — кожні 10, товста — кожні 50.','5 деталей: антена (лінія), голова, два ока, рот. Кольори — як на зразку.','Усі 5 — +2, 4 — +1 (допуск ±3).'],
+      check:function(c){ var o=vis(c); return one(fnd(o,{t:'c',x:115,y:50,w:15,h:15,f:'#1E2430'},0)&&fnd(o,{t:'r',x:150,y:40,w:15,h:30,f:'#F28A1E'},0),'Ще не обидві дзеркальні деталі на місці.'); }},
+    {t:'Робот за зразком',max:1,bonus:1,
+      steps:['Намалюй робота точно як на зразку. Числа визначай за сіткою: тонка лінія — кожні 10, товста — кожні 50.','5 деталей: антена (лінія), голова, два ока, рот (допуск ±3).'],
       render:function(el,c){ el.innerHTML='<div class="vref"><p class="note" style="margin:0 0 4px">Зразок:</p>'+pic(ROBOT)+'</div>'; veditor(el,c,{init:[]}); },
-      check:function(c){ var o=vis(c),n=ROBOT.filter(function(s){ return s.t==='l'?o.some(function(x){ return x.t==='l'&&x.f===s.f&&near(x.x,s.x,3)&&near(x.y,s.y,3)&&near(x.x+x.w,s.x+s.w,3)&&near(x.y+x.h,s.y+s.h,3); }):fnd(o,s,3); }).length; return [n===5?2:n===4?1:0,n<5?['Збігається деталей: '+n+' з 5.']:[]]; }}
+      check:function(c){ var o=vis(c),n=ROBOT.filter(function(s){ return s.t==='l'?o.some(function(x){ return x.t==='l'&&x.f===s.f&&near(x.x,s.x,3)&&near(x.y,s.y,3)&&near(x.x+x.w,s.x+s.w,3)&&near(x.y+x.h,s.y+s.h,3); }):fnd(o,s,3); }).length; return one(n===5,'Збігається деталей: '+n+' з 5.'); }},
+    {t:'Ялинка з трикутників',max:1,bonus:1,
+      steps:['Намалюй ялинку з трьох <b>темно-зелених</b> трикутників і <b>коричневого</b> стовбура:','△ X 80, Y 20, ширина 40, висота 30 · △ X 70, Y 40, ширина 60, висота 35 · △ X 60, Y 60, ширина 80, висота 40','▭ стовбур X 92, Y 100, ширина 16, висота 20. Стовбур — під трикутниками (нижчий шар).'],
+      render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:[]}); },
+      check:function(c){ var A=vis(c),T=[[80,20,40,30],[70,40,60,35],[60,60,80,40]].map(function(v){ var j=-1; A.forEach(function(o,i){ if(o.t==='p'&&o.f==='#2B8A3E'&&o.x===v[0]&&o.y===v[1]&&o.w===v[2]&&o.h===v[3]) j=i; }); return j; }),s=-1; A.forEach(function(o,i){ if(o.t==='r'&&o.f==='#8B5A2B'&&o.x===92&&o.y===100&&o.w===16&&o.h===20) s=i; });
+        return one(T.every(function(j){ return j>=0; })&&s>=0&&T.every(function(j){ return j>s; }),'Ще не всі деталі на місці або стовбур не під трикутниками.'); }},
+    {t:'Схований скарб',max:1,bonus:1,
+      steps:['На малюнку десь схований <b>Скарб</b>. Знайди його в шарах і підніми на <b>самий верх</b>.','Видали шар <b>«Пастка»</b> і заблокуй шар <b>«Небо»</b>.'],
+      render:function(el,c){ el.innerHTML=''; veditor(el,c,{init:TREAS}); },
+      check:function(c){ var A=all(c),t=obj(c,'скарб'),m=[]; if(!(t&&!t.hid&&A[A.length-1]===t)) m.push('Скарб ще не на самому верху (або схований).'); if(obj(c,'пастка')) m.push('Пастку ще не видалено.'); var n=obj(c,'небо'); if(!(n&&n.lock)) m.push('Небо не заблоковане.'); return [m.length?0:1,m]; }}
   ];
 
 
@@ -307,27 +342,29 @@ details.remind div{margin-top:6px}
     h+='<h2>Завдання '+n+' · '+esc(t.t)+' <span class="note">('+(t.bonus?'★ бонус, +'+t.max:t.max+' '+(t.max===1?'бал':t.max<5?'бали':'балів'))+')</span></h2>';
     if(t.remind) h+='<details class="remind"'+(t.remindOpen?' open':'')+'><summary>Нагадування</summary><div>'+t.remind+'</div></details>';
     h+='<ol class="steps">'+t.steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol><div class="area" id="area"></div>';
-    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'</div><div class="feedback" id="fb"></div>';
+    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'<button class="btn ghost" type="button" id="rst" style="margin-left:auto">↺ Скинути завдання</button></div><div class="feedback" id="fb"></div>';
     $('task').innerHTML=h;
     t.render($('area'),ctx(n));
     $('chk').addEventListener('click',function(){
-      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=Math.floor(t.max/2), pen=t.nopen?0:Math.min(cap,Math.max(0,f-1)), p=Math.max(0,raw-pen);
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
       if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
       if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
-      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-1)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Перша помилка — без штрафу. Кожна наступна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
       if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
       else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
       else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
     });
     if($('nxt')) $('nxt').addEventListener('click',function(){ st.task=n+1; save(); renderAll(); window.scrollTo(0,0); });
     if($('fin')) $('fin').addEventListener('click',showResult);
+    var rb=$('rst'),rt=null; rb.addEventListener('click',function(){ if(!rb.classList.contains('arm')){ rb.classList.add('arm'); rb.textContent='Точно скинути? Натисни ще раз'; rt=setTimeout(function(){ rb.classList.remove('arm'); rb.textContent='↺ Скинути завдання'; },4000); return; }
+      clearTimeout(rt); st.data[n]={}; save(); renderTask(); var f=$('fb'); f.className='feedback'; f.textContent='Завдання повернуто до початку. Бали й невдалі перевірки не змінились.'; });
   }
   function showResult(){ st.view='result'; save(); renderAll(); window.scrollTo(0,0); }
   function renderResult(){
     var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
     h+='<h2 style="margin:0 0 4px">Результат практичної роботы</h2>'.replace('роботы','роботи');
     h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
-    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 10, 11 і 12 — тільки з бонусом</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
     h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
     $('resultBox').innerHTML=h;
     $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });

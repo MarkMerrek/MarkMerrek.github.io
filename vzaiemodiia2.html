@@ -101,7 +101,17 @@ ol.ord li .btn{margin-left:6px;padding:2px 10px}
 .kb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .out4{min-height:40px;background:var(--surface-2);border-radius:8px;padding:4px 10px;white-space:pre}
 
+.dcr{display:flex;flex-wrap:wrap;gap:10px 18px}
+.dcr label{display:flex;gap:8px;align-items:center;font-weight:600}
+.dcr select{min-width:170px;max-width:100%}
+.gt td,.gt th{min-width:34px;padding:4px 8px}
+.mul{display:grid;gap:6px}
+.ck{display:flex;gap:10px;align-items:center;background:var(--surface-2);border-radius:10px;padding:8px 12px;cursor:pointer}
+.ck input{width:20px;height:20px}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:18px}
+
 @media print{.tabs,.bottom{display:none}}
+#rst.arm{border-color:#E03131;color:#E03131}
 </style>
 </head>
 <body>
@@ -113,7 +123,7 @@ ol.ord li .btn{margin-left:6px;padding:2px 10px}
 
   <section class="card start" id="startBox" hidden>
     <h2>Початок</h2>
-    <div class="intro"><h3>Сигнали, коди й безпечне спілкування</h3><p>Друга практична з інформаційної взаємодії. Основні 5 завдань дають до 10 балів, 11 і 12 — тільки з бонусними ★.</p><p><b>Почни з першого завдання — там коротко вся тема.</b> Перша помилкова перевірка завдання безкоштовна, кожна наступна знімає бал.</p></div>
+    <div class="intro"><h3>Сигнали, коди й безпечне спілкування</h3><p>Друга практична з інформаційної взаємодії.</p><p><b>9 основних завдань — по 1 балу, разом не більше 9.</b> 10, 11 і 12 — тільки з бонусними ★. Бал — лише коли в завданні все правильно. Почни з першого завдання — там коротко вся тема.</p></div>
     <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
     <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
       <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
@@ -141,7 +151,7 @@ ol.ord li .btn{margin-left:6px;padding:2px 10px}
 
 <script>
 (function(){
-  var KEY='inf4-vzaiemodiia2-v1', GRADE='4';
+  var KEY='inf4-vzaiemodiia2-v2', GRADE='4';
   var $=function(id){ return document.getElementById(id); };
   function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
@@ -191,39 +201,84 @@ ol.ord li .btn{margin-left:6px;padding:2px 10px}
     q('z4','🐦 Пташка кричить тривожно, побачивши кота',['попереджає інших птахів про небезпеку','співає пісню','кличе кота гратися','просить їсти']),
     q('z5','🦎 Хамелеон змінює колір',['показує настрій іншим хамелеонам і ховається','фарбується для свята','хворіє','засинає'])];
 
+
+  function one(ok,msg){ return ok?[1,[]]:[0,msg?(Array.isArray(msg)?msg:[msg]):[]]; }
+  var KIND=['Людина — людина','Людина — пристрій','Пристрій — пристрій'];
+  var WHO=[['w1','👧 Сестра пояснює тобі гру',0],['w2','🎮 Ти натискаєш кнопку на джойстику',1],['w3','🖱 Миша передає комп’ютеру рух',2],['w4','🧑‍🏫 Учитель показує жестом «тихо»',0],['w5','🗣 Ти просиш голосового помічника увімкнути музику',1],['w6','🌡 Термометр надсилає температуру на телефон',2],['w7','🚪 Домофон пише на екрані «Відчинено»',1],['w8','📞 Бабуся розповідає казку по телефону',0],['w9','🖨 Ноутбук надсилає документ на принтер',2],['w10','⌚ Годинник вібрує: «Час пити воду»',1]];
+  var ROLES=['джерело','канал','приймач'];
+  var SC=[{id:'c1',t:'Мама пише тобі SMS «Я вже їду».',c:['мама','мобільний зв’язок','ти','SMS']},
+    {id:'c2',t:'Учитель показує презентацію на екрані класу.',c:['учитель','екран','учні','презентація']},
+    {id:'c3',t:'Метеостанція передає прогноз погоди на телефон.',c:['метеостанція','інтернет','телефон','прогноз']},
+    {id:'c4',t:'Пес гавкає на листоношу.',c:['пес','звук у повітрі','листоноша','гавкіт']},
+    {id:'c5',t:'Робот-пилосос надсилає мапу кімнати на телефон.',c:['робот-пилосос','Wi-Fi','телефон','мапа кімнати']}];
+  var NZ=[q('n1','«По▒ода на ▒автра: ▒онячно»',['Погода на завтра: сонячно','Порода на завтра: сонячно','Погода на завтра: сніжно','Погода назавжди сонячна']),
+    q('n2','«Не забудь ▒учку і ▒ошит»',['ручку і зошит','сучку і кошик','ручку і кошик','мучку і зошит']),
+    q('n3','«Зустрічаємось біля ▒ входу»',['не знаю — треба перепитати','біля 1 входу','біля 2 входу','біля головного входу']),
+    q('n4','Шум у класі — це для повідомлення…',['завада','джерело','приймач','код']),
+    q('n5','Як переконатися, що друг правильно почув адресу?',['попросити його повторити','сказати швидше','сказати один раз','надіслати смайлик'])];
+  var EMO=[q('e1','🏫 ➡️ 🏠 🕒',['зі школи — додому о третій','додому — в школу о третій','школа о третій зачинена','третій урок удома']),
+    q('e2','🌧 ☂️ ❗',['йде дощ — візьми парасольку','парасолька зламалась','дощу не буде','купи парасольку в магазині']),
+    q('e3','🎂 🎉 👧 🕔',['день народження дівчинки о п’ятій','дівчинка спече торт','свято скасовано','торт о п’ятій у магазині']),
+    q('e4','🐶 🚶 🌳',['вигуляти собаку в парку','собака загубилась у лісі','посадити дерево','купити собаку']),
+    q('e5','📚 ✏️ ❓',['допоможи з домашнім завданням','купи олівець','книжка загубилась','у школі вихідний'])];
+  var GRID=['А Б В Г Д Е','Є Ж З И І Ї','Й К Л М Н О','П Р С Т У Ф','Х Ц Ч Ш Щ Ь','Ю Я'].map(function(r){ return r.split(' '); });
+  function gcode(w){ return w.split('').map(function(ch){ for(var r=0;r<GRID.length;r++){ var c=GRID[r].indexOf(ch); if(c>=0) return ''+(r+1)+(c+1); } return '?'; }).join(' '); }
+  var PW=[['p1','12345',0],['p2','Kit_Murchyk!2026',1],['p3','qwerty',0],['p4','мійпароль',0],['p5','Sonce#Odesa_79',1],['p6','Olya2015',0],['p7','7Dolphins&Sea!',1],['p8','11111111',0]];
   var TASKS=[
-    {t:'Сигнали навколо',max:2,remindOpen:1,remind:'<p><b>Інформаційна взаємодія</b> — обмін повідомленнями між людьми, людьми й пристроями, пристроями між собою. Повідомлення передають <b>сигналами</b>: звуком, світлом, кольором, жестом. Щоб зрозуміти сигнал, треба знати, що він означає, — тобто знати <b>код</b>.</p>',
-      steps:['Що означає кожен сигнал?','Усі 8 — 2 бали, 7 — 1 бал.'],
-      render:function(el,c){ rows(el,c,SIG,c.seed); }, check:function(c){ var n=cnt(c,SIG); return [n===8?2:n===7?1:0,n<8?['Правильно: '+n+' з 8.']:[]]; }},
-    {t:'Шифр зі зсувом',max:2,remindOpen:1,remind:'<p>У шифрі зі зсувом кожну літеру замінюють <b>наступною</b> в абетці: А → Б, К → Л, Я → А. Щоб розшифрувати, беруть літеру, що стоїть <b>перед</b>.</p>',
-      steps:['Розшифруй два слова (1 бал за обидва).','Зашифруй слово <b>САД</b> (1 бал).'],
+    {t:'Сигнали навколо',max:1,remindOpen:1,remind:'<p><b>Інформаційна взаємодія</b> — обмін повідомленнями між людьми, людьми й пристроями, пристроями між собою. Повідомлення передають <b>сигналами</b>: звуком, світлом, кольором, жестом. <b>Джерело</b> надсилає, <b>канал</b> передає, <b>приймач</b> отримує. Щоб зрозуміти сигнал, треба знати <b>код</b>. <b>Завади</b> псують повідомлення — тоді треба перепитати.</p>',
+      steps:['Що означає кожен сигнал? Бал — якщо всі 8 правильні.'],
+      render:function(el,c){ rows(el,c,SIG,c.seed); }, check:function(c){ var n=cnt(c,SIG); return one(n===8,'Правильно: '+n+' з 8.'); }},
+    {t:'Хто з ким',max:1,
+      steps:['Хто з ким обмінюється повідомленням? Бал — якщо всі 10 правильні.'],
+      render:function(el,c){ H.choiceRows(el,c.d,H.shuffle(WHO,c.seed+2).map(function(r){ return {id:r[0],text:r[1],opts:KIND}; }),c.save); },
+      check:function(c){ var n=0; WHO.forEach(function(r){ if(c.d[r[0]]===r[2]) n++; }); return one(n===10,'Правильно: '+n+' з 10.'); }},
+    {t:'Джерело, канал, приймач',max:1,
+      steps:['У кожній ситуації визнач джерело, канал і приймач. Один варіант у кожній — зайвий (це саме повідомлення).','Бал — якщо всі 15 виборів правильні.'],
+      render:function(el,c){ el.innerHTML=SC.map(function(s,k){ var ord=H.shuffle([0,1,2,3],c.seed*5+k*17+1); return '<div class="q"><p>'+s.t+'</p><div class="dcr">'+ROLES.map(function(r,j){ return '<label>'+r+' <select data-k="'+s.id+j+'"><option value="">—</option>'+ord.map(function(i){ return '<option value="'+i+'">'+H.esc(s.c[i])+'</option>'; }).join('')+'</select></label>'; }).join('')+'</div></div>'; }).join('');
+        Array.prototype.forEach.call(el.querySelectorAll('select'),function(x){ var k=x.getAttribute('data-k'); if(c.d[k]!=null) x.value=String(c.d[k]); x.onchange=function(){ c.d[k]=x.value===''?null:+x.value; c.save(); }; }); },
+      check:function(c){ var n=0; SC.forEach(function(s){ for(var j=0;j<3;j++) if(c.d[s.id+j]===j) n++; }); return one(n===15,'Правильно: '+n+' з 15.'); }},
+    {t:'Шифр зі зсувом',max:1,remindOpen:1,remind:'<p>У шифрі зі зсувом кожну літеру замінюють <b>наступною</b> в абетці: А → Б, К → Л, Я → А. Щоб розшифрувати, беруть літеру, що стоїть <b>перед</b>.</p>',
+      steps:['Розшифруй два слова й зашифруй одне. Бал — якщо все три правильно.'],
       render:function(el,c){ el.innerHTML='<div class="ab">'+AB.split('').map(function(l){ return '<span>'+l+'</span>'; }).join('')+'</div><div class="q"><p>Розшифруй: <b class="cw">'+shift('ЛИСТ',1)+'</b></p><input type="text" data-k="z1" maxlength="10"></div><div class="q"><p>Розшифруй: <b class="cw">'+shift('ХМАРА',1)+'</b></p><input type="text" data-k="z2" maxlength="10"></div><div class="q"><p>Зашифруй: <b class="cw">САД</b></p><input type="text" data-k="z3" maxlength="10"></div>'; ['z1','z2','z3'].forEach(function(k){ inp(el,c,k); }); },
-      check:function(c){ var p=0,m=[]; if(up(c.d.z1)==='ЛИСТ'&&up(c.d.z2)==='ХМАРА') p++; else m.push('Розшифровано не все правильно.'); if(up(c.d.z3)===shift('САД',1)) p++; else m.push('Шифр слова САД неправильний.'); return [p,m]; }},
-    {t:'Ланцюжок повідомлення',max:2,
-      steps:['Розстав кроки кожного ланцюжка по порядку кнопками ↑ ↓.','Усі 3 ланцюжки — 2 бали, 2 — 1 бал.'],
+      check:function(c){ var m=[]; if(!(up(c.d.z1)==='ЛИСТ'&&up(c.d.z2)==='ХМАРА')) m.push('Розшифровано не все правильно.'); if(up(c.d.z3)!==shift('САД',1)) m.push('Шифр слова САД неправильний.'); return [m.length?0:1,m]; }},
+    {t:'Ланцюжок повідомлення',max:1,
+      steps:['Розстав кроки кожного ланцюжка по порядку кнопками ↑ ↓. Бал — якщо всі 3 правильні.'],
       render:function(el,c){ el.innerHTML=CH.map(function(h){ return '<div class="q"><p><b>'+h.t+'</b></p><ol class="ord" data-h="'+h.id+'"></ol></div>'; }).join('');
         CH.forEach(function(h,hi){ if(!c.d[h.id]){ var o=H.shuffle([0,1,2,3],c.seed+hi*17+5); if(o.join()==='0,1,2,3') o=[1,0,3,2]; c.d[h.id]=o; } var ol=el.querySelector('[data-h="'+h.id+'"]');
           function draw(){ ol.innerHTML=c.d[h.id].map(function(i,k){ return '<li><span>'+H.esc(h.s[i])+'</span><button type="button" class="btn ghost sm" data-u="'+k+'"'+(k===0?' disabled':'')+'>↑</button><button type="button" class="btn ghost sm" data-dn="'+k+'"'+(k===3?' disabled':'')+'>↓</button></li>'; }).join('');
             Array.prototype.forEach.call(ol.querySelectorAll('button'),function(b){ b.onclick=function(){ var k=+(b.getAttribute('data-u')||b.getAttribute('data-dn')),j=b.hasAttribute('data-u')?k-1:k+1,o=c.d[h.id],t=o[k]; o[k]=o[j]; o[j]=t; c.save(); draw(); }; }); }
-          draw(); }); },
-      check:function(c){ var n=CH.filter(function(h){ return (c.d[h.id]||[]).join()==='0,1,2,3'; }).length; return [n===3?2:n===2?1:0,n<3?['Правильних ланцюжків: '+n+' з 3.']:[]]; }},
-    {t:'Безпечно в мережі',max:2,remind:'<p>Незнайомцям не надсилаємо фото, адресу й паролі. Посилання «ви виграли» чи «картку заблоковано» — обман. Образи — не відповідаємо, робимо скріншот і кажемо дорослим. Чужі фото — тільки зі згоди.</p>',
-      steps:['Що правильно зробити?','Усі 8 — 2 бали, 6–7 — 1 бал.'],
-      render:function(el,c){ rows(el,c,SAFE,c.seed+3); }, check:function(c){ var n=cnt(c,SAFE); return [n===8?2:n>=6?1:0,n<8?['Правильно: '+n+' з 8.']:[]]; }},
-    {t:'Ввічливе повідомлення',max:2,
-      steps:['Ти захворів і пишеш учительці в месенджер. Склади повідомлення з найкращих частин.','Усі 4 частини — 2 бали, 3 — 1 бал.'],
-      render:function(el,c){ rows(el,c,MSG,c.seed+5); }, check:function(c){ var n=cnt(c,MSG); return [n===4?2:n===3?1:0,n<4?['Вдалих частин: '+n+' з 4.']:[]]; }},
-    {t:'Код лампочок',max:2,bonus:1,remindOpen:1,remind:'<p>Двома лампочками можна закодувати 4 літери: кожна лампочка або горить 💡, або ні ⚫. Так працюють і комп’ютери — тільки лампочок там мільйони.</p>',
-      steps:['Розшифруй два слова й зашифруй одне.','Усі три — +2, два — +1.'],
+          draw(); }); }, check:function(c){ var n=CH.filter(function(h){ return (c.d[h.id]||[]).join()==='0,1,2,3'; }).length; return one(n===3,'Правильних ланцюжків: '+n+' з 3.'); }},
+    {t:'Завади',max:1,
+      steps:['▒ — частина повідомлення загубилася. Дай відповіді на 5 запитань. Бал — якщо всі правильні.'],
+      render:function(el,c){ rows(el,c,NZ,c.seed+4); }, check:function(c){ var n=cnt(c,NZ); return one(n===5,'Правильно: '+n+' з 5.'); }},
+    {t:'Емодзі-повідомлення',max:1,
+      steps:['Друзі пишуть повідомлення самими емодзі. Що вони означають? Бал — якщо всі 5 правильні.'],
+      render:function(el,c){ rows(el,c,EMO,c.seed+6); }, check:function(c){ var n=cnt(c,EMO); return one(n===5,'Правильно: '+n+' з 5.'); }},
+    {t:'Безпечно в мережі',max:1,remind:'<p>Незнайомцям не надсилаємо фото, адресу й паролі. Посилання «ви виграли» чи «картку заблоковано» — обман. Образи — не відповідаємо, робимо скріншот і кажемо дорослим. Чужі фото — тільки зі згоди.</p>',
+      steps:['Що правильно зробити? Бал — якщо всі 8 правильні.'],
+      render:function(el,c){ rows(el,c,SAFE,c.seed+3); }, check:function(c){ var n=cnt(c,SAFE); return one(n===8,'Правильно: '+n+' з 8.'); }},
+    {t:'Ввічливе повідомлення',max:1,
+      steps:['Ти захворів і пишеш учительці. Склади повідомлення з найкращих частин. Бал — якщо всі 4 правильні.'],
+      render:function(el,c){ rows(el,c,MSG,c.seed+5); }, check:function(c){ var n=cnt(c,MSG); return one(n===4,'Вдалих частин: '+n+' з 4.'); }},
+    {t:'Код лампочок',max:1,bonus:1,remindOpen:1,remind:'<p>Двома лампочками можна закодувати 4 літери: кожна лампочка або горить 💡, або ні ⚫.</p>',
+      steps:['Розшифруй два слова й зашифруй одне. +1 — якщо всі три правильно.'],
       render:function(el,c){ var t='<table class="ctab"><tr>'+Object.keys(LAMP).map(function(k){ return '<th>'+k+'</th>'; }).join('')+'</tr><tr>'+Object.keys(LAMP).map(function(k){ return '<td>'+LAMP[k]+'</td>'; }).join('')+'</tr></table>';
         function w(s){ return s.split('').map(function(ch){ return LAMP[ch]; }).join(' &nbsp; '); }
         el.innerHTML=t+'<div class="q"><p>Розшифруй: <span class="lm">'+w('КОТ')+'</span></p><input type="text" data-k="l1" maxlength="8"></div><div class="q"><p>Розшифруй: <span class="lm">'+w('ТАК')+'</span></p><input type="text" data-k="l2" maxlength="8"></div><div class="q"><p>Зашифруй <b>ТАТО</b>:</p><div class="lm out4"></div><div class="kb"><button type="button" class="btn ghost sm" data-m="💡">💡 горить</button><button type="button" class="btn ghost sm" data-m="⚫">⚫ не горить</button><button type="button" class="btn ghost sm" data-m="bs">⌫</button></div></div>';
         inp(el,c,'l1'); inp(el,c,'l2'); c.d.lz=c.d.lz||''; var o=el.querySelector('.out4'); function sh(){ var a=Array.from(c.d.lz),s=''; a.forEach(function(x,i){ s+=x+(i%2?'  ':''); }); o.textContent=s||'…'; } sh();
-        Array.prototype.forEach.call(el.querySelectorAll('[data-m]'),function(b){ b.onclick=function(){ var m=b.getAttribute('data-m'),a=Array.from(c.d.lz); if(m==='bs') a.pop(); else if(a.length<12) a.push(m); c.d.lz=a.join(''); c.save(); sh(); }; }); },
-      check:function(c){ var n=0; if(up(c.d.l1)==='КОТ') n++; if(up(c.d.l2)==='ТАК') n++; if(c.d.lz==='⚫💡⚫⚫⚫💡💡💡') n++; return [n===3?2:n===2?1:0,n<3?['Правильно: '+n+' з 3.']:[]]; }},
-    {t:'Як «говорять» тварини',max:2,bonus:1,
-      steps:['Тварини теж обмінюються повідомленнями. Що повідомляє кожна?','Усі 5 — +2, 4 — +1.'],
-      render:function(el,c){ rows(el,c,ANI,c.seed+9); }, check:function(c){ var n=cnt(c,ANI); return [n===5?2:n===4?1:0,n<5?['Правильно: '+n+' з 5.']:[]]; }}
+        Array.prototype.forEach.call(el.querySelectorAll('[data-m]'),function(b){ b.onclick=function(){ var m=b.getAttribute('data-m'),a=Array.from(c.d.lz); if(m==='bs') a.pop(); else if(a.length<12) a.push(m); c.d.lz=a.join(''); c.save(); sh(); }; }); }, check:function(c){ var n=0; if(up(c.d.l1)==='КОТ') n++; if(up(c.d.l2)==='ТАК') n++; if(c.d.lz==='⚫💡⚫⚫⚫💡💡💡') n++; return one(n===3,'Правильно: '+n+' з 3.'); }},
+    {t:'Як «говорять» тварини',max:1,bonus:1,
+      steps:['Що повідомляє кожна тварина? +1 — якщо всі 5 правильні.'],
+      render:function(el,c){ rows(el,c,ANI,c.seed+9); }, check:function(c){ var n=cnt(c,ANI); return one(n===5,'Правильно: '+n+' з 5.'); }},
+    {t:'Шифр-сітка',max:1,bonus:1,remindOpen:1,remind:'<p>Кожна літера записана двома цифрами: <b>номер рядка</b> і <b>номер стовпчика</b> в таблиці. Наприклад, <b>11</b> — це А, <b>42</b> — Р.</p>',
+      steps:['Розшифруй два слова й зашифруй одне. Між літерами — пробіл. +1 — якщо все правильно.'],
+      render:function(el,c){ el.innerHTML='<table class="ctab gt"><tr><th></th>'+[1,2,3,4,5,6].map(function(i){ return '<th>'+i+'</th>'; }).join('')+'</tr>'+GRID.map(function(r,i){ return '<tr><th>'+(i+1)+'</th>'+r.map(function(x){ return '<td>'+x+'</td>'; }).join('')+'</tr>'; }).join('')+'</table>'+
+          '<div class="q"><p>Розшифруй: <b class="cw">'+gcode('МОРЕ')+'</b></p><input type="text" data-k="g1" maxlength="10"></div><div class="q"><p>Розшифруй: <b class="cw">'+gcode('ДРУГ')+'</b></p><input type="text" data-k="g2" maxlength="10"></div><div class="q"><p>Зашифруй: <b class="cw">КІТ</b></p><input type="text" data-k="g3" maxlength="14"></div>'; ['g1','g2','g3'].forEach(function(k){ inp(el,c,k); }); },
+      check:function(c){ var k=[up(c.d.g1)==='МОРЕ',up(c.d.g2)==='ДРУГ',String(c.d.g3||'').replace(/\D/g,'')===gcode('КІТ').replace(/\D/g,'')],n=k.filter(Boolean).length; return one(n===3,'Правильно: '+n+' з 3.'); }},
+    {t:'Надійний пароль',max:1,bonus:1,
+      steps:['Познач <b>усі</b> надійні паролі — і тільки їх.','Надійний пароль — довгий, має великі й малі літери, цифри та знаки, і його не вгадати.'],
+      render:function(el,c){ el.innerHTML='<div class="mul">'+H.shuffle(PW,c.seed+17).map(function(r){ return '<label class="ck"><input type="checkbox" data-k="'+r[0]+'"'+(c.d[r[0]]?' checked':'')+'> <span class="mono">'+H.esc(r[1])+'</span></label>'; }).join('')+'</div>'; Array.prototype.forEach.call(el.querySelectorAll('input'),function(x){ x.onchange=function(){ c.d[x.getAttribute('data-k')]=x.checked?1:0; c.save(); }; }); },
+      check:function(c){ var e=0; PW.forEach(function(r){ if(!!c.d[r[0]]!==!!r[2]) e++; }); return one(e===0,'Помилок у позначках: '+e+'.'); }}
   ];
 
 
@@ -260,27 +315,29 @@ ol.ord li .btn{margin-left:6px;padding:2px 10px}
     h+='<h2>Завдання '+n+' · '+esc(t.t)+' <span class="note">('+(t.bonus?'★ бонус, +'+t.max:t.max+' '+(t.max===1?'бал':t.max<5?'бали':'балів'))+')</span></h2>';
     if(t.remind) h+='<details class="remind"'+(t.remindOpen?' open':'')+'><summary>Нагадування</summary><div>'+t.remind+'</div></details>';
     h+='<ol class="steps">'+t.steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol><div class="area" id="area"></div>';
-    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'</div><div class="feedback" id="fb"></div>';
+    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'<button class="btn ghost" type="button" id="rst" style="margin-left:auto">↺ Скинути завдання</button></div><div class="feedback" id="fb"></div>';
     $('task').innerHTML=h;
     t.render($('area'),ctx(n));
     $('chk').addEventListener('click',function(){
-      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=Math.floor(t.max/2), pen=t.nopen?0:Math.min(cap,Math.max(0,f-1)), p=Math.max(0,raw-pen);
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
       if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
       if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
-      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-1)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Перша помилка — без штрафу. Кожна наступна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
       if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
       else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
       else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
     });
     if($('nxt')) $('nxt').addEventListener('click',function(){ st.task=n+1; save(); renderAll(); window.scrollTo(0,0); });
     if($('fin')) $('fin').addEventListener('click',showResult);
+    var rb=$('rst'),rt=null; rb.addEventListener('click',function(){ if(!rb.classList.contains('arm')){ rb.classList.add('arm'); rb.textContent='Точно скинути? Натисни ще раз'; rt=setTimeout(function(){ rb.classList.remove('arm'); rb.textContent='↺ Скинути завдання'; },4000); return; }
+      clearTimeout(rt); st.data[n]={}; save(); renderTask(); var f=$('fb'); f.className='feedback'; f.textContent='Завдання повернуто до початку. Бали й невдалі перевірки не змінились.'; });
   }
   function showResult(){ st.view='result'; save(); renderAll(); window.scrollTo(0,0); }
   function renderResult(){
     var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
     h+='<h2 style="margin:0 0 4px">Результат практичної роботы</h2>'.replace('роботы','роботи');
     h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
-    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 10, 11 і 12 — тільки з бонусом</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
     h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
     $('resultBox').innerHTML=h;
     $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });
