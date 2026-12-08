@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Музична студія</title>
+<style>
+:root{--bg:#F4F1EA;--surface:#FFFFFF;--surface-2:#ECE7DC;--ink:#1F2230;--muted:#6E6A60;--line:#D9D2C3;--accent:#3B5BDB;--ok:#2F9E44;--bad:#E03131;--warm:#F08C00;--cell:#F7F4EE;--beat:#C9C0AE;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171F;--surface:#1F2230;--surface-2:#2A2E3D;--ink:#F1F2F6;--muted:#A3A7B5;--line:#383D4F;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--warm:#FFC078;--cell:#262A38;--beat:#4A5066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171F;--surface:#1F2230;--surface-2:#2A2E3D;--ink:#F1F2F6;--muted:#A3A7B5;--line:#383D4F;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--warm:#FFC078;--cell:#262A38;--beat:#4A5066;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{min-height:100%;max-width:1180px;margin:0 auto;padding:12px 16px 24px}
+h1{font-size:clamp(30px,5vw,46px);margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-size:18px;margin:0 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px}
+.tile{border:0;border-radius:24px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tile .e{font-size:60px;line-height:1}
+.tile b{font-size:24px}
+.tile span{color:var(--muted);font-size:16px;text-align:center}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.lv button{border:0;border-radius:18px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:17px;text-align:center}
+.lv .n{font-size:30px;line-height:1}
+.lv .st{font-size:20px;min-height:24px;letter-spacing:2px}
+.lv .grp{grid-column:1/-1;font-size:20px;font-weight:800;margin:10px 0 0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.back{border:0;background:var(--surface);border-radius:14px;width:52px;height:52px;font-size:26px;font-weight:800;box-shadow:0 2px 0 var(--line);flex:none}
+.top h2{margin:0;font-size:24px;flex:1;min-width:180px}
+.task{background:var(--surface);border-radius:16px;padding:10px 14px;font-size:19px;line-height:1.35;margin-bottom:10px;box-shadow:0 2px 0 var(--line)}
+.task small{display:block;color:var(--muted);font-size:15px;margin-top:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.b{border:0;border-radius:14px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:0 14px;height:52px;font-size:18px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
+.b.big{background:var(--accent);color:#fff;box-shadow:none}
+.b.ok{background:var(--ok);color:#fff;box-shadow:none}
+.b.on{outline:3px solid var(--accent);outline-offset:1px}
+.b:disabled{opacity:.4}
+.sp{flex:1}
+.gridw{overflow-x:auto;padding-bottom:4px}
+.grid{display:grid;gap:3px;touch-action:none;width:max-content;margin:0 auto}
+.lab{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-right:6px;font-weight:800;font-size:max(15px,calc(var(--cs) * .3));white-space:nowrap}
+.dot{width:calc(var(--cs) * .42);height:calc(var(--cs) * .42);border-radius:50%;flex:none}
+.c{width:var(--cs);height:var(--cs);border-radius:calc(var(--cs) * .22);background:var(--cell);border:2px solid transparent;position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cs) * .5)}
+.c.b4{margin-left:6px}
+.c.ph{border-color:var(--warm);background:var(--surface-2)}
+.c.on{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.c.gh::after{content:"";position:absolute;inset:28%;border-radius:50%;border:3px dashed var(--muted);opacity:.75}
+.c.on.gh::after{display:none}
+.c.lock{background:var(--surface-2)}
+.c.lock.on::before{content:"🔒";position:absolute;right:2px;top:0;font-size:calc(var(--cs) * .22)}
+.c.pop{animation:pop .25s ease}
+@keyframes pop{50%{transform:scale(1.15)}}
+.drumsep{grid-column:1/-1;height:4px}
+.fb{min-height:34px;font-size:20px;font-weight:800;text-align:center;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.win{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.win .box{background:var(--surface);border-radius:24px;padding:24px;max-width:420px;width:100%;text-align:center}
+.win .stars{font-size:54px;letter-spacing:6px}
+.win h3{font-size:28px;margin:8px 0}
+.win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--muted);text-align:center;font-size:15px;margin-top:8px}
+.tot{text-align:center;font-size:22px;font-weight:800;margin:0 0 10px}
+.small{font-size:15px;color:var(--muted);text-align:center;margin-top:16px}
+.small button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:15px}
+</style>
+</head>
+<body>
+<div id="menu" class="scr">
+  <h1>🎵 Музична студія</h1>
+  <p class="sub">Торкайся клітинок — і вони заграють! Слухай, повторюй, складай свої мелодії.</p>
+  <div class="tot" id="tot"></div>
+  <div class="tiles">
+    <button class="tile" type="button" id="goLv"><span class="e">🎼</span><b>Завдання</b><span>Повтори мелодію, знайди фальшиву ноту, склади ритм</span></button>
+    <button class="tile" type="button" id="goFree"><span class="e">🎹</span><b>Вільна студія</b><span>Складай що хочеш і зберігай свої пісні</span></button>
+  </div>
+  <p class="hint">🔈 Увімкни звук на планшеті й вимкни беззвучний режим.</p>
+</div>
+
+<div id="lvs" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2>Завдання</h2></div>
+  <div class="tot" id="tot2"></div>
+  <div class="lv" id="lvList"></div>
+  <p class="small"><button type="button" id="reset">Почати все спочатку (стерти зірочки)</button></p>
+</div>
+
+<div id="play" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2 id="pt"></h2></div>
+  <div class="task" id="ptask"></div>
+  <div class="bar" id="pbar"></div>
+  <div class="gridw"><div class="grid" id="grid"></div></div>
+  <div class="fb" id="fb"></div>
+</div>
+
+<div class="win" id="win" hidden><div class="box"><div class="stars" id="wst"></div><h3 id="wh">Молодець!</h3><p id="wp"></p><div class="row"><button class="b" type="button" id="wAgain">↺ Ще раз</button><button class="b big" type="button" id="wNext">Далі →</button></div></div></div>
+
+<script>
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  /* ---------- ноти й звук ---------- */
+  var NOTES=[{k:'C',n:'До',m:60,c:'#E03131'},{k:'D',n:'Ре',m:62,c:'#F76707'},{k:'E',n:'Мі',m:64,c:'#FAB005'},{k:'F',n:'Фа',m:65,c:'#40C057'},{k:'G',n:'Соль',m:67,c:'#12B886'},{k:'A',n:'Ля',m:69,c:'#228BE6'},{k:'B',n:'Сі',m:71,c:'#7950F2'},{k:'c',n:'до',m:72,c:'#C2255C'}];
+  var DRUMS=[{k:'h',n:'Тарілка',e:'🥁',c:'#868E96',i:'✨'},{k:'s',n:'Плесk',e:'👏',c:'#E8590C',i:'👏'},{k:'k',n:'Бочка',e:'🛢',c:'#495057',i:'💥'}];
+  DRUMS[1].n='Плеск';
+  var INST=[{k:'p',n:'🎹 Піаніно'},{k:'x',n:'🔔 Дзвіночок'},{k:'t',n:'🎺 Труба'},{k:'r',n:'🤖 Робот'}];
+  var TEMPO=[{n:'🐢',d:.48},{n:'🚶',d:.34},{n:'🐇',d:.24}];
+  var ac=null,noise=null;
+  function audio(){ if(!ac){ try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){} var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; ac=new A(); var n=ac.sampleRate,b=ac.createBuffer(1,n,n),d=b.getChannelData(0); for(var i=0;i<n;i++) d[i]=Math.random()*2-1; noise=b; }
+    if(ac.state==='suspended') ac.resume(); return ac; }
+  function hz(m){ return 440*Math.pow(2,(m-69)/12); }
+  function tone(m,t,inst,dur){ var a=audio(); if(!a) return; t=Math.max(t,a.currentTime); var g=a.createGain(),o=a.createOscillator(),f=hz(m),end;
+    g.connect(a.destination);
+    if(inst==='x'){ o.type='sine'; var o2=a.createOscillator(),g2=a.createGain(); o2.type='sine'; o2.frequency.value=f*4; g2.gain.value=.25; o2.connect(g2); g2.connect(g); o2.start(t); o2.stop(t+1.3); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+1.2); end=t+1.3; }
+    else if(inst==='t'){ o.type='sawtooth'; var lp=a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1400; o.connect(lp); lp.connect(g); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.22,t+.04); g.gain.setValueAtTime(.22,t+dur*.8); g.gain.exponentialRampToValueAtTime(.0001,t+dur*.95+.05); end=t+dur+.1; o.frequency.value=f; o.start(t); o.stop(end); return; }
+    else if(inst==='r'){ o.type='square'; var lp2=a.createBiquadFilter(); lp2.type='lowpass'; lp2.frequency.value=2200; o.connect(lp2); lp2.connect(g); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.13,t+.01); g.gain.setValueAtTime(.13,t+dur*.6); g.gain.exponentialRampToValueAtTime(.0001,t+dur*.7+.03); end=t+dur; o.frequency.value=f; o.start(t); o.stop(end); return; }
+    else { o.type='triangle'; g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.45,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(.5,dur*1.6)); end=t+Math.max(.55,dur*1.7); }
+    o.frequency.value=f; if(inst!=='x'){ o.connect(g); } else o.connect(g); o.start(t); o.stop(end); }
+  function drum(k,t){ var a=audio(); if(!a) return; t=Math.max(t,a.currentTime); var g=a.createGain(); g.connect(a.destination);
+    if(k==='k'){ var o=a.createOscillator(); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(45,t+.25); o.connect(g); g.gain.setValueAtTime(.9,t); g.gain.exponentialRampToValueAtTime(.0001,t+.32); o.start(t); o.stop(t+.35); return; }
+    var s=a.createBufferSource(); s.buffer=noise; var f=a.createBiquadFilter(); f.type='highpass'; f.frequency.value=k==='s'?1200:7000; s.connect(f); f.connect(g);
+    var L=k==='s'?.18:.06; g.gain.setValueAtTime(k==='s'?.6:.35,t); g.gain.exponentialRampToValueAtTime(.0001,t+L); s.start(t); s.stop(t+L+.02); }
+  function sound(r,t,inst,dur){ if(r.charAt(0)==='m') tone(NOTES[+r.slice(1)].m,t,inst,dur); else drum(r,t); }
+
+  /* ---------- розбір мелодій ---------- */
+  function P(mel,dr){ var s={},i; if(mel){ mel.trim().split(/\s+/).forEach(function(tok,st){ if(tok==='-') return; tok.split('').forEach(function(ch){ for(i=0;i<NOTES.length;i++) if(NOTES[i].k===ch) s[st+':m'+i]=1; }); }); }
+    if(dr){ dr.trim().split(/\s+/).forEach(function(tok,st){ if(tok==='-') return; tok.split('').forEach(function(ch){ s[st+':'+ch]=1; }); }); } return s; }
+  function keys(s){ return Object.keys(s).filter(function(k){ return s[k]; }); }
+  function col(s,st){ return keys(s).filter(function(k){ return +k.split(':')[0]===st; }).map(function(k){ return k.split(':')[1]; }); }
+  function melAt(s,st){ return col(s,st).filter(function(r){ return r.charAt(0)==='m'; }).map(function(r){ return +r.slice(1); }); }
+
+  /* ---------- рівні ---------- */
+  var TW1='C C G G A A G -',TW2='F F E E D D C -';
+  var LV=[
+    {g:'🎹 Повтори мелодію'},
+    {id:'up',t:'Сходинки вгору',d:'Послухай зразок і повтори. Кружечки підказують, куди ставити.',steps:8,mel:'C D E F G A B c',ghost:1},
+    {id:'down',t:'Сходинки вниз',d:'Тепер униз! Кружечки підказують.',steps:8,mel:'c B A G F E D C',ghost:1},
+    {id:'tw1',t:'Мерехти, зірочко',d:'Відома пісенька. Кружечки підказують.',steps:8,mel:TW1,ghost:1},
+    {id:'tw2',t:'Зірочка: кінець',d:'Підказок немає! Слухай зразок скільки хочеш.',steps:8,mel:TW2},
+    {id:'skok',t:'Стрибунець',d:'Ноти стрибають через одну. Без підказок.',steps:8,mel:'C E G c G E C -'},
+    {id:'jb',t:'Дзвіночки',d:'Зимова пісенька! Перші ноти вже стоять.',steps:16,mel:'E E E - E E E - E G C D E - - -',lock:4},
+    {id:'shch',t:'Щедрик',d:'Українська колядка! Повтори 2 такти. Перший уже є.',steps:12,mel:'c - B c A - c - B c A -',lock:6},
+    {g:'🥁 Ритм'},
+    {id:'r1',t:'Бум — плеск',d:'Тільки барабани. Кружечки підказують.',steps:8,dr:'k - s - k - s -',ghost:1,drOnly:1},
+    {id:'r2',t:'Марш',d:'Повтори ритм без підказок.',steps:8,dr:'kh h sh h kh h sh h',drOnly:1},
+    {id:'r3',t:'Танцюємо',d:'Хитрий ритм — слухай уважно.',steps:8,dr:'k - s k - k s -',drOnly:1},
+    {g:'🔎 Знайди фальшиву ноту'},
+    {id:'f1',t:'Зірочка з помилкою',d:'Одна нота фальшива. Послухай зразок, знайди її й виправ.',steps:8,mel:TW1,init:'C C G G A B G -'},
+    {id:'f2',t:'Дві помилки',d:'Тут фальшивих нот дві!',steps:16,mel:TW1+' '+TW2,init:'C C G G A A G - F F E D D D C c'},
+    {id:'f3',t:'Сходинки з помилками',d:'Хтось переплутав сходинки. Виправ, щоб було як у зразку.',steps:8,mel:'C D E F G A B c',init:'C E D F G A c B'},
+    {g:'🧩 Головоломки'},
+    {id:'rep',t:'Повтори візерунок',d:'Перші 4 кроки готові. Заповни кроки 5–8 точно так само.',steps:8,rule:'rep',init:'C E G E - - - -',lock:4},
+    {id:'hill',t:'Гірка',d:'Збудуй гірку: у кожному кроці одна нота, спочатку вгору, потім униз (кожна наступна вища, потім кожна нижча). 8 кроків.',steps:8,rule:'hill'},
+    {id:'chord',t:'Веселка-акорди',d:'Акорд — це кілька нот разом. Послухай зразок: у кроках 1, 3, 5 і 7 звучать по 3 ноти. Перший акорд уже стоїть — знайди інші.',steps:8,mel:'CEG - AFc - GBD - CEG -',lock:2},
+    {id:'both',t:'Зірочка з барабаном',d:'Мелодія + барабан: «Мерехти, зірочко» і бочка на кожному другому кроці (1, 3, 5, 7).',steps:8,mel:TW1,dr:'k - k - k - k -'},
+    {id:'own',t:'Моя пісенька',d:'Склади свою: 16 кроків, не менше 10 нот, остання нота — До (низьке чи високе), і хоча б 2 удари барабана.',steps:16,rule:'own',drums:1}
+  ];
+  LV.forEach(function(l){ if(l.id){ l.target=P(l.mel,l.dr); l.start=l.init?P(l.init):l.lock?(function(){ var t=P(l.mel,l.dr),s={}; keys(t).forEach(function(k){ if(+k.split(':')[0]<l.lock) s[k]=1; }); return s; })():{}; if(l.rule==='rep') l.start=P(l.init); } });
+  var RULES={
+    rep:function(s){ var ok=true; for(var i=0;i<4;i++){ var a=col(s,i).sort().join(),b=col(s,i+4).sort().join(); if(a!==b) ok=false; } return ok?[1]:[0,'Кроки 5–8 ще не такі, як 1–4.']; },
+    hill:function(s){ var m=[]; for(var i=0;i<8;i++){ var c=melAt(s,i); if(c.length!==1) return [0,'У кожному з 8 кроків має бути рівно одна нота.']; m.push(c[0]); } var p=0; while(p<7&&m[p+1]>m[p]) p++; if(p===0||p===7) return [0,'Має бути і вгору, і вниз.']; for(var j=p;j<7;j++) if(!(m[j+1]<m[j])) return [0,'Після вершини кожна нота має бути нижча.']; return [1]; },
+    own:function(s){ var K=keys(s),n=K.filter(function(k){ return k.split(':')[1].charAt(0)==='m'; }).length,d=K.length-n,last=-1,lm=[]; for(var i=15;i>=0;i--){ lm=melAt(s,i); if(lm.length){ last=i; break; } }
+      if(n<10) return [0,'Нот поки '+n+', а треба хоча б 10.']; if(d<2) return [0,'Додай хоча б 2 удари барабана.']; if(!(lm.indexOf(0)>=0||lm.indexOf(7)>=0)) return [0,'Остання нота має бути До.']; return [1]; }
+  };
+
+  /* ---------- збереження ---------- */
+  var ST={stars:{},songs:[null,null,null]},SK='muzyka-studio-v1';
+  try{ var raw=JSON.parse(localStorage.getItem(SK)||'null'); if(raw){ ST.stars=raw.stars||{}; ST.songs=raw.songs||ST.songs; } }catch(e){}
+  function save(){ try{ localStorage.setItem(SK,JSON.stringify(ST)); }catch(e){} }
+  function total(){ var n=0,m=0; LV.forEach(function(l){ if(l.id){ m+=3; n+=ST.stars[l.id]||0; } }); return [n,m]; }
+
+  /* ---------- екрани ---------- */
+  function show(id){ stop(); ['menu','lvs','play'].forEach(function(x){ $(x).hidden=x!==id; }); window.scrollTo(0,0); if(id==='menu'||id==='lvs') tots(); }
+  function tots(){ var t=total(); $('tot').textContent=$('tot2').textContent='⭐ '+t[0]+' з '+t[1]; }
+  function lvList(){ var h=''; LV.forEach(function(l,i){ if(l.g){ h+='<div class="grp">'+l.g+'</div>'; return; } var s=ST.stars[l.id]||0; h+='<button type="button" data-l="'+i+'"><span class="n">'+(l.drOnly?'🥁':l.rule?'🧩':l.init?'🔎':'🎵')+'</span>'+l.t+'<span class="st">'+'⭐'.repeat(s)+'<span style="opacity:.25">'+'⭐'.repeat(3-s)+'</span></span></button>'; });
+    $('lvList').innerHTML=h; Array.prototype.forEach.call($('lvList').querySelectorAll('[data-l]'),function(b){ b.onclick=function(){ audio(); open(+b.getAttribute('data-l')); }; }); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-back]'),function(b){ b.onclick=function(){ if(!$('play').hidden&&cur&&cur.lv){ lvList(); show('lvs'); } else show('menu'); }; });
+  $('goLv').onclick=function(){ audio(); lvList(); show('lvs'); };
+  $('goFree').onclick=function(){ audio(); openFree(); };
+  $('reset').onclick=function(){ if(window.confirm('Стерти всі зірочки?')){ ST.stars={}; save(); lvList(); tots(); } };
+
+  /* ---------- сітка й гра ---------- */
+  var cur=null,timer=null,phStep=-1;
+  function rowsOf(c){ var R=[]; if(!c.drOnly) for(var i=NOTES.length-1;i>=0;i--) R.push('m'+i); if(c.drums||c.drOnly) DRUMS.forEach(function(d){ R.push(d.k); }); return R; }
+  function cellSize(c){ var R=rowsOf(c).length,w=Math.min(window.innerWidth,1180)-32-90-(c.steps/4-1)*6,h=window.innerHeight-($('play').querySelector('.gridw').getBoundingClientRect().top+window.scrollY)-60; var cs=Math.floor(Math.min((w-c.steps*3)/c.steps,(h-R*3)/R,64)); return Math.max(cs,44); }
+  function render(){ var c=cur,R=rowsOf(c),g=$('grid'),h='',cs=cellSize(c); g.style.setProperty('--cs',cs+'px'); g.style.gridTemplateColumns='auto repeat('+c.steps+',auto)';
+    R.forEach(function(r,ri){ if(r.charAt(0)!=='m'&&ri>0&&R[ri-1].charAt(0)==='m') h+='<div class="drumsep"></div>';
+      if(r.charAt(0)==='m'){ var N=NOTES[+r.slice(1)]; h+='<div class="lab"><span class="dot" style="background:'+N.c+'"></span>'+N.n+'</div>'; } else { var D=DRUMS.filter(function(x){ return x.k===r; })[0]; h+='<div class="lab">'+D.e+' '+D.n+'</div>'; }
+      for(var st=0;st<c.steps;st++){ var k=st+':'+r,on=!!c.s[k],color=r.charAt(0)==='m'?NOTES[+r.slice(1)].c:DRUMS.filter(function(x){ return x.k===r; })[0].c,lk=c.lock&&st<c.lock;
+        h+='<div class="c'+(st%4===0&&st?' b4':'')+(on?' on':'')+(c.ghost&&c.target[k]?' gh':'')+(lk?' lock':'')+(st===phStep?' ph':'')+'" data-k="'+k+'" style="'+(on?'background:'+color:'')+'">'+(on&&r.charAt(0)!=='m'?DRUMS.filter(function(x){ return x.k===r; })[0].i:'')+'</div>'; } });
+    g.innerHTML=h; }
+  function cellEl(k){ return $('grid').querySelector('[data-k="'+k+'"]'); }
+  function setPh(st){ var old=$('grid').querySelectorAll('.c.ph'); Array.prototype.forEach.call(old,function(x){ x.classList.remove('ph'); }); phStep=st; if(st<0) return; Array.prototype.forEach.call($('grid').querySelectorAll('[data-k^="'+st+':"]'),function(x){ x.classList.add('ph'); }); }
+  var painting=null,lastK='';
+  function toggleAt(el){ if(!el||!el.getAttribute) return; var k=el.getAttribute('data-k'); if(!k||k===lastK) return; lastK=k; var st=+k.split(':')[0]; if(cur.lock&&st<cur.lock) return; var r=k.split(':')[1];
+    if(painting===null) painting=!cur.s[k]; if(painting){ if(!cur.s[k]){ cur.s[k]=1; sound(r,0,cur.inst,TEMPO[cur.tempo].d); } } else delete cur.s[k];
+    var on=!!cur.s[k],color=r.charAt(0)==='m'?NOTES[+r.slice(1)].c:DRUMS.filter(function(x){ return x.k===r; })[0].c; el.classList.toggle('on',on); el.style.background=on?color:''; el.textContent=on&&r.charAt(0)!=='m'?DRUMS.filter(function(x){ return x.k===r; })[0].i:''; if(on){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    $('fb').textContent=''; $('fb').className='fb'; if(cur.free) saveFree(); }
+  $('grid').addEventListener('pointerdown',function(e){ audio(); painting=null; lastK=''; toggleAt(e.target.closest?e.target.closest('.c'):null); e.preventDefault(); });
+  $('grid').addEventListener('pointermove',function(e){ if(painting===null) return; var el=document.elementFromPoint(e.clientX,e.clientY); toggleAt(el&&el.closest?el.closest('.c'):null); });
+  window.addEventListener('pointerup',function(){ painting=null; lastK=''; });
+  window.addEventListener('pointercancel',function(){ painting=null; lastK=''; });
+
+  function stop(){ if(timer){ clearTimeout(timer); timer=null; } setPh(-1); playing=null; Array.prototype.forEach.call(document.querySelectorAll('[data-play]'),function(b){ b.textContent=b.getAttribute('data-lab'); }); }
+  var playing=null;
+  function playSet(which,btn,loop){ if(playing===which){ stop(); return; } stop(); var a=audio(); playing=which; if(btn) btn.textContent='⏹ Стоп'; var d=TEMPO[cur.tempo].d,st=0;
+    function tick(){ var s=which==='target'?cur.target:cur.s; col(s,st).forEach(function(r){ sound(r,0,cur.inst,d); }); setPh(st); st++; if(st>=cur.steps){ if(loop){ st=0; } else { timer=setTimeout(function(){ stop(); },d*1000); return; } } timer=setTimeout(tick,d*1000); }
+    tick(); }
+  function btn(lab,cls,act,extra){ return '<button type="button" class="b '+(cls||'')+'" data-act="'+act+'"'+(extra||'')+'>'+lab+'</button>'; }
+  function bar(){ var c=cur,h='';
+    if(c.lv&&c.lv.target&&!c.lv.rule) h+=btn('👂 Зразок','big','sample',' data-play data-lab="👂 Зразок"');
+    h+=btn('▶ Моя мелодія','','mine',' data-play data-lab="▶ Моя мелодія"');
+    h+=TEMPO.map(function(t,i){ return btn(t.n,i===c.tempo?'on':'','tempo'+i); }).join('');
+    if(c.free) h+=INST.map(function(t,i){ return btn(t.n,t.k===c.inst?'on':'','inst'+i); }).join('');
+    h+='<span class="sp"></span>';
+    if(c.lv){ if(c.lv.target&&!c.lv.rule&&!c.ghost) h+=btn('💡 Підказка','','hint'); h+=btn('↺ Спочатку','','clear'); h+=btn('✔ Перевірити','ok','check'); }
+    else { h+=btn('🗑 Очистити','','clear'); h+=[0,1,2].map(function(i){ return btn('💾 '+(i+1)+(ST.songs[i]?' ♪':''),i===c.slot?'on':'','slot'+i); }).join(''); }
+    $('pbar').innerHTML=h;
+    Array.prototype.forEach.call($('pbar').querySelectorAll('[data-act]'),function(b){ b.onclick=function(){ act(b.getAttribute('data-act'),b); }; }); }
+  function act(a,b){ var c=cur;
+    if(a==='sample') playSet('target',b,false);
+    else if(a==='mine') playSet('mine',b,!!c.free);
+    else if(a.indexOf('tempo')===0){ c.tempo=+a.slice(5); stop(); bar(); if(c.free) saveFree(); }
+    else if(a.indexOf('inst')===0){ c.inst=INST[+a.slice(4)].k; bar(); tone(67,0,c.inst,.4); if(c.free) saveFree(); }
+    else if(a.indexOf('slot')===0){ c.slot=+a.slice(4); loadFree(); }
+    else if(a==='clear'){ stop(); c.s=c.lv?JSON.parse(JSON.stringify(c.lv.start)):{}; if(c.free) saveFree(); render(); $('fb').textContent=''; }
+    else if(a==='hint') hint();
+    else if(a==='check') check(); }
+  function cmp(){ var T=cur.target,S=cur.s,miss=keys(T).filter(function(k){ return !S[k]; }),extra=keys(S).filter(function(k){ return !T[k]; }); return [miss,extra]; }
+  function hint(){ var r=cmp(),k=r[1][0]||r[0][0]; if(!k) return; cur.hints++; var el=cellEl(k); if(!el) return; if(r[1][0]){ delete cur.s[k]; el.classList.remove('on'); el.style.background=''; el.textContent=''; $('fb').textContent='💡 Цю ноту я прибрав — вона зайва.'; } else { el.classList.add('gh'); $('fb').textContent='💡 Кружечок показує одну потрібну ноту.'; } $('fb').className='fb'; }
+  function check(){ var c=cur,l=c.lv,ok,msg='';
+    if(l.rule){ var r=RULES[l.rule](c.s); ok=!!r[0]; msg=r[1]||''; }
+    else { var d=cmp(); ok=!d[0].length&&!d[1].length; if(!ok){ msg='Ще не так. '+(d[0].length?'Бракує нот: '+d[0].length+'. ':'')+(d[1].length?'Зайвих: '+d[1].length+'.':''); }
+      if(!ok) d[1].forEach(function(k){ var el=cellEl(k); if(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } }); }
+    if(ok){ var s=c.hints?1:c.fails>1?2:3; if((ST.stars[l.id]||0)<s){ ST.stars[l.id]=s; save(); }
+      stop(); playSet('mine',null,false); setTimeout(function(){ win(s); },Math.min(2600,c.steps*TEMPO[c.tempo].d*1000+300)); }
+    else { c.fails++; $('fb').textContent=msg; $('fb').className='fb bad'; } }
+  function win(s){ $('wst').textContent='⭐'.repeat(s)+'☆'.repeat(3-s); $('wh').textContent=s===3?'Чудово!':'Готово!'; $('wp').textContent=s===3?'Без жодної помилки.':cur.hints?'З підказкою — 1 зірка. Спробуй ще раз без неї!':'Менше помилок — і буде 3 зірки.';
+    var nx=-1; for(var i=cur.idx+1;i<LV.length;i++) if(LV[i].id){ nx=i; break; } $('wNext').hidden=nx<0; $('wNext').onclick=function(){ $('win').hidden=true; open(nx); }; $('wAgain').onclick=function(){ $('win').hidden=true; open(cur.idx); }; $('win').hidden=false; }
+  function open(i){ var l=LV[i]; cur={lv:l,idx:i,steps:l.steps,s:JSON.parse(JSON.stringify(l.start)),target:l.target,ghost:l.ghost,lock:l.lock,drOnly:l.drOnly,drums:!!(l.dr||l.drums),inst:'p',tempo:1,hints:0,fails:0};
+    show('play'); $('pt').textContent=l.t; $('ptask').innerHTML=l.d+(l.target&&!l.rule&&!l.ghost?'<small>Нот у зразку: '+keys(l.target).length+'</small>':''); $('fb').textContent=''; bar(); render(); }
+  /* ---------- вільна студія ---------- */
+  var FK='muzyka-free';
+  function openFree(){ cur={free:1,steps:16,s:{},drums:1,inst:'p',tempo:1,slot:0}; try{ var f=JSON.parse(localStorage.getItem(FK)||'null'); if(f){ cur.slot=f.slot||0; } }catch(e){} show('play'); $('pt').textContent='Вільна студія'; $('ptask').innerHTML='Склади що хочеш! Пісня зберігається сама в обрану комірку 💾 1, 2 чи 3.<small>Можна вести пальцем — ноти ставляться підряд. ▶ грає по колу, ще раз — стоп.</small>'; loadFree(); }
+  function loadFree(){ stop(); var sg=ST.songs[cur.slot]; cur.s=sg&&sg.s?JSON.parse(JSON.stringify(sg.s)):{}; if(sg){ cur.inst=sg.inst||'p'; cur.tempo=sg.tempo==null?1:sg.tempo; } try{ localStorage.setItem(FK,JSON.stringify({slot:cur.slot})); }catch(e){} bar(); render(); }
+  function saveFree(){ ST.songs[cur.slot]=keys(cur.s).length?{s:cur.s,inst:cur.inst,tempo:cur.tempo}:null; save(); var b=$('pbar').querySelector('[data-act="slot'+cur.slot+'"]'); if(b) b.textContent='💾 '+(cur.slot+1)+(ST.songs[cur.slot]?' ♪':''); }
+  window.addEventListener('resize',function(){ if(!$('play').hidden&&cur) render(); });
+  window.__m={LV:LV,P:P,cur:function(){ return cur; },RULES:RULES};
+  tots();
+})();
+</script>
+</body>
+</html>
