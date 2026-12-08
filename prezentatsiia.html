@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Практична № 3 · Презентації · 5 клас</title>
+<style>
+:root{--bg:#F3F6F1;--surface:#FFFFFF;--surface-2:#E7EEE2;--ink:#1F2A1F;--muted:#5F6B5F;--line:#D3DDCC;--accent:#2C5F2D;--accent-soft:#E2EEDB;--warm:#A35A12;--warm-soft:#F7EAD9;--ok:#2F9E44;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141A14;--surface:#1C241C;--surface-2:#253025;--ink:#E8F0E6;--muted:#A3B0A1;--line:#344234;--accent:#97BC62;--accent-soft:#25331F;--warm:#E2A76A;--warm-soft:#33261A;--ok:#69DB7C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141A14;--surface:#1C241C;--surface-2:#253025;--ink:#E8F0E6;--muted:#A3B0A1;--line:#344234;--accent:#97BC62;--accent-soft:#25331F;--warm:#E2A76A;--warm-soft:#33261A;--ok:#69DB7C;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:18px 16px 60px}
+.kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.1;margin:6px 0 10px}
+h2{font-size:24px;margin:30px 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.safe{background:var(--warm-soft);border-color:transparent}
+.dl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--accent-soft);border-color:transparent}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:inherit;font-weight:800;padding:12px 18px;text-decoration:none;cursor:pointer}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line)}
+.t{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.t input{width:30px;height:30px;margin:4px 0 0;accent-color:var(--ok);cursor:pointer}
+.t .n{font-weight:800;color:var(--accent)}
+.t.done{opacity:.7}
+.t.done .ttl{text-decoration:line-through}
+.ttl{font-weight:800}
+details{margin-top:6px}
+summary{cursor:pointer;color:var(--accent);font-weight:700;font-size:16px}
+details p,details ul{margin:6px 0 0;font-size:16.5px}
+.en{color:var(--muted);font-size:14.5px}
+kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--surface-2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 7px;font-size:15px}
+.bonus{border-style:dashed}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.topics li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:700}
+.timer{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.clock{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:64px;font-weight:800;min-width:190px;text-align:center;border-radius:14px;background:var(--surface-2);padding:4px 10px}
+.clock.ok{color:var(--ok)}.clock.over{color:#E03131}
+.score{position:sticky;bottom:0;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:10px 14px;font-weight:800;text-align:center;margin-top:20px}
+ul.tips{margin:6px 0 0;padding-left:1.2em}
+.note{color:var(--muted);font-size:15.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">Інформатика · 5 клас · практична робота № 3</div>
+  <h1>Створення комп’ютерних презентацій</h1>
+  <p>Сьогодні працюємо в <b>PowerPoint</b>: впорядковуємо чужу презентацію, робимо свою і виступаємо з нею. Позначай ✓ виконані завдання — галочки бачиш тільки ти, оцінює вчитель, коли подивиться файл і послухає виступ.</p>
+
+  <div class="card safe"><b>⛑ Безпека:</b> екран на відстані витягнутої руки, спина рівно. Біля комп’ютера не їмо й не п’ємо. Дроти й розетки не чіпаємо. Дим, запах горілого, іскри — нічого не торкаємось, одразу кличемо вчителя. Через 15–20 хвилин — вправи для очей.</div>
+
+  <div class="card dl"><a class="btn" href="kvasolia.pptx" download>⬇ Завантажити kvasolia.pptx</a><span>Презентація «Як виростити квасолю» — її хтось перемішав. Потрібна для завдань 1–6 і 12.</span></div>
+
+  <h2>Частина 1. Впорядкуй презентацію</h2>
+  <div id="p1"></div>
+  <h2>Частина 2. Твоя презентація й виступ</h2>
+  <div id="p2"></div>
+  <div class="card"><b>Теми на вибір:</b>
+    <ul class="topics" style="margin-top:8px"><li>🐾 Моя улюблена тварина</li><li>🎨 Моє хобі</li><li>⚓ Одеса — моє місто</li><li>⚽ Мій улюблений спорт</li><li>🚀 Космос</li><li>🦖 Динозаври</li><li>🎮 Улюблена гра чи мультфільм</li><li>❄️ Зима</li></ul>
+    <p class="note" style="margin:10px 0 0">Своя тема — теж можна, якщо вчитель погодить.</p></div>
+  <div class="card"><b>🎤 Як виступати</b>
+    <ul class="tips"><li>Почни: «Мене звати… Моя тема — …».</li><li>Говори своїми словами, не читай слайд уголос — слайд лише підказка.</li><li>Дивись на клас, а не в екран.</li><li>На кожен слайд — 2–3 речення.</li><li>Закінчи: «Дякую за увагу! Є запитання?»</li><li><kbd>F5</kbd> — показ з початку, <kbd>→</kbd> або <kbd>Пробіл</kbd> — далі, <kbd>←</kbd> — назад, <kbd>Esc</kbd> — вийти.</li></ul>
+    <p style="margin:12px 0 6px"><b>Потренуйся:</b> вкладись приблизно в хвилину.</p>
+    <div class="timer"><div class="clock" id="clk">0:00</div><button class="btn" type="button" id="tgo">▶ Старт</button><button class="btn ghost" type="button" id="trs">↺ Скинути</button><span class="note" id="tmsg">Зелений — від 0:45 до 1:15.</span></div></div>
+  <h2>★ Бонус — для 10, 11 і 12</h2>
+  <div id="p3"></div>
+  <div class="score" id="score"></div>
+  <p class="note" style="margin-top:14px">Назви кнопок PowerPoint дано українською, а сірим — англійською, якщо у вас програма англійською. Галочки зберігаються лише на цьому комп’ютері.</p>
+</div>
+<script>
+(function(){
+  var T=[
+   {p:1,t:'Відкрий і збережи як своє',d:'Відкрий <b>kvasolia.pptx</b> і одразу збережи як <b>Прізвище_квасоля.pptx</b> (наприклад, <i>Петренко_квасоля.pptx</i>).',h:'<p><b>Файл → Зберегти як</b> → обери папку → введи назву → Зберегти. <span class="en">File → Save As</span></p><p>Якщо вгорі жовта смужка «Захищений перегляд» — натисни <b>Дозволити редагування</b>. <span class="en">Enable Editing</span></p>'},
+   {p:1,t:'Розстав кроки по порядку',d:'7 слайдів-кроків перемішані. Розстав їх так, як справді вирощують квасолю: від «Що потрібно» до «Листя й квіти».',h:'<p><b>Подання → Сортувальник слайдів</b>: усі слайди видно як картки, їх можна перетягувати мишкою. <span class="en">View → Slide Sorter</span></p><p>Повернутися: <b>Подання → Звичайний</b>. <span class="en">View → Normal</span> Можна також тягати мініатюри ліворуч.</p>'},
+   {p:1,t:'Видали дубль',d:'Один слайд повторюється двічі. Знайди копію й видали її.',h:'<p>Клацни мініатюру правою кнопкою → <b>Видалити слайд</b> або клавіша <kbd>Delete</kbd>. <span class="en">Delete Slide</span></p><p>Помилився? <kbd>Ctrl</kbd>+<kbd>Z</kbd> — скасувати.</p>'},
+   {p:1,t:'Сховай запасний слайд',d:'«Запасний слайд: цікавий факт» <b>не видаляй</b>. Сховай його й перетягни в самий кінець.',h:'<p>Правою кнопкою по мініатюрі → <b>Приховати слайд</b>. <span class="en">Hide Slide</span> Номер слайда стане перекресленим: у показі його не буде, але він лишається у файлі.</p>'},
+   {p:1,t:'Титульний слайд',d:'Додай <b>першим</b> титульний слайд: «Як виростити квасолю», а нижче — твоє ім’я, прізвище й клас.',h:'<p><b>Основне → Створити слайд</b> (стрілочка під кнопкою) → макет <b>«Титульний»</b>. <span class="en">Home → New Slide</span> Потім перетягни слайд на перше місце.</p>'},
+   {p:1,t:'Кінцевий слайд і перевірка',d:'Після останнього кроку додай слайд «Дякую за увагу!» (макет <b>«Кінцевий»</b>). Запасний слайд лишається за ним. Перевір показом.',h:'<p><kbd>F5</kbd> — показ з початку. Має бути: титульний → 7 кроків → «Дякую за увагу!». Запасного слайда в показі не видно. <kbd>Esc</kbd> — вийти. Збережи файл <kbd>Ctrl</kbd>+<kbd>S</kbd>.</p>'},
+   {p:2,t:'Своя презентація з 5 слайдів',d:'Нова презентація на тему зі списку нижче: <b>титульний</b> (тема + ім’я), <b>3 слайди</b> змісту (заголовок, 2–3 короткі пункти, малюнок), <b>кінцевий</b>. Збережи як <b>Прізвище_тема.pptx</b>.',h:'<p><b>Файл → Створити → Пуста презентація</b>. <span class="en">File → New → Blank Presentation</span> Новий слайд — <kbd>Ctrl</kbd>+<kbd>M</kbd>.</p><p>Малюнок: <b>Вставлення → Піктограми</b> або <b>Вставлення → Зображення → Стокові / Онлайн-зображення</b>. <span class="en">Insert → Icons / Pictures</span> Якщо не виходить — склади малюнок з <b>Фігур</b>. <span class="en">Insert → Shapes</span></p>'},
+   {p:2,t:'Гарне оформлення',d:'Одна <b>тема</b> на всі слайди. Текст не менше <b>24</b> пт. Не більше 3 пунктів на слайді. Малюнок не закриває текст.',h:'<p><b>Конструктор → Теми</b> — клацни тему, вона застосується до всіх слайдів. <span class="en">Design → Themes</span> Розмір шрифту — на вкладці <b>Основне</b>.</p>'},
+   {p:2,t:'Виступ',d:'Виступи зі своєю презентацією приблизно <b>1 хвилину</b>: показ <kbd>F5</kbd>, говориш своїми словами, дивишся на клас. Потренуйся з таймером нижче.'},
+   {p:3,t:'★ Нотатки доповідача',d:'У своїй презентації під кожним слайдом змісту напиши в нотатках, що скажеш.',h:'<p>Поле під слайдом «Клацніть, щоб додати нотатки» або <b>Подання → Нотатки</b>. <span class="en">View → Notes</span> Під час показу на одному екрані нотаток не видно — вони для тебе.</p>'},
+   {p:3,t:'★ Переходи й анімація',d:'У своїй презентації: один спокійний <b>перехід</b> на всі слайди + <b>анімація</b> появи пунктів на одному слайді.',h:'<p><b>Переходи</b> → обери, наприклад, «Вицвітання» → <b>Застосувати до всіх</b>. <span class="en">Transitions → Fade → Apply To All</span></p><p>Виділи текст → <b>Анімація → Поява</b>. <span class="en">Animations → Appear</span> Не більше одного ефекту — інакше заважає.</p>'},
+   {p:3,t:'★ Номери слайдів',d:'У квасолі додай номери слайдів на всі слайди, крім титульного.',h:'<p><b>Вставлення → Колонтитули</b> → галочка «Номер слайда» і «Не показувати на титульному слайді» → <b>Застосувати до всіх</b>. <span class="en">Insert → Header &amp; Footer → Slide number</span></p>'},
+   {p:3,t:'★ Кнопка «На початок»',d:'На кінцевому слайді своєї презентації зроби кнопку-фігуру «↩ На початок», яка в показі переходить на перший слайд.',h:'<p>Намалюй фігуру, напиши в ній текст. Виділи фігуру → <b>Вставлення → Посилання → Місце в цьому документі → Перший слайд</b>. <span class="en">Insert → Link → Place in This Document → First Slide</span> Перевір у показі.</p>'}];
+  var K='inf5-prez-v1',S={}; try{ S=JSON.parse(localStorage.getItem(K)||'{}')||{}; }catch(e){}
+  function draw(){ [1,2,3].forEach(function(p){ var h=''; T.forEach(function(x,i){ if(x.p!==p) return; var on=!!S[i];
+      h+='<div class="card t'+(on?' done':'')+(p===3?' bonus':'')+'"><input type="checkbox" data-i="'+i+'" aria-label="Зроблено"'+(on?' checked':'')+'><div><div class="ttl"><span class="n">'+(i+1)+'.</span> '+x.t+'</div><div>'+x.d+'</div>'+(x.h?'<details><summary>Як це зробити</summary>'+x.h+'</details>':'')+'</div></div>'; });
+      document.getElementById('p'+p).innerHTML=h; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(c){ c.onchange=function(){ S[c.getAttribute('data-i')]=c.checked?1:0; try{ localStorage.setItem(K,JSON.stringify(S)); }catch(e){} c.closest('.t').classList.toggle('done',c.checked); score(); }; });
+    score(); }
+  function score(){ var a=0,b=0; T.forEach(function(x,i){ if(S[i]){ if(x.p<3) a++; else b++; } }); document.getElementById('score').textContent='Зроблено: основних '+a+' з 9 · бонусів '+b+' з 4 · орієнтовно '+Math.min(12,a+b)+' з 12'; }
+  draw();
+  var t0=0,acc=0,iv=null,clk=document.getElementById('clk');
+  function fmt(s){ s=Math.floor(s); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
+  function tick(){ var s=(acc+(t0?Date.now()-t0:0))/1000; clk.textContent=fmt(s); clk.className='clock'+(s>=45&&s<=75?' ok':s>75?' over':''); }
+  document.getElementById('tgo').onclick=function(){ if(iv){ acc+=Date.now()-t0; t0=0; clearInterval(iv); iv=null; this.textContent='▶ Далі'; } else { t0=Date.now(); iv=setInterval(tick,200); this.textContent='⏸ Пауза'; } };
+  document.getElementById('trs').onclick=function(){ clearInterval(iv); iv=null; t0=0; acc=0; tick(); document.getElementById('tgo').textContent='▶ Старт'; };
+})();
+</script>
+</body>
+</html>
