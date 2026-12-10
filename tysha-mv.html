@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101319">
-<title>Тиха гра · моделі й вектор</title>
+<title>Тиха гра · 3–6 клас, цей тиждень</title>
 <style>
 :root{
   --bg:#101319; --surface:#1A1F29; --surface-2:#242B38; --ink:#F2F4F8; --ink-2:#C5CCD8; --muted:#8A94A7;
@@ -167,8 +167,8 @@ button{font:inherit;color:inherit}
 <body>
 
 <div id="menu">
-  <div class="kick">Інформатика · 4 і 6 клас · на тривогу</div>
-  <h1>Тиха гра: моделі (4) і вектор (6)</h1>
+  <div class="kick">Інформатика · 3–6 клас · на тривогу</div>
+  <h1>Тиха гра: властивості (3), моделі (4), презентації (5), вектор (6)</h1>
   <p class="howto">Тримай телефон екраном до учнів. Відповідають <b>жестами</b> — правила на першій картці кожного раунду, підказка з жестами весь час унизу. <b>Торкнись</b> — відповідь, ще раз — далі. ‹ — назад. Екран не гасне, поки сторінка відкрита.</p>
   <div class="rounds" id="rounds"></div>
   <button class="tog" id="theme" type="button">Світла / темна тема</button>
@@ -233,7 +233,47 @@ button{font:inherit;color:inherit}
   };
 
   function pic(k,o){ o=o||{}; var p=PIC[k],W=p.vb[0],Hh=p.vb[1],cl=o.cl||0,cr=o.cr||0; return '<svg viewBox="'+(W*cl/100)+' 0 '+(W*(1-(cl+cr)/100))+' '+Hh+'" preserveAspectRatio="none" style="width:100%;height:100%;display:block'+(o.flip?';transform:scaleX(-1)':'')+'">'+p.s+'</svg>'; }
+  var COLV={r:'#E0403A',b:'#2D58B8',y:'#F7C531',g:'#2F9E44'};
+  function FG(sh,co,big,w){ var r=big?25:14,f=COLV[co],st=' fill="'+f+'" stroke="#1E2430" stroke-width="2"',h='<svg viewBox="0 0 60 60" style="width:'+(w||'100%')+(w?'px':'')+';height:auto;display:block;margin:0 auto">';
+    if(sh==='c') h+='<circle cx="30" cy="30" r="'+r+'"'+st+'/>'; else if(sh==='s') h+='<rect x="'+(30-r*0.85)+'" y="'+(30-r*0.85)+'" width="'+(r*1.7)+'" height="'+(r*1.7)+'"'+st+'/>';
+    else if(sh==='t') h+='<polygon points="30,'+(30-r)+' '+(30+r*0.95)+','+(30+r*0.75)+' '+(30-r*0.95)+','+(30+r*0.75)+'"'+st+'/>';
+    else { var p=[]; for(var i=0;i<10;i++){ var a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r; p.push((30+rr*Math.cos(a)).toFixed(1)+','+(30+rr*Math.sin(a)).toFixed(1)); } h+='<polygon points="'+p.join(' ')+'"'+st+'/>'; }
+    return h+'</svg>'; }
+  var F9=[['c','r',0],['s','b',1],['t','r',1],['z','g',0],['c','r',1],['t','b',0],['s','g',1],['s','r',0],['z','b',1]];
+  function SQ(L){ return '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0 10px">'+L.map(function(x,k){ return '<div style="border:2px solid #9AA3AF;border-radius:8px;background:#fff;color:#1E2430;padding:8px 10px;min-width:96px;text-align:center;font-weight:700;font-size:clamp(14px,3.6vmin,20px)"><div style="font-size:.75em;color:#667085">'+(k+1)+'</div>'+x+'</div>'; }).join('')+'</div>'; }
   var ROUNDS=[
+    /* ---------- 3 клас: властивості об’єкта ---------- */
+    {id:'v3t',ic:'📖',t:'Тема без слів: властивості',g:'3 клас',build:function(){
+      function T(t,b){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(b||'')}; }
+      return [
+        T('<b>Властивість</b> — ознака об’єкта: колір, форма, розмір, матеріал, смак','<div class="big4">🎨 🔷 📏 🪵 👅</div>'),
+        T('У властивості є <b>значення</b>','<div class="big4" style="font-size:clamp(20px,6vmin,34px)">колір — <b>червоний</b><br>форма — <b>кругла</b><br>розмір — <b>великий</b></div>'),
+        T('Картка об’єкта «М’яч»','<div class="big4">⚽</div><div class="cap">форма — кругла · матеріал — гума · розмір — середній</div>'),
+        T('Однакові об’єкти можуть мати <b>різні значення</b> властивостей','<div style="display:flex;gap:12px;justify-content:center">'+FG('c','r',1,90)+FG('c','b',1,90)+FG('c','y',0,90)+'</div><div class="cap">три кола: різний колір, різний розмір</div>'),
+        T('Змінити властивість — дати їй <b>нове значення</b>','<div style="display:flex;gap:12px;justify-content:center;align-items:center">'+FG('s','g',0,90)+'<span class="big4">→</span>'+FG('s','g',1,90)+'</div><div class="cap">розмір: малий → великий</div>'),
+        T('На комп’ютері теж є об’єкти з властивостями','<div class="big4">📄 🗂 🖼</div><div class="cap">файл — ім’я, розмір · слово — шрифт, колір · фігура — заливка, контур</div>')]; }},
+    {id:'v3a',ic:'🔎',t:'Що змінилося?',g:'3 клас',build:function(){
+      var c=[{type:'intro',q:'Що змінилося?',sub:'Ліворуч — було, праворуч — стало. Покажи пальцями номер властивості.'}];
+      function P(a,b){ return '<div style="display:flex;gap:14px;justify-content:center;align-items:center">'+a+'<span class="big4">→</span>'+b+'</div>'; }
+      [[FG('c','r',1,110),FG('c','b',1,110),0],[FG('t','g',0,110),FG('t','g',1,110),2],[FG('s','y',1,110),FG('z','y',1,110),1],[FG('z','r',0,110),FG('z','g',0,110),0],[FG('c','b',1,110),FG('c','b',0,110),2],[FG('t','r',1,110),FG('c','r',1,110),1],[FG('s','b',0,110),FG('s','r',0,110),0]].forEach(function(x){
+        c.push({type:'q',g:'num',p:P(x[0],x[1])+'<div class="q">Яка властивість змінилася?</div>',opts:['колір','форма','розмір'],a:x[2]}); });
+      return c; }},
+    {id:'v3b',ic:'🏷',t:'Властивість чи значення?',g:'3 клас',build:function(){
+      var c=[{type:'intro',q:'Властивість чи значення?',legend:[['✊','назва властивості'],['✋','значення']],sub:'Покажи кулак або долоню.'}];
+      [['колір',0],['зелений',1],['форма',0],['квадратний',1],['смак',0],['солоний',1],['розмір',0],['маленький',1],['матеріал',0],['скляний',1],['висота',0],['високий',1]].forEach(function(x){
+        c.push({type:'q',g:'rv',p:'<div class="q" style="font-size:clamp(28px,9vmin,52px)">'+x[0]+'</div>',a:x[1],ans:x[1]?'✋ Значення':'✊ Назва властивості'}); });
+      return c; }},
+    {id:'v3c',ic:'🕵️',t:'Детектив',g:'3 клас',build:function(){
+      var c=[{type:'intro',q:'Знайди фігуру',sub:'Покажи пальцями номер фігури: від 1 до 9, можна двома руками.'}];
+      var G='<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:420px;margin:0 auto 8px">'+F9.map(function(f,i){ return '<div style="background:#fff;border:2px solid #C3CCD9;border-radius:8px;text-align:center;font-weight:800;color:#1E2230">'+(i+1)+FG(f[0],f[1],f[2])+'</div>'; }).join('')+'</div>';
+      [['Червоний, круглий, маленький',1],['Синій квадрат',2],['Велика зірка',9],['Маленький синій',6],['Зелений, великий',7],['Червоний, великий, круглий',5],['Маленький квадрат',8],['Великий трикутник',3]].forEach(function(x){
+        c.push({type:'q',g:'fig9',p:G+'<div class="q">'+x[0]+'</div>',ans:'Фігура '+x[1]}); });
+      return c; }},
+    {id:'v3d',ic:'🤝',t:'Що спільного?',g:'3 клас',build:function(){
+      var c=[{type:'intro',q:'Що спільного?',sub:'Яке значення властивості однакове в усіх? Покажи номер.'}];
+      [['☀️ 🍋 🐤 🌻',['колір: жовтий','форма: кругла','розмір: великий']],['⚽ 🍊 🌍 🍩',['форма: кругла','колір: жовтий','смак: солодкий']],['🐘 🏠 🚌 🐳',['розмір: великий','колір: сірий','матеріал: дерево']],['🍫 🍯 🍬 🍰',['смак: солодкий','колір: білий','форма: квадратна']],['🪑 ✏️ 🪵 🎻',['матеріал: дерево','колір: червоний','розмір: малий']],['🍓 🚒 🍎 🌹',['колір: червоний','форма: кругла','смак: кислий']],['❄️ 🧊 🍦 ⛄',['температура: холодна','колір: синій','форма: зірка']]].forEach(function(x){
+        c.push({type:'q',g:'num',p:'<div class="big4" style="letter-spacing:8px">'+x[0]+'</div>',opts:x[1],a:0}); });
+      return c; }},
     /* ---------- 4 клас: моделі ---------- */
     {id:'m4t',ic:'📖',t:'Тема без слів: моделі',g:'4 клас',build:function(){
       function T(t,body){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(body||'')}; }
@@ -270,6 +310,45 @@ button{font:inherit;color:inherit}
       c.push({type:'q',g:'num',p:sv(T)+'<div class="q">Як зробити з цієї моделі ялинку вищою?</div>',opts:['додати ще трикутник зверху','фарбувати синім','прибрати стовбур'],a:0});
       c.push({type:'q',g:'num',p:sv([['r',50,65,80,60,'#F7D531'],['r',75,85,25,25,'#9AD3F5']])+'<div class="q">Чого бракує моделі будинку?</div>',opts:['даху','вікна','стін'],a:0});
       c.push({type:'q',g:'num',p:sv([['c',100,110,28,'#fff'],['c',100,35,14,'#fff'],['r',88,8,24,14,'#1E2430']])+'<div class="q">Чого бракує сніговику?</div>',opts:['середнього кола','капелюха','нижнього кола'],a:0});
+      return c; }},
+    /* ---------- 5 клас: впорядкування слайдів, виступ ---------- */
+    {id:'pr5t',ic:'📖',t:'Тема без слів: порядок слайдів і виступ',g:'5 клас',build:function(){
+      function T(t,body){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(body||'')}; }
+      return [
+        T('Слайди показують <b>по порядку</b>: титульний → зміст → «Дякую за увагу!»',SQ(['🏷 Назва','🌱 Крок 1','🌿 Крок 2','🌻 Крок 3','🙏 Дякую'])),
+        T('<b>Сортувальник слайдів</b> — усі слайди як картки. Перетягуй мишкою, щоб змінити порядок','<div class="big4">🖱 ↔ 🗂</div><div class="cap">Подання → Сортувальник слайдів</div>'),
+        T('<b>Видалити</b> — слайда більше немає. <b>Приховати</b> — у показі не видно, але у файлі лишається','<div class="big4">🗑 &nbsp; 🙈</div>'),
+        T('Показ: <b>F5</b> — з початку, <b>→</b> — далі, <b>←</b> — назад, <b>Esc</b> — вийти','<div class="big4">⌨️ F5 · → · Esc</div>'),
+        T('Добрий слайд: заголовок, <b>2–3 короткі пункти</b>, малюнок, великий шрифт','<div class="big4">🏷 + • • • + 🖼</div>'),
+        T('Виступ: <b>не читай</b> слайд, дивись на клас, 2–3 речення на слайд, разом ≈ 1 хвилина','<div class="big4">🎤 👀 ⏱</div>'),
+        T('⛑ Екран — на витягнуту руку. Біля комп’ютера не їмо й не п’ємо. Дим чи запах — кличу вчителя','')]; }},
+    {id:'pr5a',ic:'🔢',t:'Який порядок?',g:'5 клас',build:function(){
+      var c=[{type:'intro',q:'Який порядок?',sub:'Слайди перемішали. Покажи пальцями номер відповіді.'}];
+      [[['🥣 Снідаю','⏰ Прокинувся','🏫 Іду до школи','🪥 Чищу зуби'],'Який слайд має бути <b>першим</b>?',['⏰ Прокинувся','🥣 Снідаю','🪥 Чищу зуби'],0],
+       [['🌻 Квітка','🌱 Паросток','🫘 Насінина'],'Який слайд має бути <b>першим</b>?',['🫘 Насінина','🌱 Паросток','🌻 Квітка'],0],
+       [['🙏 Дякую за увагу','🐱 Чим годувати кота','🏷 Мій кіт Мурчик','🧶 Ігри з котом'],'Який слайд — <b>останній</b>?',['🙏 Дякую за увагу','🏷 Мій кіт Мурчик','🧶 Ігри з котом'],0],
+       [['🦋 Метелик','🐛 Гусінь','🥚 Яйце','🛌 Лялечка'],'Який слайд — <b>третій</b>?',['🛌 Лялечка','🐛 Гусінь','🦋 Метелик'],0],
+       [['🏷 Зима','❄️ Сніг','⛄ Сніговик','❄️ Сніг'],'Що тут не так?',['слайд «Сніг» повторюється','немає назви','слайди без номерів'],0],
+       [['❄️ Зима','🌸 Весна','🍂 Осінь','☀️ Літо'],'Яка пора має йти <b>після</b> «Весни»?',['☀️ Літо','🍂 Осінь','❄️ Зима'],0],
+       [['🍕 Печемо','🛒 Купуємо продукти','🍽 Їмо','🔪 Ріжемо'],'Який слайд — <b>другий</b>?',['🔪 Ріжемо','🍕 Печемо','🍽 Їмо'],0],
+       [['🌱 Крок 1','🌿 Крок 2','🌻 Крок 3','🙏 Дякую'],'Чого бракує на початку?',['титульного слайда з назвою','ще одного кроку','слайда «Дякую»'],0]].forEach(function(x){
+        c.push({type:'q',g:'num',p:SQ(x[0])+'<div class="q">'+x[1]+'</div>',opts:x[2],a:x[3]}); });
+      return c; }},
+    {id:'pr5b',ic:'⌨️',t:'Що натиснути?',g:'5 клас',build:function(){
+      var c=[{type:'intro',q:'Що натиснути?',sub:'Покажи пальцями номер клавіші.'}];
+      [['Почати показ з першого слайда',['F5','Esc','Delete']],['Вийти з показу',['Esc','F5','Enter']],['Наступний слайд у показі',['→ або Пробіл','←','Esc']],['Новий слайд',['Ctrl + M','Ctrl + S','Ctrl + Z']],['Зберегти презентацію',['Ctrl + S','Ctrl + M','F5']],['Скасувати помилку',['Ctrl + Z','Ctrl + S','Delete']],['Видалити виділений слайд',['Delete','Esc','Ctrl + M']],['Показ з поточного слайда',['Shift + F5','F5','Ctrl + F5']]].forEach(function(x){ c.push(nq(x[0],x[1],0)); });
+      c.push(nq('Де всі слайди видно як картки, щоб переставляти?',['Сортувальник слайдів','Показ слайдів','Нотатки'],0));
+      return c; }},
+    {id:'pr5c',ic:'🙈',t:'Сховати чи видалити?',g:'5 клас',build:function(){
+      var c=[{type:'intro',q:'Сховати чи видалити?',legend:[['✊','видалити'],['✋','сховати']],sub:'Покажи кулак або долоню.'}];
+      [['Той самий слайд випадково зробили двічі',0],['Слайд з відповідями — покажу, якщо спитають',1],['Порожній слайд, що з’явився випадково',0],['Слайд з відео — покажу, якщо залишиться час',1],['Слайд з помилкою, який уже переробили',0],['Додаткова карта — для тих, хто захоче подробиць',1],['Старий слайд, який більше ніколи не знадобиться',0],['Слайд із задачею для сильніших учнів',1]].forEach(function(x){
+        c.push({type:'q',g:'rv',p:'<div class="q">'+x[0]+'</div>',a:x[1],ans:x[1]?'✋ Сховати':'✊ Видалити'}); });
+      c.push(nq('Прихований слайд у показі…',['не видно, але він є у файлі','видно','видалено назавжди'],0));
+      return c; }},
+    {id:'pr5d',ic:'🎤',t:'Добрий виступ?',g:'5 клас',build:function(){
+      var c=[{type:'intro',q:'Так виступати добре?',legend:[['👍','добре'],['👎','погано']],sub:'Покажи палець угору або вниз.'}];
+      [['Читаю слайд уголос слово в слово',1],['Дивлюся на клас',0],['Говорю дуже швидко, щоб усе встигнути',1],['Починаю: «Мене звати… Моя тема…»',0],['Стою спиною до класу й дивлюсь в екран',1],['На кожен слайд — 2–3 речення',0],['На слайді 15 рядків дрібного тексту',1],['Закінчую: «Дякую за увагу! Є запитання?»',0],['Перед виступом тренуюся вдома',0],['На кожному слайді нова анімація зі звуком',1]].forEach(function(x){
+        c.push({type:'q',g:'tf',p:'<div class="q">'+x[0]+'</div>',a:x[1],ans:x[1]?'👎 Погано':'👍 Добре'}); });
       return c; }},
     /* ---------- 6 клас: створення, редагування, форматування ---------- */
     {id:'w6t',ic:'📖',t:'Тема без слів: створення, редагування, форматування',g:'6 клас',build:function(){
@@ -333,7 +412,7 @@ button{font:inherit;color:inherit}
   function back(){ if(open){ open=false; render(); return; } if(idx>0){ idx--; render(); } else showMenu(); }
   function start(id){ cur=ROUNDS.filter(function(r){ return r.id===id; })[0]; deck=cur.build(); deck.forEach(function(c){ if(c.type!=='q'||!c.opts||c.opts.length<2) return; var h=0,k=String(c.p||''); for(var i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))%100003; var ord=mix(c.opts,h+7),ans=c.opts[c.a]; c.opts=ord.map(function(i){ return c.opts[i]; }); c.a=c.opts.indexOf(ans); }); deck.push({type:'end'}); idx=0; open=false; $('menu').hidden=true; $('stage').hidden=false; wake(); render(); }
   function showMenu(){ $('stage').hidden=true; $('menu').hidden=false; }
-  var CL=['4 клас','6 клас'],cls=null; try{ cls=localStorage.getItem('tysha-mv-cls'); }catch(e){} if(CL.indexOf(cls)<0) cls=CL[0];
+  var CL=['3 клас','4 клас','5 клас','6 клас'],cls=null; try{ cls=localStorage.getItem('tysha-mv-cls'); }catch(e){} if(CL.indexOf(cls)<0) cls=CL[0];
   function menu(){ $('rounds').innerHTML='<div class="clsb">'+CL.map(function(k){ return '<button type="button" class="cb'+(k===cls?' on':'')+'" data-c="'+k+'">'+k+'</button>'; }).join('')+'</div>'+ROUNDS.filter(function(r){ return r.g===cls; }).map(function(r){ var n=r.build().filter(function(x){ return x.type==='q'||x.type==='teach'; }).length; return '<button class="rbtn" type="button" data-r="'+r.id+'"><span class="ic">'+r.ic+'</span><b>'+r.t+' <span class="pill">'+r.g+'</span></b><span>'+n+' карток · ≈ '+Math.round(n*0.5+1)+' хв</span></button>'; }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.rbtn'),function(b){ b.addEventListener('click',function(){ start(b.getAttribute('data-r')); }); });
   Array.prototype.forEach.call(document.querySelectorAll('.cb'),function(b){ b.addEventListener('click',function(){ cls=b.getAttribute('data-c'); try{ localStorage.setItem('tysha-mv-cls',cls); }catch(e){} menu(); }); }); }
