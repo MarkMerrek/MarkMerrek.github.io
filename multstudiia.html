@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мультстудія</title>
+<meta name="claude:search" content="Мультстудія для гуртка 1–4 класів на планшетах: малюємо кадри на клітинковому полі й запускаємо їх як мультфільм. Рівні із зірочками (лампочка, світлофор, сніжинка, ракета, ялинка, стрибучий м’ячик) і вільна студія з трьома комірками.">
+<style>
+/* VOICE: весела, дитяча, великі кнопки
+   IDEA: кіностудія — плівка з кадрами внизу, екран угорі
+   PICTURE: саме поле кадру, найбільше на екрані
+   COLOUR: теплий світлий фон, синій акцент, плівка темна
+   LAYOUT: поле ліворуч, інструменти праворуч, кадри внизу; на телефоні стовпчиком */
+:root{--bg:#F4F1EA;--surface:#FFFFFF;--surface-2:#ECE7DC;--ink:#1F2230;--muted:#6E6A60;--line:#D9D2C3;--accent:#3B5BDB;--ok:#2F9E44;--bad:#E03131;--film:#2B2D36;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171F;--surface:#1F2230;--surface-2:#2A2E3D;--ink:#F1F2F6;--muted:#A3A7B5;--line:#383D4F;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--film:#0E1016;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171F;--surface:#1F2230;--surface-2:#2A2E3D;--ink:#F1F2F6;--muted:#A3A7B5;--line:#383D4F;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--film:#0E1016;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{min-height:100%;max-width:1180px;margin:0 auto;padding:12px 16px 24px}
+h1{font-size:clamp(30px,5vw,46px);margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-size:18px;margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+.tile{border:0;border-radius:24px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tile .e{font-size:60px;line-height:1}.tile b{font-size:24px}.tile span{color:var(--muted);font-size:16px;text-align:center}
+.tot{text-align:center;font-size:22px;font-weight:800;margin:0 0 10px}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.lv button{border:0;border-radius:18px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:17px;text-align:center}
+.lv .n{font-size:34px;line-height:1}.lv .st{font-size:20px;letter-spacing:2px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.back{border:0;background:var(--surface);border-radius:14px;width:52px;height:52px;font-size:26px;font-weight:800;box-shadow:0 2px 0 var(--line);flex:none}
+.top h2{margin:0;font-size:24px;flex:1;min-width:160px}
+.task{background:var(--surface);border-radius:16px;padding:10px 14px;font-size:18px;line-height:1.4;margin-bottom:10px;box-shadow:0 2px 0 var(--line)}
+.task small{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.b{border:0;border-radius:14px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:0 14px;min-height:48px;font-size:17px;font-weight:800;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.b.big{background:var(--accent);color:#fff;box-shadow:none}.b.ok{background:var(--ok);color:#fff;box-shadow:none}
+.b.on{outline:3px solid var(--accent);outline-offset:1px}
+.b:disabled{opacity:.4}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
+@media (max-width:760px){.work{grid-template-columns:1fr}}
+.stage{background:var(--surface);border-radius:16px;padding:8px;box-shadow:0 2px 0 var(--line)}
+canvas.cv{width:100%;display:block;border-radius:8px;touch-action:none;background:#fff}
+.side{display:grid;gap:10px}
+.box{background:var(--surface);border-radius:16px;padding:10px;box-shadow:0 2px 0 var(--line)}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--muted)}
+.pal{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sw{border:3px solid var(--line);border-radius:10px;aspect-ratio:1;padding:0}
+.sw[aria-pressed="true"]{outline:4px solid var(--accent);outline-offset:1px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tools .b{padding:4px 4px;font-size:14px;flex-direction:column;gap:2px;line-height:1.1}
+.wide{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.wide .b{font-size:15px}
+.arrows{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.film{background:var(--film);border-radius:16px;padding:10px;margin-top:12px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x proximity}
+.fr{flex:none;border:3px solid transparent;border-radius:10px;padding:0;background:#fff;position:relative;width:92px;scroll-snap-align:start}
+.fr canvas{width:100%;display:block;border-radius:7px}
+.fr span{position:absolute;left:4px;top:2px;font-size:13px;font-weight:800;color:#1F2230;background:rgba(255,255,255,.85);border-radius:6px;padding:0 5px}
+.fr[aria-current="true"]{border-color:#FCC419}
+.fbar{display:flex;flex-wrap:wrap;gap:8px}
+.fbar .b{min-height:44px;font-size:15px}
+.fb{min-height:30px;font-size:19px;font-weight:800;text-align:center;margin-top:10px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.ref{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.ref canvas{width:120px;border-radius:6px;border:2px solid var(--line);background:#fff}
+.win{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.win .bx{background:var(--surface);border-radius:24px;padding:24px;max-width:420px;width:100%;text-align:center}
+.win .stars{font-size:54px;letter-spacing:6px}
+.win h3{font-size:28px;margin:8px 0}
+.win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--muted);text-align:center;font-size:15px;margin-top:8px}
+.small{font-size:15px;color:var(--muted);text-align:center;margin-top:16px}
+.small button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:15px}
+.ask{display:inline-flex;gap:6px;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="menu" class="scr">
+  <h1>🎬 Мультстудія</h1>
+  <p class="sub">Мультфільм — це багато малюнків-кадрів, які швидко змінюють один одного. Намалюй кадри — і вони оживуть!</p>
+  <div class="tot" id="tot"></div>
+  <div class="tiles">
+    <button class="tile" type="button" id="goLv"><span class="e">🎞</span><b>Завдання</b><span>Лампочка, світлофор, сніжинка, ракета, ялинка і стрибучий м’ячик</span></button>
+    <button class="tile" type="button" id="goFree"><span class="e">🎨</span><b>Вільна студія</b><span>Свій мультик — зберігається сам у комірку 1, 2 чи 3</span></button>
+  </div>
+  <p class="hint">Порада: кнопка «⧉ Копія кадру» робить новий кадр таким самим — тоді змінюєш лише трохи. Так роблять справжні мультиплікатори.</p>
+</div>
+
+<div id="lvs" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2>Завдання</h2></div>
+  <div class="tot" id="tot2"></div>
+  <div class="lv" id="lvList"></div>
+  <p class="small"><button type="button" id="reset">Почати все спочатку (стерти зірочки)</button></p>
+</div>
+
+<div id="play" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2 id="pt"></h2>
+    <button class="b big" type="button" id="bPlay">▶ Дивитись</button>
+    <span class="ask"><button class="b" type="button" data-sp="0" title="повільно">🐢</button><button class="b" type="button" data-sp="1" title="звичайно">🚶</button><button class="b" type="button" data-sp="2" title="швидко">🐇</button></span>
+    <button class="b ok" type="button" id="bChk">✔ Перевірити</button></div>
+  <div class="task" id="ptask"></div>
+  <div class="work">
+    <div class="stage"><canvas class="cv" id="cv"></canvas></div>
+    <div class="side">
+      <div class="box"><h3>Колір</h3><div class="pal" id="pal"></div></div>
+      <div class="box"><h3>Інструмент</h3><div class="tools">
+        <button class="b" type="button" data-tool="pen"><span>🖌</span>Пензлик</button><button class="b" type="button" data-tool="er"><span>🧽</span>Гумка</button><button class="b" type="button" data-tool="fill"><span>🪣</span>Заливка</button></div>
+        <div class="wide"><button class="b" type="button" id="bUndo">↶ Скасувати</button><button class="b" type="button" id="bOnion">👻 Просвічування кадрів</button></div></div>
+      <div class="box"><h3>Зсунути весь кадр</h3><div class="arrows"><button class="b" type="button" data-sh="-1,0">⇦</button><button class="b" type="button" data-sh="0,-1">⇧</button><button class="b" type="button" data-sh="0,1">⇩</button><button class="b" type="button" data-sh="1,0">⇨</button></div></div>
+      <div class="box" id="slots" hidden><h3>Мої мультики</h3><div class="arrows" style="grid-template-columns:repeat(3,1fr)"><button class="b" type="button" data-slot="0">💾 1</button><button class="b" type="button" data-slot="1">💾 2</button><button class="b" type="button" data-slot="2">💾 3</button></div>
+        <h3 style="margin-top:8px">Фон</h3><div class="arrows" style="grid-template-columns:repeat(3,1fr)"><button class="b" type="button" data-bg="#FFFFFF">білий</button><button class="b" type="button" data-bg="#D0EBFF">небо</button><button class="b" type="button" data-bg="#20304A">ніч</button></div></div>
+    </div>
+  </div>
+  <div class="film">
+    <div class="strip" id="strip"></div>
+    <div class="fbar"><button class="b" type="button" id="fCopy">⧉ Копія кадру</button><button class="b" type="button" id="fNew">➕ Порожній кадр</button><button class="b" type="button" id="fLeft">◀ Переставити</button><button class="b" type="button" id="fRight">Переставити ▶</button><button class="b" type="button" id="fDel">🗑 Видалити кадр</button><button class="b" type="button" id="fClear">✖ Очистити кадр</button></div>
+  </div>
+  <div class="fb" id="fb"></div>
+</div>
+
+<div class="win" id="win" hidden><div class="bx"><div class="stars" id="wst"></div><h3 id="wh"></h3><p id="wp"></p><div class="row"><button class="b" type="button" id="wAgain">↺ Ще раз</button><button class="b big" type="button" id="wNext">Далі →</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=16,Hh=12,N=W*Hh;
+const PAL=[null,['чорний','#1E2430'],['білий','#FFFFFF'],['червоний','#E03131'],['помаранчевий','#F76707'],['жовтий','#FCC419'],['зелений','#40C057'],['темно-зелений','#2B8A3E'],['блакитний','#74C0FC'],['синій','#1C7ED6'],['коричневий','#8B5A2B'],['сірий','#9AA3AF'],['рожевий','#F783AC']];
+const CH={K:1,W:2,R:3,O:4,Y:5,G:6,D:7,L:8,B:9,N:10,S:11,P:12};
+const LIGHTS=[2,3,4,5,8,9,12];
+function art(rows){ const f=new Array(N).fill(0); rows.forEach((r,y)=>{ for(let x=0;x<Math.min(W,r.length);x++){ const v=CH[r[x]]; if(v) f[y*W+x]=v; } }); return f; }
+function shift(f,dx,dy){ const g=new Array(N).fill(0); for(let y=0;y<Hh;y++) for(let x=0;x<W;x++){ const v=f[y*W+x]; if(!v) continue; const nx=x+dx,ny=y+dy; if(nx>=0&&nx<W&&ny>=0&&ny<Hh) g[ny*W+nx]=v; } return g; }
+const eq=(a,b)=>a.every((v,i)=>v===b[i]);
+const empty=f=>f.every(v=>!v);
+const diffCount=(a,b)=>a.reduce((n,v,i)=>n+(v!==b[i]?1:0),0);
+
+/* ---------- рівні ---------- */
+const LAMP=art(['','','......YYYY......','.....YYYYYY.....','.....YYYYYY.....','.....YYYYYY.....','......YYYY......','.......YY.......','......KKKK......','......KKKK......']);
+const LAMP2=LAMP.map(v=>v===CH.Y?CH.S:v);
+const TL=art(['','......KKKK......','......KSSK......','......KSSK......','......KKKK......','......KSSK......','......KSSK......','......KKKK......','......KSSK......','......KSSK......','......KKKK......','.......KK.......']);
+function lampAt(f,row,col){ const g=f.slice(); [[row,7],[row,8],[row+1,7],[row+1,8]].forEach(([y,x])=>g[y*W+x]=col); return g; }
+const TLT=[lampAt(TL,2,CH.R),lampAt(TL,5,CH.Y),lampAt(TL,8,CH.G)];
+function ball(x,y){ const f=new Array(N).fill(0); [[0,1],[0,2],[1,0],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[3,1],[3,2]].forEach(([dy,dx])=>f[(y+dy)*W+x+dx]=CH.R); return f; }
+const SNOW=art(['.......W........','......WWW.......','.......W........']);
+const ROCKET=art(['','','','','','','','.......R........','......SSS.......','......SBS.......','......SSS.......','......O.O.......']);
+const TREE=art(['.......D........','......DDD.......','.....DDDDD......','......DDD.......','.....DDDDD......','....DDDDDDD.....','.....DDDDD......','....DDDDDDD.....','...DDDDDDDDD....','..DDDDDDDDDDD...','.......NN.......','.......NN.......']);
+const FACE=art(['','....YYYYYYYY....','...YYYYYYYYYY...','...YYKKYYKKYY...','...YYKKYYKKYY...','...YYYYYYYYYY...','...YKYYYYYYKY...','...YYKKKKKKYY...','...YYYYYYYYYY...','....YYYYYYYY....']);
+const WINK=FACE.slice(); [3*W+9,3*W+10].forEach(i=>WINK[i]=CH.Y);
+const BALL2=art(['','','','','','','','','','','.......RR.......','.......RR.......']);
+
+const LV=[
+ {id:'lamp',e:'💡',t:'Лампочка',d:'Зроби так, щоб лампочка блимала: у 2-му кадрі вона <b>не світить</b> — жовте стає <b>сірим</b>.',hint:'Натисни «⧉ Копія кадру», обери сірий і «🪣 Заливка» — торкнись жовтого.',bg:'#FFFFFF',start:[LAMP],check:F=>F.length!==2?[0,'Має бути рівно 2 кадри.']:!eq(F[0],LAMP)?[0,'1-й кадр змінився — його не чіпай.']:eq(F[1],LAMP2)?[1]:[0,'2-й кадр ще не такий: усе жовте має стати сірим, решта — як була.']},
+ {id:'tl',e:'🚦',t:'Світлофор',d:'3 кадри: у 1-му світить <b>червоний</b> (верхній), у 2-му — <b>жовтий</b> (середній), у 3-му — <b>зелений</b> (нижній). Інші вогники — сірі.',hint:'Обери колір і пензликом розфарбуй 4 клітинки вогника.',bg:'#FFFFFF',start:[TL,TL,TL],check:F=>F.length!==3?[0,'Має бути рівно 3 кадри.']:(()=>{ const n=TLT.filter((t,i)=>eq(F[i],t)).length; return n===3?[1]:[0,'Правильних кадрів: '+n+' з 3.']; })()},
+ {id:'roll',e:'⚽',t:'М’ячик котиться',d:'Є 1-й і 3-й кадри. Домалюй <b>2-й</b>: м’ячик рівно посередині між ними.',hint:'«👻 Просвічування» показує сусідні кадри. Можна видалити порожній 2-й кадр, зробити копію 1-го і зсунути її стрілкою ⇨ — порахуй, скільки разів.',bg:'#FFFFFF',start:[ball(1,7),new Array(N).fill(0),ball(11,7)],check:F=>F.length!==3?[0,'Має бути рівно 3 кадри.']:eq(F[1],ball(6,7))&&eq(F[0],ball(1,7))&&eq(F[2],ball(11,7))?[1]:[0,'2-й кадр ще не такий: м’ячик має бути рівно посередині між 1-м і 3-м.']},
+ {id:'snow',e:'❄️',t:'Сніжинка падає',d:'Зроби щонайменше <b>5 кадрів</b>: у кожному наступному сніжинка на <b>1 клітинку нижче</b>.',hint:'«⧉ Копія кадру», потім «⇩». І так ще раз, і ще…',bg:'#D0EBFF',start:[SNOW],check:F=>{ if(F.length<5) return [0,'Кадрів поки '+F.length+', а треба хоча б 5.']; if(!eq(F[0],SNOW)) return [0,'1-й кадр змінився.']; for(let i=1;i<F.length;i++) if(!eq(F[i],shift(F[i-1],0,1))) return [0,'Кадр '+(i+1)+': сніжинка має бути рівно на 1 клітинку нижче, ніж у кадрі '+i+'.']; return [1]; }},
+ {id:'wink',e:'😉',t:'Смайлик підморгує',d:'Зроби 2-й кадр, у якому смайлик <b>підморгує</b> — як на зразку.',hint:'Скопіюй кадр і зафарбуй жовтим верхню половинку правого ока.',bg:'#FFFFFF',start:[FACE],ref:WINK,check:F=>F.length!==2?[0,'Має бути рівно 2 кадри.']:!eq(F[0],FACE)?[0,'1-й кадр змінився.']:eq(F[1],WINK)?[1]:[0,'2-й кадр ще не як на зразку.']},
+ {id:'rocket',e:'🚀',t:'Ракета злітає',d:'Щонайменше <b>4 кадри</b>: у кожному наступному ракета на <b>2 клітинки вище</b>.',hint:'Копія кадру, потім «⇧» два рази.',bg:'#20304A',start:[ROCKET],check:F=>{ if(F.length<4) return [0,'Кадрів поки '+F.length+', а треба хоча б 4.']; if(!eq(F[0],ROCKET)) return [0,'1-й кадр змінився.']; for(let i=1;i<F.length;i++) if(!eq(F[i],shift(F[i-1],0,-2))) return [0,'Кадр '+(i+1)+': ракета має бути рівно на 2 клітинки вище.']; return [1]; }},
+ {id:'tree',e:'🎄',t:'Ялинка засвічується',d:'Щонайменше <b>5 кадрів</b>: у кожному наступному на ялинці запалюється <b>рівно один новий вогник</b> (будь-якого яскравого кольору). Старі вогники не гаснуть.',hint:'Копія кадру → одна нова кольорова клітинка на зеленому → знову копія…',bg:'#20304A',start:[TREE],check:F=>{ if(F.length<5) return [0,'Кадрів поки '+F.length+', а треба хоча б 5.']; if(!eq(F[0],TREE)) return [0,'1-й кадр змінився.']; for(let i=1;i<F.length;i++){ const a=F[i-1],b=F[i]; let ch=[]; for(let k=0;k<N;k++) if(a[k]!==b[k]) ch.push(k); if(ch.length!==1) return [0,'Кадр '+(i+1)+': має змінитися рівно одна клітинка, а змінилося '+ch.length+'.']; const k=ch[0]; if(a[k]!==CH.D||LIGHTS.indexOf(b[k])<0) return [0,'Кадр '+(i+1)+': вогник має бути яскравим і на зеленій гілці.']; } return [1]; }},
+ {id:'bounce',e:'🏀',t:'Стрибучий м’ячик',d:'Щонайменше <b>6 кадрів</b>: м’ячик підскакує <b>вгору</b>, а потім падає <b>назад униз</b> — в останньому кадрі він знову внизу, там, де в першому. Між кадрами він тільки рухається вгору-вниз.',hint:'Копія + ⇧ кілька разів, потім копія + ⇩.',bg:'#FFFFFF',start:[BALL2],check:F=>{ if(F.length<6) return [0,'Кадрів поки '+F.length+', а треба хоча б 6.']; if(!eq(F[0],BALL2)) return [0,'1-й кадр змінився.']; const ys=[]; for(let i=0;i<F.length;i++){ let found=null; for(let dy=-11;dy<=0;dy++) if(eq(F[i],shift(BALL2,0,dy))){ found=dy; break; } if(found===null) return [0,'Кадр '+(i+1)+': м’ячик має лише зсуватися вгору чи вниз, без перемальовування.']; ys.push(found); }
+   let p=0; while(p<ys.length-1&&ys[p+1]<ys[p]) p++; if(p<2) return [0,'М’ячик має піднятися хоча б на 2 кадри поспіль.']; for(let i=p;i<ys.length-1;i++) if(!(ys[i+1]>ys[i])) return [0,'Після найвищої точки м’ячик має тільки падати.']; return ys[ys.length-1]===0?[1]:[0,'В останньому кадрі м’ячик має повернутися вниз.']; }},
+ {id:'own',e:'🎬',t:'Мій мультик',d:'Намалюй свій мультик: щонайменше <b>6 кадрів</b>, жоден не порожній, сусідні кадри різні, використано хоча б <b>3 кольори</b>.',hint:'Ідеї: сніговик махає рукою, рибка пливе, сонце сходить.',bg:'#FFFFFF',start:[new Array(N).fill(0)],check:F=>{ if(F.length<6) return [0,'Кадрів поки '+F.length+', а треба хоча б 6.']; for(let i=0;i<F.length;i++) if(empty(F[i])) return [0,'Кадр '+(i+1)+' порожній.']; for(let i=1;i<F.length;i++) if(eq(F[i],F[i-1])) return [0,'Кадри '+i+' і '+(i+1)+' однакові — щось має змінитися.']; const cs=new Set(); F.forEach(f=>f.forEach(v=>v&&cs.add(v))); return cs.size>=3?[1]:[0,'Кольорів поки '+cs.size+', а треба хоча б 3.']; }}
+];
+
+/* ---------- збереження ---------- */
+let ST={stars:{},songs:[null,null,null]};const SK='multstudiia-v1';
+try{ const r=JSON.parse(localStorage.getItem(SK)||'null'); if(r){ ST.stars=r.stars||{}; ST.songs=r.songs||ST.songs; } }catch(e){}
+function save(){ try{ localStorage.setItem(SK,JSON.stringify(ST)); }catch(e){} }
+function tots(){ let n=0; LV.forEach(l=>n+=ST.stars[l.id]||0); $('tot').textContent=$('tot2').textContent='⭐ '+n+' з '+LV.length*3; }
+
+/* ---------- стан редактора ---------- */
+let cur=null,tool='pen',col=CH.R,onion=true,playing=null,hist=[],speed=1;
+const SPEEDS=[3,6,10];
+function snap(){ hist.push(JSON.stringify({f:cur.F,i:cur.i})); if(hist.length>40) hist.shift(); }
+function undo(){ const s=hist.pop(); if(!s) return; const o=JSON.parse(s); cur.F=o.f; cur.i=o.i; afterChange(); }
+
+const cv=$('cv'),ctx=cv.getContext('2d');
+function size(){ const w=cv.clientWidth||600,dpr=window.devicePixelRatio||1; cv.width=Math.round(w*dpr); cv.height=Math.round(w*Hh/W*dpr); cv.style.height=(w*Hh/W)+'px'; }
+function drawFrame(c,f,bg,cs,onionF,grid){ c.fillStyle=bg; c.fillRect(0,0,W*cs,Hh*cs);
+  if(onionF) onionF.forEach(o=>{ c.globalAlpha=o.a; o.f.forEach((v,k)=>{ if(v){ c.fillStyle=PAL[v][1]; c.fillRect((k%W)*cs,Math.floor(k/W)*cs,cs,cs); } }); }); c.globalAlpha=1;
+  f.forEach((v,k)=>{ if(v){ c.fillStyle=PAL[v][1]; c.fillRect((k%W)*cs,Math.floor(k/W)*cs,cs,cs); } });
+  if(grid){ c.strokeStyle=bg==='#20304A'?'rgba(255,255,255,.12)':'rgba(0,0,0,.09)'; c.lineWidth=1; c.beginPath(); for(let x=0;x<=W;x++){ c.moveTo(x*cs+.5,0); c.lineTo(x*cs+.5,Hh*cs); } for(let y=0;y<=Hh;y++){ c.moveTo(0,y*cs+.5); c.lineTo(W*cs,y*cs+.5); } c.stroke(); } }
+function render(){ if(!cur) return; size(); const cs=cv.width/W; ctx.setTransform(1,0,0,1,0,0);
+  if(playing){ drawFrame(ctx,cur.F[playing.k],cur.bg,cs,null,false); return; }
+  const on=[]; if(onion){ if(cur.F[cur.i-1]) on.push({f:cur.F[cur.i-1],a:.22}); if(cur.lv&&cur.lv.id==='roll'&&cur.F[cur.i+1]) on.push({f:cur.F[cur.i+1],a:.22}); }
+  drawFrame(ctx,cur.F[cur.i],cur.bg,cs,on,true); }
+function strip(){ const s=$('strip'); s.innerHTML=cur.F.map((f,i)=>'<button type="button" class="fr" data-f="'+i+'" aria-current="'+(i===cur.i)+'"><canvas width="96" height="72"></canvas><span>'+(i+1)+'</span></button>').join('');
+  s.querySelectorAll('.fr').forEach(b=>{ const i=+b.dataset.f; drawFrame(b.querySelector('canvas').getContext('2d'),cur.F[i],cur.bg,6,null,false); b.onclick=()=>{ stop(); cur.i=i; afterChange(true); }; });
+  const a=s.querySelector('[aria-current="true"]'); if(a){ const l=a.offsetLeft-s.offsetLeft; if(l<s.scrollLeft) s.scrollLeft=l-8; else if(l+a.offsetWidth>s.scrollLeft+s.clientWidth) s.scrollLeft=l+a.offsetWidth-s.clientWidth+8; } }
+function afterChange(noSave){ render(); strip(); $('fb').textContent=''; $('fb').className='fb'; if(cur.free&&!noSave) saveFree(); }
+function pal(){ $('pal').innerHTML=PAL.map((p,i)=>i?'<button type="button" class="sw" data-c="'+i+'" title="'+p[0]+'" aria-pressed="'+(i===col&&tool!=='er')+'" style="background:'+p[1]+'"></button>':'').join('');
+  $('pal').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ col=+b.dataset.c; if(tool==='er') tool='pen'; pal(); tools(); }); }
+function tools(){ document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===tool)); $('bOnion').classList.toggle('on',onion); document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===speed)); }
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{ tool=b.dataset.tool; pal(); tools(); });
+$('bOnion').onclick=()=>{ onion=!onion; tools(); render(); };
+$('bUndo').onclick=()=>{ stop(); undo(); };
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{ speed=+b.dataset.sp; tools(); if(playing){ stop(); play(); } if(cur&&cur.free) saveFree(); });
+document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{ stop(); snap(); const [dx,dy]=b.dataset.sh.split(',').map(Number); cur.F[cur.i]=shift(cur.F[cur.i],dx,dy); afterChange(); });
+
+/* малювання */
+let painting=false,last=-1;
+function cellAt(e){ const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*Hh); return x<0||y<0||x>=W||y>=Hh?-1:y*W+x; }
+function fill(f,k,v){ const t=f[k]; if(t===v) return; const st=[k]; while(st.length){ const p=st.pop(); if(f[p]!==t) continue; f[p]=v; const x=p%W,y=Math.floor(p/W); if(x>0) st.push(p-1); if(x<W-1) st.push(p+1); if(y>0) st.push(p-W); if(y<Hh-1) st.push(p+W); } }
+function paint(k){ if(k<0||k===last) return; last=k; const f=cur.F[cur.i]; if(tool==='fill'){ fill(f,k,col); } else f[k]=tool==='er'?0:col; render(); }
+cv.addEventListener('pointerdown',e=>{ if(!cur) return; stop(); e.preventDefault(); snap(); painting=true; last=-1; try{ cv.setPointerCapture(e.pointerId); }catch(_){} paint(cellAt(e)); if(tool==='fill') painting=false; });
+cv.addEventListener('pointermove',e=>{ if(painting) paint(cellAt(e)); });
+function up(){ if(painting){ painting=false; afterChange(); } } cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+
+/* кадри */
+$('fCopy').onclick=()=>{ stop(); if(cur.F.length>=40) return; snap(); cur.F.splice(cur.i+1,0,cur.F[cur.i].slice()); cur.i++; afterChange(); };
+$('fNew').onclick=()=>{ stop(); if(cur.F.length>=40) return; snap(); cur.F.splice(cur.i+1,0,new Array(N).fill(0)); cur.i++; afterChange(); };
+$('fDel').onclick=()=>{ stop(); if(cur.F.length<2) return; snap(); cur.F.splice(cur.i,1); cur.i=Math.max(0,cur.i-1); afterChange(); };
+$('fClear').onclick=()=>{ stop(); snap(); cur.F[cur.i]=new Array(N).fill(0); afterChange(); };
+$('fLeft').onclick=()=>{ stop(); if(cur.i<1) return; snap(); const t=cur.F[cur.i]; cur.F[cur.i]=cur.F[cur.i-1]; cur.F[cur.i-1]=t; cur.i--; afterChange(); };
+$('fRight').onclick=()=>{ stop(); if(cur.i>=cur.F.length-1) return; snap(); const t=cur.F[cur.i]; cur.F[cur.i]=cur.F[cur.i+1]; cur.F[cur.i+1]=t; cur.i++; afterChange(); };
+
+/* перегляд */
+function play(){ playing={k:0,t:setInterval(()=>{ playing.k=(playing.k+1)%cur.F.length; render(); },1000/SPEEDS[speed])}; $('bPlay').textContent='⏹ Стоп'; render(); }
+function stop(){ if(playing){ clearInterval(playing.t); playing=null; $('bPlay').textContent='▶ Дивитись'; render(); } }
+$('bPlay').onclick=()=>{ if(playing) stop(); else play(); };
+
+/* екрани */
+function show(id){ stop(); ['menu','lvs','play'].forEach(x=>$(x).hidden=x!==id); window.scrollTo(0,0); tots(); }
+function lvList(){ $('lvList').innerHTML=LV.map((l,i)=>{ const s=ST.stars[l.id]||0; return '<button type="button" data-l="'+i+'"><span class="n">'+l.e+'</span>'+l.t+'<span class="st">'+'⭐'.repeat(s)+'<span style="opacity:.25">'+'⭐'.repeat(3-s)+'</span></span></button>'; }).join('');
+  $('lvList').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>open(+b.dataset.l)); }
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{ if(!$('play').hidden&&cur&&cur.lv){ lvList(); show('lvs'); } else show('menu'); });
+$('goLv').onclick=()=>{ lvList(); show('lvs'); };
+$('goFree').onclick=()=>openFree();
+$('reset').onclick=()=>{ if(!$('reset').dataset.arm){ $('reset').dataset.arm=1; $('reset').textContent='Точно стерти? Натисни ще раз'; return; } ST.stars={}; save(); delete $('reset').dataset.arm; $('reset').textContent='Почати все спочатку (стерти зірочки)'; lvList(); tots(); };
+
+function open(i){ const l=LV[i]; cur={lv:l,idx:i,F:l.start.map(f=>f.slice()),i:0,bg:l.bg,fails:0}; hist=[]; show('play'); $('pt').textContent=l.e+' '+l.t; $('slots').hidden=true; $('bChk').hidden=false;
+  $('ptask').innerHTML=l.d+'<small>💡 '+l.hint+'</small>'+(l.ref?'<div class="ref"><span>Зразок 2-го кадру:</span><canvas id="refc" width="160" height="120"></canvas></div>':'');
+  if(l.ref) drawFrame($('refc').getContext('2d'),l.ref,l.bg,10,null,false);
+  pal(); tools(); afterChange(true); }
+$('bChk').onclick=()=>{ stop(); const r=cur.lv.check(cur.F); if(r[0]){ const s=cur.fails<=1?3:cur.fails<=3?2:1; if((ST.stars[cur.lv.id]||0)<s){ ST.stars[cur.lv.id]=s; save(); } play(); setTimeout(()=>win(s),Math.min(3000,cur.F.length*1000/SPEEDS[speed]+600)); } else { cur.fails++; $('fb').textContent=r[1]; $('fb').className='fb bad'; } };
+function win(s){ stop(); $('wst').textContent='⭐'.repeat(s)+'☆'.repeat(3-s); $('wh').textContent=s===3?'Чудовий мультик!':'Готово!'; $('wp').textContent=s===3?'З першої чи другої спроби.':'Менше помилок — і буде 3 зірки.';
+  const nx=cur.idx+1<LV.length?cur.idx+1:-1; $('wNext').hidden=nx<0; $('wNext').onclick=()=>{ $('win').hidden=true; open(nx); }; $('wAgain').onclick=()=>{ $('win').hidden=true; open(cur.idx); }; $('win').hidden=false; }
+
+/* вільна студія */
+let slot=0;
+function openFree(){ cur={free:1,F:[new Array(N).fill(0)],i:0,bg:'#FFFFFF'}; hist=[]; show('play'); $('pt').textContent='🎨 Вільна студія'; $('slots').hidden=false; $('bChk').hidden=true;
+  $('ptask').innerHTML='Малюй що хочеш! Мультик зберігається сам у вибрану комірку 💾.<small>Порада: «⧉ Копія кадру» + маленька зміна = плавний рух. «👻 Просвічування» показує попередній кадр.</small>';
+  pal(); tools(); loadFree(); }
+function loadFree(){ stop(); const s=ST.songs[slot]; if(s&&s.F&&s.F.length){ cur.F=s.F.map(f=>f.slice()); cur.bg=s.bg||'#FFFFFF'; speed=s.sp==null?1:s.sp; } else { cur.F=[new Array(N).fill(0)]; cur.bg='#FFFFFF'; } cur.i=0; hist=[]; slotsUI(); tools(); afterChange(true); }
+function saveFree(){ ST.songs[slot]=cur.F.some(f=>!empty(f))?{F:cur.F,bg:cur.bg,sp:speed}:null; save(); slotsUI(); }
+function slotsUI(){ document.querySelectorAll('[data-slot]').forEach(b=>{ const i=+b.dataset.slot; b.classList.toggle('on',i===slot); b.textContent='💾 '+(i+1)+(ST.songs[i]?' ♪':''); }); document.querySelectorAll('[data-bg]').forEach(b=>b.classList.toggle('on',cur&&b.dataset.bg===cur.bg)); }
+document.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{ slot=+b.dataset.slot; loadFree(); });
+document.querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>{ cur.bg=b.dataset.bg; slotsUI(); afterChange(); });
+
+window.addEventListener('resize',()=>render());
+window.__m={LV,cur:()=>cur,shift,CH,ball,BALL2,SNOW,ROCKET,TREE,WINK,LAMP2,TLT};
+tots();
+}
+</script>
+</body>
+</html>
