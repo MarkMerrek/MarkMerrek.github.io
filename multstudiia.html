@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Мультстудія</title>
 <meta name="claude:search" content="Мультстудія для гуртка 1–4 класів на планшетах: малюємо кадри на клітинковому полі й запускаємо їх як мультфільм. Рівні із зірочками (лампочка, світлофор, сніжинка, ракета, ялинка, стрибучий м’ячик) і вільна студія з трьома комірками.">
 <style>
@@ -76,6 +76,18 @@ canvas.cv{width:100%;display:block;border-radius:8px;touch-action:none;backgroun
 .ask{display:inline-flex;gap:6px;align-items:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<style id="nozoom">*{touch-action:manipulation}</style>
+<script id="nozoom-js">(function(){
+/* iPad: без наближення від подвійного дотику й щипка; якщо екран уже наближений — щипком можна повернути */
+function zoomed(){return window.visualViewport&&visualViewport.scale>1.01}
+function block(e){if(!zoomed())e.preventDefault()}
+['gesturestart','gesturechange'].forEach(function(t){document.addEventListener(t,block,{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)block(e)},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+var lt=0;document.addEventListener('touchend',function(e){var n=Date.now(),q=n-lt<350;lt=n;
+  if(!q||zoomed()||(e.touches&&e.touches.length))return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  e.preventDefault();var b=t.closest&&t.closest('button,a,label,[onclick],[data-k],[data-t]');if(b)b.click();},{passive:false});
+})();</script>
 </head>
 <body>
 <div id="menu" class="scr">

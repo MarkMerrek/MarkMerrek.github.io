@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Сніжинкова майстерня</title>
+<meta name="claude:search" content="Сніжинкова майстерня для гуртка 1–4 класів на планшетах: малюєш в одному місці, а сніжинка сама повторює візерунок 4, 6 чи 8 разів (симетрія). Рівні із зірочками, вільна майстерня з галереєю та снігопад зі своїх сніжинок.">
+<style>
+/* VOICE: весела, дитяча, великі кнопки
+   IDEA: зимове вікно — темне небо, на ньому сніжинка
+   PICTURE: сама сніжинка, найбільша на екрані
+   COLOUR: світлий холодний фон, синій акцент, нічне небо на полі
+   LAYOUT: поле ліворуч, зразок і інструменти праворуч; на телефоні стовпчиком */
+:root{--bg:#EEF3F8;--surface:#FFFFFF;--surface-2:#E2EAF3;--ink:#1B2333;--muted:#5F6B7E;--line:#CFD9E5;--accent:#3B5BDB;--ok:#2F9E44;--bad:#E03131;--sky:#14223D;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12161F;--surface:#1D2330;--surface-2:#283042;--ink:#EEF1F6;--muted:#A0A9BA;--line:#343C50;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--sky:#0B1426;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161F;--surface:#1D2330;--surface-2:#283042;--ink:#EEF1F6;--muted:#A0A9BA;--line:#343C50;--accent:#8EA6F5;--ok:#69DB7C;--bad:#FF8787;--sky:#0B1426;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{min-height:100%;max-width:1180px;margin:0 auto;padding:12px 16px 24px}
+h1{font-size:clamp(30px,5vw,46px);margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-size:18px;margin:0 auto 16px;max-width:760px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+.tile{border:0;border-radius:24px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:22px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.tile .e{font-size:60px;line-height:1}.tile b{font-size:24px}.tile span{color:var(--muted);font-size:16px;text-align:center}
+.tot{text-align:center;font-size:22px;font-weight:800;margin:0 0 10px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 16px}
+.how div{background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:0 2px 0 var(--line);font-size:17px;line-height:1.4}
+.how b{display:block;font-size:30px;line-height:1.1;margin-bottom:4px}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.lv button{border:0;border-radius:18px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:10px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:17px;text-align:center}
+.lv canvas{width:92px;height:92px;border-radius:12px}
+.lv .st{font-size:20px;letter-spacing:2px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.back{border:0;background:var(--surface);border-radius:14px;width:52px;height:52px;font-size:26px;font-weight:800;box-shadow:0 2px 0 var(--line);flex:none}
+.top h2{margin:0;font-size:24px;flex:1;min-width:160px}
+.task{background:var(--surface);border-radius:16px;padding:10px 14px;font-size:18px;line-height:1.4;margin-bottom:10px;box-shadow:0 2px 0 var(--line)}
+.task small{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.b{border:0;border-radius:14px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:0 14px;min-height:48px;font-size:17px;font-weight:800;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.b.big{background:var(--accent);color:#fff;box-shadow:none}
+.b[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.b:disabled{opacity:.4}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:12px;align-items:start}
+@media (max-width:760px){.work{grid-template-columns:1fr}}
+.stage{background:var(--sky);border-radius:18px;padding:6px;max-width:min(100%,calc(100vh - 150px));min-width:280px;margin:0 auto;width:100%}
+canvas.cv{width:100%;aspect-ratio:1;display:block;touch-action:none}
+.side{display:grid;gap:10px}
+.box{background:var(--surface);border-radius:16px;padding:10px;box-shadow:0 2px 0 var(--line)}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--muted)}
+.ref{background:var(--sky);border-radius:12px;display:block;width:100%;aspect-ratio:1}
+.pal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sw{border:3px solid var(--line);border-radius:10px;aspect-ratio:1;padding:0;font-size:22px;background:var(--surface)}
+.sw[aria-pressed="true"]{outline:4px solid var(--accent);outline-offset:1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.g2 .b,.g3 .b{padding:0 6px;font-size:15px}
+.cnt{font-size:17px;font-weight:800;text-align:center}
+.cnt small{display:block;font-weight:600;color:var(--muted);font-size:14px}
+.fb{min-height:28px;font-size:19px;font-weight:800;text-align:center;margin-top:8px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gal button{border:0;padding:0;background:var(--sky);border-radius:10px;aspect-ratio:1;position:relative;overflow:hidden}
+.gal canvas{width:100%;height:100%;display:block}
+.gal button span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8FA3C7;font-size:26px;font-weight:800}
+.small{text-align:center;margin-top:18px}
+.small button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:15px}
+.win{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.win .bx{background:var(--surface);border-radius:24px;padding:20px 22px;max-width:440px;width:100%;text-align:center}
+.win .stars{font-size:52px;letter-spacing:6px}
+.win h3{font-size:26px;margin:6px 0}
+.win p{font-size:18px;color:var(--muted);margin:0 0 14px}
+.win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#snow{position:fixed;inset:0;background:var(--sky);z-index:40}
+#snow canvas{width:100%;height:100%;display:block;touch-action:none}
+#snow .x{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.15);color:#fff;box-shadow:none}
+#snow .tip{position:absolute;top:18px;right:16px;left:80px;text-align:right;color:#A9BCE0;font-size:16px;font-weight:700;pointer-events:none}
+</style>
+<style id="nozoom">*{touch-action:manipulation}</style>
+<script id="nozoom-js">(function(){
+/* iPad: без наближення від подвійного дотику й щипка; якщо екран уже наближений — щипком можна повернути */
+function zoomed(){return window.visualViewport&&visualViewport.scale>1.01}
+function block(e){if(!zoomed())e.preventDefault()}
+['gesturestart','gesturechange'].forEach(function(t){document.addEventListener(t,block,{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)block(e)},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+var lt=0;document.addEventListener('touchend',function(e){var n=Date.now(),q=n-lt<350;lt=n;
+  if(!q||zoomed()||(e.touches&&e.touches.length))return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  e.preventDefault();var b=t.closest&&t.closest('button,a,label,[onclick],[data-k],[data-t]');if(b)b.click();},{passive:false});
+})();</script>
+</head>
+<body>
+<div id="menu" class="scr">
+  <h1>❄ Сніжинкова майстерня</h1>
+  <p class="sub">Справжня сніжинка має 6 однакових променів. Тут ти малюєш в одному місці, а комп’ютер сам повторює малюнок по колу — як у паперовій сніжинці, яку склали й вирізали.</p>
+  <div class="how">
+    <div><b>👆</b>Торкнись клітинки — вона з’явиться в усіх променях одразу.</div>
+    <div><b>👆👆</b>Торкнись ще раз — зникне. Можна вести пальцем.</div>
+    <div><b>🔍</b>Підсвічена частинка — це «папірець». Усе інше — його копії.</div>
+  </div>
+  <div class="tot" id="tot"></div>
+  <div class="tiles">
+    <button class="tile" type="button" id="goLv"><span class="e">⭐</span><b>Завдання</b><span>Склади сніжинку як на зразку. Менше дотиків — більше зірочок</span></button>
+    <button class="tile" type="button" id="goFree"><span class="e">🎨</span><b>Вільна майстерня</b><span>Своя сніжинка: кольори, 4, 6 чи 8 променів, галерея</span></button>
+    <button class="tile" type="button" id="goSnow"><span class="e">🌨</span><b>Снігопад</b><span>Твої сніжинки падають з неба</span></button>
+  </div>
+</div>
+
+<div id="lvs" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2>Завдання</h2></div>
+  <div class="tot" id="tot2"></div>
+  <div class="lv" id="lvList"></div>
+  <p class="small"><button type="button" id="reset">Почати все спочатку (стерти зірочки)</button></p>
+</div>
+
+<div id="play" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2 id="pt"></h2></div>
+  <div class="task" id="ptask"></div>
+  <div class="work">
+    <div class="stage"><canvas class="cv" id="cv"></canvas></div>
+    <div class="side">
+      <div class="box" id="refBox"><h3>Зразок</h3><canvas class="ref" id="ref"></canvas></div>
+      <div class="box" id="cntBox"><div class="cnt" id="cnt"></div></div>
+      <div class="box" id="palBox"><h3>Колір</h3><div class="pal" id="pal"></div></div>
+      <div class="box" id="symBox" hidden><h3>Скільки променів</h3><div class="g3"><button class="b" type="button" data-n="4">4</button><button class="b" type="button" data-n="6">6</button><button class="b" type="button" data-n="8">8</button></div></div>
+      <div class="box"><div class="g2">
+        <button class="b" type="button" id="bUndo">↶ Назад</button>
+        <button class="b" type="button" id="bClear">✖ Очистити</button>
+        <button class="b" type="button" id="bWedge" aria-pressed="true">🔍 Папірець</button>
+        <button class="b" type="button" id="bGrid" aria-pressed="true"># Сітка</button>
+        <button class="b" type="button" id="bHint">👁 Різниця</button>
+        <button class="b" type="button" id="bRand" hidden>🎲 Випадкова</button>
+      </div></div>
+      <div class="box" id="galBox" hidden><h3>Галерея: вибери комірку → 💾 Зберегти. Збережена відкривається дотиком</h3><div class="gal" id="gal"></div>
+        <div class="g2" style="margin-top:6px"><button class="b" type="button" id="bSave">💾 Зберегти</button><button class="b" type="button" id="bSnow">🌨 Снігопад</button></div></div>
+    </div>
+  </div>
+  <div class="fb" id="fb"></div>
+</div>
+
+<div class="win" id="win" hidden><div class="bx"><div class="stars" id="wst"></div><h3 id="wh"></h3><p id="wp"></p><div class="row"><button class="b" type="button" id="wAgain">↺ Ще раз</button><button class="b big" type="button" id="wNext">Далі →</button></div></div></div>
+
+<div id="snow" hidden><canvas id="scv"></canvas><button class="b x" type="button" id="snowX">‹ Назад</button><div class="tip">Торкнись неба — впаде ще одна</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- геометрія ---------- */
+const S=[1,1,3,3,5,5,7,7];            // клітинок у секторі для кожного кільця
+const K=S.length;                      // кілець (0 — центр)
+const M=S.map(s=>(s-1)/2);             // індекс клітинки-променя
+const COL=[null,'#FFFFFF','#A5D8FF','#4DABF7','#B197FC','#F783AC','#FFD43B','#63E6BE'];
+const CNAME=[null,'білий','блакитний','синій','фіолетовий','рожевий','жовтий','м’ятний'];
+const key=(k,c)=>k+','+c;
+function allCells(){const a=[];for(let k=0;k<K;k++)for(let c=0;c<=M[k];c++)a.push([k,c]);return a}
+function geom(size,n){const u=size/2/(K+0.35);const A=2*Math.PI/n;return {cx:size/2,cy:size/2,u,A,base:-Math.PI/2-A/2}}
+function cellPath(ctx,g,k,i,j){ // сектор i, клітинка j
+  const s=S[k],a0=g.base+i*g.A+j*g.A/s,a1=a0+g.A/s;
+  ctx.beginPath();
+  if(k===0){ctx.arc(g.cx,g.cy,g.u,0,2*Math.PI);return}
+  ctx.arc(g.cx,g.cy,(k+1)*g.u,a0,a1);ctx.arc(g.cx,g.cy,k*g.u,a1,a0,true);ctx.closePath();
+}
+function eachCopy(k,c,n,f){ // усі копії канонічної клітинки
+  if(k===0){f(0,0);return}
+  const s=S[k];for(let i=0;i<n;i++){f(i,c);if(s-1-c!==c)f(i,s-1-c)}
+}
+function hit(g,n,x,y){
+  const dx=x-g.cx,dy=y-g.cy,r=Math.hypot(dx,dy)/g.u;const k=Math.floor(r);
+  if(k>=K)return null;if(k===0)return [0,0];
+  let a=Math.atan2(dy,dx)-g.base;a=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  const loc=a%g.A,s=S[k];let j=Math.floor(loc/(g.A/s));if(j>=s)j=s-1;
+  return [k,Math.min(j,s-1-j)];
+}
+function draw(cv,st,n,o){
+  o=o||{};const ctx=cv.getContext('2d'),size=cv.width;const g=geom(size,n);
+  ctx.clearRect(0,0,size,size);
+  if(o.bg){ctx.fillStyle=o.bg;ctx.fillRect(0,0,size,size)}
+  if(o.wedge){ // «папірець» — клітинки, з яких робляться всі копії
+    ctx.save();ctx.fillStyle='rgba(255,224,102,.26)';
+    for(let k=0;k<K;k++)for(let j=0;j<=M[k];j++){cellPath(ctx,g,k,0,j);ctx.fill()}
+    ctx.restore();
+  }
+  if(o.grid){
+    ctx.save();ctx.lineWidth=Math.max(1,size/700);ctx.strokeStyle='rgba(180,205,255,.20)';
+    for(let k=0;k<K;k++)for(let i=0;i<n;i++)for(let j=0;j<S[k];j++){cellPath(ctx,g,k,i,j);ctx.stroke();if(k===0)break}
+    ctx.restore();
+  }
+  for(const kc in st){const v=st[kc];if(!v)continue;const [k,c]=kc.split(',').map(Number);
+    ctx.fillStyle=COL[v];ctx.strokeStyle=COL[v];ctx.lineWidth=1;
+    eachCopy(k,c,n,(i,j)=>{cellPath(ctx,g,k,i,j);ctx.fill();ctx.stroke()});}
+  if(o.marks){ctx.save();ctx.lineWidth=Math.max(3,size/150);
+    for(const [k,c,t] of o.marks){ctx.strokeStyle=t?'#FF6B6B':'#FFD43B';ctx.setLineDash(t?[]:[size/100,size/140]);
+      eachCopy(k,c,n,(i,j)=>{cellPath(ctx,g,k,i,j);ctx.stroke()});}
+    ctx.restore();}
+}
+function fit(cv,css){const r=window.devicePixelRatio||1;const w=Math.round((css||cv.clientWidth||300)*r);if(cv.width!==w){cv.width=w;cv.height=w}}
+
+/* ---------- рівні ---------- */
+const R=(k)=>[k,M[k]];                  // клітинка-промінь
+const ray=(a,b)=>{const r=[];for(let k=a;k<=b;k++)r.push(R(k));return r};
+const L=[
+ {t:'Промінчики',n:6,task:'Зроби 6 промінчиків, як на зразку. Торкнись одного разу — і промінь з’явиться в усіх шести місцях.',
+  cells:[[0,0],...ray(2,6)]},
+ {t:'Кільце',n:6,task:'Додай до променів кружечок посередині та кільце. Кільце — це всі клітинки одного кола.',
+  cells:[[0,0],[1,0],...ray(2,7),[3,0]]},
+ {t:'Гілочки',n:6,task:'На кожному промені — дві гілочки. Подивись, куди вони ростуть, і повтори.',
+  cells:[[0,0],...ray(2,7),[4,1],[5,1],[6,2],[7,1]]},
+ {t:'Прибери зайве',n:6,task:'Хтось накапав зайвого! Прибери клітинки, яких немає на зразку. Торкнись зайвої — вона зникне.',
+  cells:[[0,0],[1,0],...ray(2,7),[5,1],[6,2]],extra:[[2,0],[4,0],[6,0],[7,1],[3,0]]},
+ {t:'Візерунок на вікні',n:4,task:'Мороз намалював на вікні візерунок з 4 променями. Повтори його.',
+  cells:[[0,0],...ray(2,7),[3,0],[5,1],[6,1],[7,0]]},
+ {t:'Мереживо',n:6,task:'Мереживна сніжинка: промені, кільце й «зубчики» між променями.',
+  cells:[[0,0],[1,0],...ray(2,5),[4,0],[4,1],[6,0],[6,3],[7,0],[7,2]]},
+ {t:'Вісім променів',n:8,task:'Тепер 8 променів! Склади зірку за зразком.',
+  cells:[[0,0],...ray(2,7),[2,0],[4,1],[6,2],[7,1]]},
+ {t:'Добудуй',n:6,task:'Сніжинку почали, але не закінчили. Добудуй її за зразком.',
+  cells:[[0,0],[1,0],...ray(2,7),[3,0],[4,1],[5,0],[6,1],[6,2],[7,0]],start:[[0,0],[1,0],R(2),R(3),R(4)]},
+ {t:'Кольорова',n:6,task:'Різнокольорова сніжинка: 4 кольори. Спочатку вибери колір, потім торкайся клітинок. Щоб стерти, вибери той самий колір і торкнись ще раз.',
+  cells:[[0,0,6],[1,0,6],[2,1],[3,1],[4,2],[5,2],[6,3,3],[7,3,3],[3,0,2],[5,1,3],[6,2,2]],pal:[1,2,3,6]},
+];
+L.forEach(l=>{l.target={};for(const c of l.cells)l.target[key(c[0],c[1])]=c[2]||1;
+  l.init={};for(const c of (l.start||[]))l.init[key(c[0],c[1])]=c[2]||1;
+  if(l.extra){Object.assign(l.init,l.target);for(const c of l.extra)l.init[key(c[0],c[1])]=1}
+  l.need=diff(l.init,l.target).length;});
+function diff(a,b){const r=[];for(const [k,c] of allCells()){const x=a[key(k,c)]||0,y=b[key(k,c)]||0;if(x!==y)r.push([k,c,x&&!y?1:0])}return r}
+
+/* ---------- збереження ---------- */
+const SK='snizhynky-v1';
+let D={stars:{},gal:[],free:{n:6,st:{}}};
+try{const x=JSON.parse(localStorage.getItem(SK)||'null');if(x)D=Object.assign(D,x)}catch(e){}
+function save(){try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
+function tots(){const s=Object.values(D.stars).reduce((a,b)=>a+b,0);const t=`⭐ ${s} з ${L.length*3}`;$('tot').textContent=t;$('tot2').textContent=t}
+
+/* ---------- екрани ---------- */
+function show(id){for(const s of ['menu','lvs','play'])$(s).hidden=s!==id;window.scrollTo(0,0);if(id==='play')requestAnimationFrame(render)}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{stopHint();const fromPlay=!$('play').hidden;
+  if(fromPlay&&!cur.free){lvList();show('lvs')}else show('menu');tots()});
+$('goLv').onclick=()=>{lvList();show('lvs')};
+$('goFree').onclick=openFree;
+$('goSnow').onclick=()=>snowOpen('menu');
+$('reset').onclick=function(){if(this.dataset.arm){D.stars={};save();lvList();tots();this.textContent='Почати все спочатку (стерти зірочки)';delete this.dataset.arm}else{this.dataset.arm=1;this.textContent='Точно стерти? Торкнись ще раз'}};
+function lvList(){const el=$('lvList');el.innerHTML='';
+  L.forEach((l,i)=>{const b=document.createElement('button');b.type='button';const s=D.stars[i]||0;
+    b.innerHTML=`<canvas width="184" height="184"></canvas><span>${i+1}. ${l.t}</span><span class="st">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</span>`;
+    draw(b.querySelector('canvas'),l.target,l.n,{bg:getComputedStyle(document.body).getPropertyValue('--sky').trim()||'#14223D'});
+    b.onclick=()=>open(i);el.appendChild(b)})}
+
+/* ---------- гра ---------- */
+let cur={};let undo=[];let color=1;let opt={wedge:true,grid:true};
+function open(i){const l=L[i];cur={lv:i,n:l.n,st:Object.assign({},l.init),taps:0,hint:false,done:false};undo=[];color=(l.pal||[1])[0];
+  $('pt').textContent=`${i+1}. ${l.t}`;$('ptask').innerHTML=l.task;
+  $('refBox').hidden=false;$('cntBox').hidden=false;$('symBox').hidden=true;$('galBox').hidden=true;$('bRand').hidden=true;$('bHint').hidden=false;
+  $('palBox').hidden=!l.pal;pal(l.pal||[1]);$('fb').textContent='';$('fb').className='fb';
+  show('play')}
+function openFree(){cur={free:true,n:D.free.n||6,st:Object.assign({},D.free.st||{})};undo=[];color=color||1;
+  $('pt').textContent='Вільна майстерня';$('ptask').innerHTML='Склади свою сніжинку. Вибери колір і кількість променів. Готову — збережи в галерею, а потім запусти снігопад!';
+  $('refBox').hidden=true;$('cntBox').hidden=true;$('symBox').hidden=false;$('galBox').hidden=false;$('bRand').hidden=false;$('bHint').hidden=true;
+  $('palBox').hidden=false;pal([1,2,3,4,5,6,7,0]);symUI();gal();$('fb').textContent='';$('fb').className='fb';
+  show('play')}
+function pal(list){const el=$('pal');el.innerHTML='';if(!list.includes(color))color=list[0];
+  for(const v of list){const b=document.createElement('button');b.type='button';b.className='sw';
+    if(v){b.style.background=COL[v];b.title=CNAME[v]}else{b.textContent='🧽';b.title='гумка'}
+    b.setAttribute('aria-pressed',String(v===color));b.onclick=()=>{color=v;pal(list)};el.appendChild(b)}}
+function symUI(){document.querySelectorAll('[data-n]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.n===cur.n));
+  b.onclick=()=>{cur.n=+b.dataset.n;D.free.n=cur.n;save();symUI();render()}})}
+function render(){const cv=$('cv');fit(cv);draw(cv,cur.st,cur.n,{grid:opt.grid,wedge:opt.wedge,marks:cur.marks});
+  if(!cur.free){const l=L[cur.lv];const rf=$('ref');fit(rf);draw(rf,l.target,l.n,{});
+    const t3=l.need+2;$('cnt').innerHTML=`Дотиків: ${cur.taps}<small>для ⭐⭐⭐ — не більше ${t3}${cur.hint?' · підказка: максимум ⭐⭐':''}</small>`}}
+window.addEventListener('resize',()=>{if(!$('play').hidden)render()});
+$('bWedge').onclick=function(){opt.wedge=!opt.wedge;this.setAttribute('aria-pressed',String(opt.wedge));render()};
+$('bGrid').onclick=function(){opt.grid=!opt.grid;this.setAttribute('aria-pressed',String(opt.grid));render()};
+$('bUndo').onclick=()=>{if(!undo.length||cur.done)return;cur.st=undo.pop();after()};
+$('bClear').onclick=()=>{if(cur.done)return;if(!Object.keys(cur.st).length)return;undo.push(Object.assign({},cur.st));
+  if(!cur.free)cur.taps+=Object.keys(cur.st).length;cur.st={};after()};
+let hintT=0;function stopHint(){clearTimeout(hintT);cur.marks=null}
+$('bHint').onclick=()=>{if(cur.done)return;const l=L[cur.lv];const d=diff(cur.st,l.target);if(!d.length)return;cur.hint=true;
+  cur.marks=d;render();$('fb').className='fb';$('fb').textContent='Жовтий пунктир — додай, червоне — прибери';
+  clearTimeout(hintT);hintT=setTimeout(()=>{cur.marks=null;render();$('fb').textContent=''},2500)};
+$('bRand').onclick=()=>{undo.push(Object.assign({},cur.st));cur.st=randomFlake();after()};
+function randomFlake(){const st={};const cs=[1,2,3,4,5,6,7];const a=cs[Math.random()*7|0],b=cs[Math.random()*7|0];
+  st['0,0']=b;for(let k=2;k<K-Math.floor(Math.random()*2);k++)st[key(k,M[k])]=a;
+  for(const [k,c] of allCells()){if(k<2||c===M[k])continue;if(Math.random()<0.28)st[key(k,c)]=Math.random()<.6?a:b}
+  return st}
+
+/* малювання пальцем */
+let stroke=null;const cv=$('cv');
+function pos(e){const r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+function apply(kc){if(stroke.seen.has(kc))return;stroke.seen.add(kc);const was=cur.st[kc]||0;const v=stroke.val;
+  if(was===v)return;if(!stroke.pushed){undo.push(Object.assign({},cur.st));if(undo.length>60)undo.shift();stroke.pushed=true}
+  if(v)cur.st[kc]=v;else delete cur.st[kc];if(!cur.free)cur.taps++;stroke.changed=true}
+cv.addEventListener('pointerdown',e=>{if(cur.done)return;e.preventDefault();cv.setPointerCapture(e.pointerId);stopHint();
+  const g=geom(cv.width,cur.n);const p=pos(e);const h=hit(g,cur.n,p[0],p[1]);if(!h)return;const kc=key(h[0],h[1]);
+  const was=cur.st[kc]||0;const c=cur.free||L[cur.lv].pal?color:1;
+  stroke={val:(!c||was===c)?0:c,seen:new Set(),pushed:false};apply(kc);render()});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const g=geom(cv.width,cur.n);const p=pos(e);const h=hit(g,cur.n,p[0],p[1]);if(!h)return;apply(key(h[0],h[1]));render()});
+const end=()=>{if(!stroke)return;const ch=stroke.changed;stroke=null;if(ch)after()};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+function after(){render();if(cur.free){D.free.st=cur.st;save();return}
+  const l=L[cur.lv];if(!diff(cur.st,l.target).length)win()}
+function win(){cur.done=true;const l=L[cur.lv];let s=cur.taps<=l.need+2?3:cur.taps<=l.need+8?2:1;if(cur.hint)s=Math.min(s,2);
+  if(s>(D.stars[cur.lv]||0)){D.stars[cur.lv]=s;save()}tots();
+  $('wst').textContent='⭐'.repeat(s)+'☆'.repeat(3-s);
+  $('wh').textContent=['','Готово!','Гарно!','Чудово!'][s];
+  $('wp').textContent=s===3?`Лише ${cur.taps} дотиків — без зайвих!`:`Дотиків: ${cur.taps}. Спробуй за ${l.need+2} або менше — буде ⭐⭐⭐`+(cur.hint?' (без підказки)':'');
+  $('wNext').textContent=cur.lv<L.length-1?'Далі →':'🌨 Снігопад';
+  setTimeout(()=>{$('win').hidden=false},350)}
+$('wAgain').onclick=()=>{$('win').hidden=true;open(cur.lv)};
+$('wNext').onclick=()=>{$('win').hidden=true;if(cur.lv<L.length-1)open(cur.lv+1);else snowOpen('lvs')};
+
+/* галерея */
+let galSel=null;
+function gal(){const el=$('gal');el.innerHTML='';for(let i=0;i<6;i++){const g=D.gal[i];const b=document.createElement('button');b.type='button';
+  if(g){b.innerHTML='<canvas width="160" height="160"></canvas>';draw(b.querySelector('canvas'),g.st,g.n,{})}else b.innerHTML=`<span>${i+1}</span>`;
+  b.style.outline=galSel===i?'4px solid var(--accent)':'';
+  b.onclick=()=>{galSel=i;if(D.gal[i]){undo.push(Object.assign({},cur.st));cur.st=Object.assign({},D.gal[i].st);cur.n=D.gal[i].n;D.free.n=cur.n;symUI();after()}gal()};el.appendChild(b)}}
+$('bSave').onclick=()=>{if(!Object.keys(cur.st).length){$('fb').className='fb bad';$('fb').textContent='Спочатку намалюй сніжинку';return}
+  let i=galSel!=null?galSel:D.gal.findIndex(x=>!x);if(i<0||i==null)i=D.gal.length<6?D.gal.length:5;
+  D.gal[i]={n:cur.n,st:Object.assign({},cur.st)};galSel=i;save();gal();$('fb').className='fb ok';$('fb').textContent=`Збережено в комірку ${i+1}`};
+$('bSnow').onclick=()=>snowOpen('play');
+
+/* ---------- снігопад ---------- */
+let raf=0,flakes=[],pics=[],back='menu';
+function pic(st,n){const c=document.createElement('canvas');c.width=c.height=256;draw(c,st,n,{});return c}
+function snowOpen(from){back=from;$('snow').hidden=false;$('win').hidden=true;
+  pics=D.gal.filter(Boolean).map(g=>pic(g.st,g.n));
+  L.forEach((l,i)=>{if(D.stars[i])pics.push(pic(l.target,l.n))});
+  if(pics.length<3)for(let i=0;i<4;i++)pics.push(pic(randomFlake(),[4,6,6,8][i]));
+  const sc=$('scv');const r=window.devicePixelRatio||1;sc.width=innerWidth*r;sc.height=innerHeight*r;
+  flakes=[];for(let i=0;i<Math.min(40,10+pics.length*3);i++)flakes.push(newFlake(true));
+  cancelAnimationFrame(raf);let t0=performance.now();
+  const loop=t=>{const dt=Math.min(50,t-t0)/1000;t0=t;stepSnow(dt);raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}
+function newFlake(any,x,y){const sc=$('scv');const r=window.devicePixelRatio||1;const s=(40+Math.random()*110)*r;
+  return {p:pics[Math.random()*pics.length|0],x:x!=null?x:Math.random()*sc.width,y:y!=null?y:(any?Math.random()*sc.height:-s),s,
+    v:(30+Math.random()*50)*r*(s/(100*r)),a:Math.random()*6.28,w:(Math.random()-.5)*1.2,ph:Math.random()*6.28}}
+function stepSnow(dt){const sc=$('scv');const ctx=sc.getContext('2d');ctx.clearRect(0,0,sc.width,sc.height);
+  for(const f of flakes){f.y+=f.v*dt;f.a+=f.w*dt;f.ph+=dt;const x=f.x+Math.sin(f.ph)*20;
+    if(f.y-f.s>sc.height)Object.assign(f,newFlake(false));
+    ctx.save();ctx.translate(x,f.y);ctx.rotate(f.a);ctx.globalAlpha=.92;ctx.drawImage(f.p,-f.s/2,-f.s/2,f.s,f.s);ctx.restore()}}
+$('scv').addEventListener('pointerdown',e=>{const sc=$('scv');const r=sc.width/sc.clientWidth;const f=newFlake(false,e.clientX*r,e.clientY*r);f.s*=1.3;flakes.push(f);if(flakes.length>70)flakes.shift()});
+$('snowX').onclick=()=>{cancelAnimationFrame(raf);$('snow').hidden=true;show(back);if(back==='lvs')lvList();tots()};
+
+tots();
+window.__s={L,diff,key,open,openFree,get cur(){return cur},hit:(x,y)=>hit(geom(cv.width,cur.n),cur.n,x,y),geom,K,M,S,allCells,D:()=>D};
+}
+</script>
+</body>
+</html>
