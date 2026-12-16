@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="claude:search" content="Практична робота з інформатики для 5 класу в Word: об’єкти текстового документа, уведення тексту, вставка символів. Учні виконують завдання у файлі-картці й завантажують .docx — сторінка автоматично перевіряє 13 завдань.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Текстовий документ у Word · 5 клас</title>
+<style>
+:root{
+  --bg:#F3F6FA; --surface:#FFFFFF; --surface-2:#E9EEF5; --ink:#141922; --ink-2:#3D4656; --muted:#667085;
+  --line:#D5DCE6; --line-strong:#BBC5D3; --accent:#2D58B8; --accent-soft:#E2EAF8;
+  --ok:#14804F; --ok-soft:#DDF3E8; --bad:#B23A3A; --bad-soft:#F8E1E1; --warm:#8A570F; --warm-soft:#F6EAD6;
+  --shadow:0 1px 2px rgba(20,25,34,.05),0 8px 24px -16px rgba(20,25,34,.35); color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+    --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+    --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+  --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+  --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:22px 0 10px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:4px 0 0;letter-spacing:-.01em}
+.who{text-align:right;font-size:15px;color:var(--ink-2)}
+.who b{font-size:24px;color:var(--ink)}
+.who small{display:block;font-size:12.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.start{max-width:600px;margin:28px auto;display:grid;gap:14px}
+.start h2{margin:0;font-size:22px}
+.start label{display:grid;gap:6px;font-weight:600}
+input[type=text],select{background:var(--surface);border:2px solid var(--line-strong);border-radius:10px;padding:10px 12px;font-size:17px}
+input[type=text]:focus,select:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.btn{appearance:none;border:2px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.pen{color:var(--warm);font-weight:600;margin:8px 0 0;font-size:15px}
+.err{color:var(--bad);font-weight:600;min-height:1.3em}
+.note{color:var(--muted);font-size:15px}
+.intro{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+.intro h3{margin:0 0 6px;font-size:16px}
+.intro p{margin:0 0 6px}.intro p:last-child{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tab{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tab .pt{font-size:13px;color:var(--muted);font-weight:600}
+.tab.full .pt{color:var(--ok)}
+.tab.bonus{border-style:dashed}
+.tabsep{align-self:center;font-size:13px;font-weight:700;color:var(--muted);padding:0 4px 0 10px;border-left:2px solid var(--line-strong);margin-left:4px}
+.task h2{margin:0 0 6px;font-size:21px}
+.task h2 .note{font-size:14px;font-weight:600}
+.task ol.steps{margin:6px 0 12px;padding-left:22px}
+.task ol.steps li{margin:3px 0}
+details.remind{margin:0 0 12px;background:var(--warm-soft);border-radius:10px;padding:8px 12px}
+details.remind summary{cursor:pointer;font-weight:700;color:var(--warm)}
+details.remind div{margin-top:6px}
+.area{margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.feedback{margin-top:12px;border-radius:10px;padding:10px 14px;font-weight:600}
+.feedback:empty{display:none}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.part{background:var(--warm-soft);color:var(--ink)}
+.feedback ul{margin:6px 0 0;padding-left:20px;font-weight:500}
+/* common widgets */
+.q{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0}
+.q > p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:15.5px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.res{width:100%;border-collapse:collapse;margin:10px 0}
+.res td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.res td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.res td[colspan]{white-space:normal;text-align:left}
+.big{font-size:64px;font-weight:800;line-height:1}
+.bottom{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.confirm{display:inline-flex;gap:8px;align-items:center}
+.up{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface-2);border-radius:12px;padding:10px;margin:6px 0 10px}
+.up .btn{display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.up .st{font-size:15px;color:var(--ink-2);flex:1 1 260px}
+.up .bad{color:var(--bad)}
+.smp{margin:8px 0}.smp .lab{margin:0 0 4px;font-size:14px;color:var(--muted)}
+.smp canvas{display:block;border:2px solid var(--line);border-radius:8px;-webkit-user-select:none;user-select:none}
+
+.mul{display:grid;gap:6px;margin-top:12px}
+.ck{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border-radius:10px;padding:8px 12px;cursor:pointer}
+.ck input{width:20px;height:20px;margin-top:2px}
+
+@media print{.tabs,.bottom{display:none}}
+#rst.arm{border-color:#E03131;color:#E03131}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="kicker">Інформатика · 5 клас · практична робота в Word</div><h1>Уведення тексту й вставка символів</h1></div>
+    <div class="who" id="who" hidden></div>
+  </header>
+
+  <section class="card start" id="startBox" hidden>
+    <h2>Початок</h2>
+    <div class="intro"><h3>Текстовий документ: об’єкти, уведення тексту, символи</h3><p>Завдання 1 — тут, на сторінці. Завдання 2–13 — у Word: завантаж файл-картку, виконуй завдання у файлі, збережи його й завантаж сюди — сторінка сама перевірить кожне завдання.</p><p><b>9 основних завдань — по 1 балу, разом не більше 9.</b> 10, 11 і 12 — тільки з бонусними ★. Бал — лише коли в завданні все правильно.</p></div>
+    <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
+    <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
+      <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
+    <div class="err" id="startErr"></div>
+    <div><button class="btn" type="button" id="startGo">Почати</button></div>
+    <p class="note" style="margin:0">Робота зберігається на цьому комп'ютері. Урок перервали? Наступного разу введи те саме ім'я — продовжиш з того ж місця.</p>
+  </section>
+
+  <div id="work" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <section class="card task" id="task" aria-live="polite"></section>
+  </div>
+
+  <section class="card" id="resultBox" hidden></section>
+
+  <div class="bottom">
+    <button class="btn ghost sm" type="button" id="other" hidden>Інший учень</button>
+    <button class="btn ghost sm" type="button" id="restart" hidden>Почати заново</button>
+    <span class="confirm" id="ask" hidden><span>Усі бали цього учня зітруться. Точно?</span>
+      <button class="btn sm" type="button" id="askYes" style="background:var(--bad);border-color:var(--bad)">Так</button>
+      <button class="btn ghost sm" type="button" id="askNo">Ні</button></span>
+    <button class="btn ghost sm" type="button" id="theme" style="margin-left:auto">Світла / темна</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='inf5-word-v1', GRADE='5';
+  var $=function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  /* choose-one rows: rows=[{id,text,opts:[..]}]; answer saved in d[id] */
+  function choiceRows(el,d,rows,save){
+    el.innerHTML=rows.map(function(r){ var ord=r.order||r.opts.map(function(_,i){ return i; }); return '<div class="q"><p>'+r.text+'</p><div class="opts">'+ord.map(function(i){ var o=r.opts[i]; return '<button type="button" class="opt" data-r="'+r.id+'" data-i="'+i+'" aria-pressed="'+(d[r.id]===i)+'">'+o+'</button>'; }).join('')+'</div></div>'; }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('.opt'),function(b){ b.addEventListener('click',function(){ var r=b.getAttribute('data-r'); d[r]=+b.getAttribute('data-i'); save(); Array.prototype.forEach.call(el.querySelectorAll('.opt[data-r="'+r+'"]'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); }); });
+  }
+  function countRight(d,rows,key){ var n=0; rows.forEach(function(r){ if(d[r.id]===key[r.id]) n++; }); return n; }
+  var H={esc:esc,shuffle:shuffle,choiceRows:choiceRows,countRight:countRight};
+
+  /* ===== 5 клас: текстовий документ у Word — автоперевірка ===== */
+  function q(id,text,opts){ return {id:id,text:text,opts:opts}; }
+  function one(ok,msg){ return ok?[1,[]]:[0,msg?(Array.isArray(msg)?msg:[msg]):[]]; }
+  function rows(el,c,R,seed){ var d=document.createElement('div'); el.appendChild(d); H.choiceRows(d,c.d,R.map(function(r,k){ return {id:r.id,text:r.text,opts:r.opts,order:H.shuffle(r.opts.map(function(_,i){ return i; }),seed*7+k*31+3)}; }),c.save); }
+  function cntR(c,R){ var n=0; R.forEach(function(r){ if(c.d[r.id]===0) n++; }); return n; }
+  var TW=[
+ {n:2,t:'Перший абзац',do:'Набери один абзац про себе за зразком зі сторінки практичної. Замість «Олена» — своє ім’я (можна з прізвищем).',sample:['Мене звати Олена. Я навчаюся в 5 класі.']},
+ {n:3,t:'Правила введення',do:'Набери текст зі сторінки практичної точно так, як там. Перед розділовим знаком пробілу немає, після нього — пробіл; між словами — один пробіл.',
+  sample:['Зима прийшла до Одеси. Діти катаються на ковзанах,','ліплять сніговиків і грають у сніжки!'],sampleNote:'це один абзац — Enter натискати не треба',
+  target:['Зима прийшла до Одеси. Діти катаються на ковзанах, ліплять сніговиків і грають у сніжки!']},
+ {n:4,t:'Кожен рядок — абзац',do:'Набери три рядки зі сторінки практичної так, щоб кожен був окремим абзацом: Enter — тільки в кінці рядка.',
+  sample:['Падає сніг.','Біліє поле.','Тиша навколо.'],target:['Падає сніг.','Біліє поле.','Тиша навколо.']},
+ {n:5,t:'Апостроф і велика літера',do:'Набери два абзаци зі сторінки практичної. Апостроф на українській розкладці — зазвичай клавіша ліворуч від цифри 1.',
+  sample:['Комп’ютер, м’яч, сім’я, п’ять і об’єкт — слова з апострофом.','Одеса, Київ і Львів — міста України.'],target:['Комп’ютер, м’яч, сім’я, п’ять і об’єкт — слова з апострофом.','Одеса, Київ і Львів — міста України.']},
+ {n:6,t:'Вставка символів',do:'Набери три абзаци зі сторінки практичної. Знак авторського права, градус і знак номера встав через Вставлення → Символ → Інші символи.',
+  sample:['© Мій перший документ','Температура повітря −3 °C','Кабінет № 5']},
+ {n:7,t:'Математичні знаки',do:'Набери три абзаци зі сторінки практичної зі справжніми знаками множення, ділення й «не дорівнює» — не буквою x і не двокрапкою.',
+  sample:['2 × 3 = 6','6 ÷ 2 = 3','5 ≠ 6']},
+ {n:8,t:'Символи-малюнки',do:'Встав три різні символи-малюнки: сніжинку, сонце, сердечко, телефон, ножиці — які хочеш. Шукай у вікні «Символ» у шрифтах Segoe UI Symbol або Wingdings.',
+  sample:['❄  ☀  ♥  ☎  ✂'],sampleNote:'приклади — вибери будь-які три'},
+ {n:9,t:'Виправ помилки',do:'Абзац у жовтому рядку набрали з помилками. Виправ їх просто в ньому: велика літера на початку речення, пробіли біля розділових знаків, зайві пробіли.',
+  wrong:'мій улюблений сезон  —  зима .взимку можна  кататися на санках ,лижах і ковзанах.Ще можна ліпити сніговика !',
+  target:['Мій улюблений сезон — зима. Взимку можна кататися на санках, лижах і ковзанах. Ще можна ліпити сніговика!']},
+ {n:10,t:'Степені й дроби',bonus:1,do:'Набери три абзаци зі сторінки практичної. Маленькі цифри-степені й дроби є у вікні «Символ».',sample:['5² = 25','10³ = 1000','½ + ¼ = ¾']},
+ {n:11,t:'Грецькі літери',bonus:1,do:'Набери два абзаци зі сторінки практичної. Грецькі літери — у вікні «Символ», набір «Грецька й коптська».',sample:['π ≈ 3,14','Кути трикутника: α, β, γ']},
+ {n:12,t:'Гроші світу',bonus:1,do:'Набери абзац зі сторінки практичної. Знак гривні: у вікні «Символ» вибери набір «Грошові одиниці» або набери 20B4 і одразу натисни Alt + X.',sample:['10 € = 450 ₴, $ 5, £ 3']},
+ {n:13,t:'Нерозривний пробіл',bonus:1,do:'Набери «5 кг» і «10 км» так, щоб число ніколи не відривалося від слова на інший рядок: замість звичайного пробілу натисни Ctrl + Shift + Пробіл.',sample:['5 кг','10 км'],sampleNote:'між числом і словом — нерозривний пробіл'}
+];
+
+  var CARD='data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,UEsDBAoAAAAAAEczkF0AAAAAAAAAAAAAAAAFAAAAd29yZC9QSwMECgAAAAAARzOQXQAAAAAAAAAAAAAAAAsAAAB3b3JkL19yZWxzL1BLAwQKAAAACABHM5BdCL8SIvsAAAAiBAAAHAAAAHdvcmQvX3JlbHMvZG9jdW1lbnQueG1sLnJlbHOtk81uwyAQhF8Fca+x0zatqpBcoki5Vu4DELz+Uc2CYFM1b1/U/DlVhHrguAPMfFoNi9W3GdkX+DBYlLwqSs4AtW0G7CT/qDcPr3y1XLzDqCjeCP3gAotPMEjeE7k3IYLuwahQWAcYT1rrjaI4+k44pT9VB2JWlnPhpx781pNtG8n9tqk4qw8O/uNt23bQsLZ6bwDpToQIdBghREflOyDJj3MRfbi4Hz/LGY97swMf93gluEgpiMecEK21hJama7hIKYinnBCAzR+Gs5JCeM7aBSCKe5+24aSkEOY5ESi+hWv+73gUqxTDS946INVqN8K0DifpDCFuPvvyB1BLAwQKAAAACABHM5BdtSFBQbEKAACATwAAEQAAAHdvcmQvZG9jdW1lbnQueG1s7Zxbb9vIFYD/ylRPu1jbFCVZUdR1FrnUizx0sYB30b4VNEVbbCRRIOlbn+w4sbNA4Cyygd0W3S7aAkWLPFSxLVuWZRnwLyD/gn9Jz4U3XeJIspXsIgwQirc5HJ5z5pszZ4b+/IvVckksa6alG5WZhDyVTAitohoFvbI4k/j2m9nJXEJYtlIpKCWjos0k1jQr8cWdz1fyBUNdKmsVW5TV/MPFimEq8yW4viJnxIo8LVaqciYhQHjFyq9U1ZlE0bareUmy1KJWVqypsq6ahmUs2FOqUZaMhQVd1aQVwyxIqaScpL2qaaiaZUFN7iuVZcXyxZV7pRlVrQIXFwyzrNhwaC5KZcV8tFSdBOlVxdbn9ZJur4HsZNYXY8wklsxK3hMxGVQIi+S5Qt6PX8Ic5Llc5IGnHXqiZGolqINRsYp6NXyNUaXBxaIvZPmql1gul0ITyJnr2eCBqazATyhwkOoXuFC5xDW/WqKcHMAiKCIoMUgVOp/p16Ss6JXwwSOpJqJceXo4AaluAdXF6xnnS9NYqobS9OtJe1h5FMjCNj+ELM/I0VezrleZuaJSDVqgujqYMM/vUF5GUouKaWuroQx5aCHT0m0p1ysoNYIgeMGU3CsqPbSorIS16hE0oC93CYJa9Uga0Km7JfV5uexoklK9km6NJindKyk3mqQedwKQPBpBlB62MaWcLgwt4ZZUNgpaKR3CUM6q2oDNw29rOa+xSmr4PihHH7A+vpxsIEeP1me0ykQEWAW7UBxKSspns4RlFVspKlYxKnE4nEF79cWtlUFHGPjMG4U1/K3S5msTf6yqooJhxEpeWbA1iBOyEEfBrRr0RPDEZELCu/6owrllpTSTUKEz10w8KwUyeOPtzxoV20JxlqoDze8rJX3e1FGmanUcaopl37V0peNk8W7FipSih8/z9r5Fv9af/KqkswnvzH2r85wUVMdGBdJLwstUTc3SzGUtccf5yV13ak7Tfew03G3nzKkJONF23jhtOFVDATaL4fd8p9ZSmV+O2lJ91JYaTG3/cvadunMI/8+cM/eFAGXVQYsb7mN3UzgnwtnHfdDsvtNEnW44DacFB23n1N119ofXq5zq1esH12Aq16tBPjeQ44EmjkEnDfc7p44aBD3tOq3L9b+4L/KiQ0Vjf8Mbeac/vOXf8Nbuw55ftLH/5zSFc46ocbfcHbB5DYEzvF76wOW96SWiiT68TQ3G28v1H4SzR1w4hC3DQxaX668Ewxep0aamcQaq2vW0FgF0292bEs4/3U33MRc77pKWgmfI6amPVbkvQXWHzjmQdh/33OegQlDdM6cBUBbOEV0AHTstIDUo+gXc3URon+PtPep0Wh+tJtFND7DHQpVBN9YQF697fPdy/d8Xp8DtQJV823+dNqjSCyUa6LxwFxSpCwQ+lT+F+0+wJJ8+BoOg0+84Jx+txn8EtWB7b4BHBgA4Bg3W4WQdfLch3Cdwz4lzKj65b5sl8ZmY+1TwXWgXsApFHUcQg4DqD9AK3Vjxvb0HK4wTjFG4CFxvwQ40H348tCesG4Q40KaacNuRb7kOl/hordeD9SSRGBQkLv/8lLX7BrUL7N6A7W4egh6wyKn7nJqNp3rYARnuDulZTk4IWUYLyyksXeP48d06fqRp1a+0VVvqq/Bch8LT2Q8ZYahGyTADfT+Yzt3LdVsmnewTqScHCz26rZKC3vMn9GjsEjBSr4FajzEwuaZO5eQH9GKdt/1UOk3/epw908fZM4OptBfueWYXgwocuA0KbzhnEeUycdqIlTreR9hgKTXYRZy08HC3i1UorX8IhIaFLoPGXM+xz/k79FQ4HqtBV4ONDR4FLcp9FY4qxCdANOYWPpskRwchTuvTAehVLIDCFvQSaGx2djZ9b5YMhyqfSShLtpEIxrolTTET/b0l9SG95UaC+hhBoyIojQgin8ZY6BR9cb8znxCj6KZQFCZmhqCLoHvogPISTnNCQLTa5IOW34OgxThddgwDjV0vUG4QyBAxPtXOuX7U1W9SuIuBlftqggYdgCkIheE0hAEcslGkECn0a0Gx8RESjZ+BkVmD7wtQGykQQyyG2LghloFW8FfqTIFZ/uivDW2EvDIOqsZAMv4Jx9nDAY0p9h3K94dvaDkgxiYmRsB0RLQWAywwICIsL36DWXuOqjqHLCIyVA2qVosBFANo3ACaBgB9j4k+GgFAu3GfUCYEA6lTTKFgXAWjZYwAsEXEJLqx4d0hhiBRRgzDoj5m44TTJhGo5u6BeTcQMCDmxI+vmhgnQ5SFnAnS3jxw28aMmPDuwCTVM8/yNPxbdzfdbcHJYIFVdZ/QS8gxo2JGjZtR2SmckLjWTHBMpeHio9GptMdjNkEU4RKEIT+Rfu4N2Wswbjug/UPM5Hrpd6/sGcZL3OFEFgEIeAwPGI+jDnEarB+43HopnH+ErsEntuDaM3qD8IrTiMEVg2vc4LoF7eFvNEvPuQqvpURcfYDp+xhd7wVd/q0BoI7QUJQhCozFCSPYnPkDPzQzgIzzVj6GII66eM2zeofec/dxTtZ95eXU+RoOGZsUXe2I1XAK95AIRUEcBHhNvByzKmbVuFmVm+roOp3GJCILwqsdbjQxp67DqZdhDBMkoHDK7KwnLulSe17wLDcuW+BVBxN4Bue/t5w67SP9DmG7jbCY4Fw9wMh9gndNCA9WjWDQhzl4fOxTys7X3Wdg+f8Qi3AEiLl1HOY1qW7AsYhT4BqVTQHB1DoNAOGF3KdiTls0NPHtQzG3Vp43SszftvgdmB8/nrJieMXwGje8buMIEfzU67sFrVxr0bRgjK5rouv7YPEBouHtK/8wRHpD+j+lmKnTCBQ6dVnJ3QN88Iwbh2iUCecZPJCef3sWknNdlP/apri6SZUhCIZRWWQuD2vEU4cv+sw1YjW8GA9jtQnOi50gB7ukxDAbeLVyixOPm9SXvfHCY1wrRItXjrFzEtQfobYbtEhuCozB++RR4SoTzEvWqL/BiH2DJnr91XVndO2pmCBPOaJ9tFuTbHtMd8C5KfDuelQmZY7O2c39TvbAm3tGf/tVjONRcSwnMZikQOQczY7mOMFRkkcWXMkXQ/nnMe7lFAU3T54uiOT3J0nE26yIi8KujBZjWsah39hZI4MH/0B9/5bnv5FIIUbNz2vO8ipDrb8LJxN+kLnrruPFiDCs1An3+efAQ55xqMUEign0HgiU8hy77U8z4fQ5fsIas+cm2RNZBT/ShOQBfRO0730zcnWai0YBwZN7qAOW5k/jgpWjnF/Dkpz+4jKegFTyXkZ4N/NSfW/AzMMZ+lzlbskWn4nfx8CKgTV2YOHS+R/JN9vU5KhV8Hc8kWxHjK+bxNfF62mMTw74O8+L13ISD1t42LmqFNDV4CXqgnISTZ4X8L/7pM9x2WQ4amtzNsRbmBWsbPfyI7imlD/QCpcW5zm7FX70E10ARpMFwTqNjuX2UVj5X00W9QWkFn2HEa+avwmAWZpqc6nq4hw+ZQVakXwb/1obVAX2s7l0DvcNU9cqNsgzTNtUdJurUV38rYJebhtVLJfO4K2mvli0w8N5w7aNcnhc0hYiV4uaUkD93krSYxYMw44cLi7ZdJj0H/fVUvmbtapGRwVD/dLU0bglvaJ9rdtqMUpW/9Uk/0/HSOEfz7vzf1BLAwQKAAAACABHM5BduuSgtSMDAACkEQAADwAAAHdvcmQvc3R5bGVzLnhtbOVXbU/bMBD+K1G+Q9o0LVARECtUIE1bxUD77DpOY+HYme1Qul8/O3HSNi+00MCk7VPru/Pje567q93zy5eYWM+IC8yob/ePe7aFKGQBpgvffnyYHp3alpCABoAwinx7hYR9eXG+HAu5IkhYMRzfLSjjYE6Ud9n3rGV/aFsKlYpxDH07kjIZO46AEYqBOGYJosoZMh4DqZZ84cSAP6XJEWRxAiSeY4LlynF7vVEBw/dBYWGIIbpmMI0Rldl+hyOiEBkVEU5EgbbcB23JeJBwBpEQSomY5HgxwLSE6Xs1oBhDzgQL5bEiYzLKoNT2fi/7FpM1wPBtAG4BoOUPGLxGIUiJFHrJZ9wszSr7mDIqhbUcAwEx9u0JIHjOsa0sUGwtERDySmCwZYyuqNjY5WRV/60cz4D4tntaWCZi2+aYBJxqWkm5yqMqHLKOUlBylahWSgAHCw6SSKeSue4C3/6ma0S0Kch3qp7N9KAgRkUaJihL79c0q2p+YAaz71EPWBJUw86tGfQcCBR8p02nUvQiX8+mLNJa0eGormhu21D0TRRuEdCDXFfIOKx+l0wgI4yXrXBz4n0ZVptm4NYp5rYDKbqtFN1Ppug2VNHtooqDVoqDD6PYn3rXJ6c1il4DRa8Dil4rRa9Lijhb4IlwXqnpgVSGrVSGn9CQByY/ak1+9Amt9t7kf0jO6KKWujF3mPc8x8r6573JfsVCzkpPNWfttdbuXbnvc8nBSMFBifh2wZWPE0yf6hUvPU2nm3u7TFG/NPLAFM84Zly94YrYszPjoREO0M8I0UeF1doIveFoMDEXU1oY9Sssv3d3C97MdMqYpEyiexQirp649as9NBEWL0O6oi5QjG9xECC6Qwn1EpdXBC/K00SqyiAgx4k8ZDYK9g+qy9uJS+3d1Wy6Jwr7JuxEyX64Dol5FSUA6t8b9XYNVSVVV2g66mikr5pycZ/qfx0glcyIY7bX3lZur+HK6nXRTyX1qqpFgKUjrLU6e7dTm9CdNdtHynNDg9enDeUB/+KwGe6Ns1bQfvOobYD+Z5NWZV6V1Pg7mbPN0v3dMSu+iYs/UEsDBAoAAAAAAEczkF0AAAAAAAAAAAAAAAAJAAAAZG9jUHJvcHMvUEsDBAoAAAAIAEczkF1fSox7swEAAAUDAAARAAAAZG9jUHJvcHMvY29yZS54bWyVksFO3DAQhl/F8j1xEiBFUTZIbcUJpEpd1Ko3yxmWqLET2S7L3rpQtcfeeu0rrFZFosDyDJM3qh12AwguPVjx+P/nm8nY+d6ZrMkpaFM1akTjMKIElGjKSk1G9Gi8H+xSYixXJa8bBSM6A0P3ily0mWg0vNNNC9pWYIjjKJOJdkRPrG0zxow4AclN6BzKiceNlty6UE9Yy8VnPgGWRFHKJFhecsuZBwbtQKRrZCkGZPtF1z2gFAxqkKCsYXEYswevBS3Niwm98sgpKztr4UXrRhzcZ6YajNPpNJxu9VbXf8w+Hh687381qJSflABa5KXIbGVrKPB39xUXeN2d41X3A1e4yEh3gUu8xD9urXDV/SROvHSWeXfeXRD8S3Dp9y5tide4IN0cr/DWBXd40/3CZc4GvC8kNHDb6AK/O9g3vHMFb3HhC/bZO8R9btzBvM/buP0V1tzYQ3fXxxWUr2fFkQoUl1Dm7Lnm7RpOK/9Oirh3DGG+Hvs9G0rixpXdD3ejfNh683a8T4skStIgToI4HUdplqRZvB2+StJPvrUnjAeoXDfx39TdR9QNpOg7f/p0i39QSwMECgAAAAgARzOQXaDQThpvAgAAUgwAABIAAAB3b3JkL251bWJlcmluZy54bWzNl0tu2zAQhq8icO9QcuQHhChB2yCFi76ApgegJdomwhdISorP0EV37bZn60k6lCz5USCwZQTwxrQ4M9/8FDlD++buWfCgpMYyJVMUXYUooDJTOZPLFH1/fBhMUWAdkTnhStIUralFd7c3VSILMacG3AKRJbOlVIbMOThUURxU0SiodBSjAOjSJpXOUrRyTicY22xFBbFXgmVGWbVwV5kSWC0WLKO4UibHwzAK62/aqIxaCzneEVkS2+LE/zSlqQTjQhlBHDyaJRbEPBV6AHRNHJszztwa2OG4xagUFUYmG8SgE+RDkkbQZmgjzDF5m5B7lRWCSldnxIZy0KCkXTG9XUZfGhhXLaR8aRGl4NstiOLz9uDekAqGLfAY+XkTJHij/GViFB6xIx7RRRwjYT9nq0QQJreJe72anZcbjU4DDA8Benne5rw3qtBbGjuPNpNPHcsX/QmszSbvLs2eJ+bbimiKfMshc+sMydznQgR7T7McWhfybScxFLqV8ZNNd3qzcNS8NZQ8pSisKaLgjn2kJeWPa00BVBIOCtdzw/JP3sa9DWHvy0sODgwGHw1fHRQhVHJJfULvUWdrIVETBa3xQXST84Jz6jreI33uTH9//+zmP2TtLKeLjbv+avzAZA42P52iybDWsSJyWbfo63HoffHGGdesQ+nRa0j/car0KI57aB++gvZff07VPozGPbRfX8SRGU6nPbTHF3FmQGoP7aOLODPxdZ9aHV/EmRmFfWp1chnaJ31qdXoR2sfxcbWK9+6/jaqg/mwuw4P7cpYfLAIoX+BnP9x5dOeG65a8Y9tG4b2w+ln65Hjn38DtP1BLAwQKAAAAAABHM5BdAAAAAAAAAAAAAAAABgAAAF9yZWxzL1BLAwQKAAAACABHM5BdH6OSluYAAADOAgAACwAAAF9yZWxzLy5yZWxzrZLPSgMxEIdfJcy9O9tWRKRpL1LoTaQ+QEhmd4PNHyZTrW9vKIpW6tpDj5n85ss3QxarQ9ipV+LiU9QwbVpQFG1yPvYanrfryR2slosn2hmpiTL4XFRtiUXDIJLvEYsdKJjSpEyx3nSJg5F65B6zsS+mJ5y17S3yTwacMtXGaeCNm4Lavme6hJ26zlt6SHYfKMqZJ34lKtlwT6LhLbFD91luKhbwvM3scpu/J8VAYpwRgzYxTTLXbhZP5VuoujzWcjkmxoTm11wPHYSiIzeuZHIeM7q5ppHdF0nhnxUdM19KePIxlx9QSwMECgAAAAgARzOQXVh52yKSAAAA5AAAABMAAABkb2NQcm9wcy9jdXN0b20ueG1snc5BCsIwEIXhq5TZ21QXIqVpN+LaRXUf0mkbaGZCJi329kYED+Dy8cPHa7qXX4oNozgmDceyggLJ8uBo0vDob4cLFJIMDWZhQg07CnRtc48cMCaHUmSARMOcUqiVEjujN1LmTLmMHL1JecZJ8Tg6i1e2q0dK6lRVZ2VXSewP4cfB16u39C85sP28k2e/h+yp9g1QSwMECgAAAAgARzOQXeL8ndqTAAAA5gAAABAAAABkb2NQcm9wcy9hcHAueG1snc5BCsIwEIXhq4TsbaoLkdK0G3HtoroPybQNNDMhE0t7eyOCB3D5+OHjtf0WFrFCYk+o5bGqpQC05DxOWj6G2+EiBWeDziyEoOUOLPuuvSeKkLIHFgVA1nLOOTZKsZ0hGK5KxlJGSsHkMtOkaBy9hSvZVwDM6lTXZwVbBnTgDvEHyq/YrPlf1JH9/OPnsMfiqe4NUEsDBAoAAAAIAEczkF2cicmRzgEAAK0GAAASAAAAd29yZC9mb290bm90ZXMueG1s1ZTNTuMwEMdfJfK9dVIBWkVNOYBA3BDdfQDjOI2F7bFsJ6Fvv5PETbosqgo9cYm/Zn7zn5nY69t3rZJWOC/BFCRbpiQRhkMpza4gf34/LH6RxAdmSqbAiILshSe3m3WXVwDBQBA+QYLxeWd5QeoQbE6p57XQzC+15A48VGHJQVOoKskF7cCVdJVm6TCzDrjwHsPdMdMyTyJO/08DKwweVuA0C7h0O6qZe2vsAumWBfkqlQx7ZKc3BwwUpHEmj4jFJKh3yUdBcTh4uHPiji73wBstTBgiUicUagDja2nnNL5Lw8P6AGlPJdFqRaYWZFeX9eDesQ6HGXiO/HJ00mpUfpqYpWd0pEdMHudI+DfmQYlm0syBv1Wao+Jm118DrD4C7O6y5jw6aOxMk5fRnszbxOov9hdYscnHqfnLxGxrZvEGap4/7Qw49qpQEbYswaon/W9Njp+cpMvD3qKFF5Y5FsAR3JJlQRbZYGiHz7PrB28ZxwhowKog8HanvbGSfc6rq2nx0vQhWROA0M2aTu7jJ863Ya/66C1TBXmIal5EJRy+mSI6RuNqPo77E26SPR3QQTOdvT5Nl4MJ0jTDK7P9mHr6EzL/NINTVTha+M1fUEsDBAoAAAAIAEczkF3Sd/y3bQAAAHsAAAAdAAAAd29yZC9fcmVscy9mb290bm90ZXMueG1sLnJlbHNNjEEOAiEMRa9CuneKLowxw8xuDmD0AA1WIA6FUGI8vixd/rz3/rx+824+3DQVcXCcLBgWX55JgoPHfTtcYF3mG+/Uh6ExVTUjEXUQe69XRPWRM+lUKssgr9Iy9TFbwEr+TYHxZO0Z2/8H4PIDUEsDBAoAAAAIAEczkF0/So6NwQEAAJIGAAARAAAAd29yZC9lbmRub3Rlcy54bWzNlNtu4yAQhl/F4j7BjrrVyorTix5Wvaua3QegGMeowCDA9ubtd3wIzrZVlDY3vTGnmW/+mTGsb/5qlbTCeQmmINkyJYkwHEppdgX58/th8ZPcbNZdLkxpIAifoL3xeWd5QeoQbE6p57XQzC+15A48VGHJQVOoKskF7cCVdJVm6TCzDrjwHuG3zLTMkwmn39PACoOHFTjNAi7djmrmXhu7QLplQb5IJcMe2en1AQMFaZzJJ8QiCupd8lHQNBw83DlxR5c74I0WJgwRqRMKNYDxtbRzGl+l4WF9gLSnkmi1IrEF2dVlPbhzrMNhBp4jvxydtBqVnyZm6Rkd6RHR4xwJ/8c8KNFMmjnwl0pzVNzsx+cAq7cAu7usOb8cNHamyctoj+Y1soz4FGtq8nFq/jIx25pZvIGa5487A469KFSELUuw6kn/W5OjFyfp8rC3aOCFZY4FcAS3ZFmQRTbY2eHz5PrBW8YxABqwKgi83GlvrGSf8uoqLp6bPiJrAhC6WdPoPn6m+TbsVR+9Zaog96OYZ1EJh++jmPwmWxFPp+0Ii6LjAR0U0+j0UaocTJCmGR6Y7du00++f9Yf6T1RgnvvNP1BLAwQKAAAACABHM5Bd0nf8t20AAAB7AAAAHAAAAHdvcmQvX3JlbHMvZW5kbm90ZXMueG1sLnJlbHNNjEEOAiEMRa9CuneKLowxw8xuDmD0AA1WIA6FUGI8vixd/rz3/rx+824+3DQVcXCcLBgWX55JgoPHfTtcYF3mG+/Uh6ExVTUjEXUQe69XRPWRM+lUKssgr9Iy9TFbwEr+TYHxZO0Z2/8H4PIDUEsDBAoAAAAIAEczkF1Nn8rKoQEAAHMFAAARAAAAd29yZC9zZXR0aW5ncy54bWyllN1u2zAMhV/F0H0iu1iLwahbdCvW9WLYRbcHYCXZFiJRgiTby9uPjuO4P0CRNFeSQfE7R6TF69t/1mS9ClE7rFixzlmmUDipsanY3z8/Vl9ZFhOgBONQVWyrIru9uR7KqFKiQzEjAMZy8KJibUq+5DyKVlmIa6tFcNHVaS2c5a6utVB8cEHyi7zIdzsfnFAxEug7YA+R7XH2Pc15hRSsXbCQ6DM03ELYdH5FdA9JP2uj05bY+dWMcRXrApZ7xOpgaEwpJ0P7Zc4Ix+hOKfdOdFZh2inyoAx5cBhb7ZdrfJZGwXaG9B9doreGHVpQfDmvB/cBBloW4DH25ZRkzeT8Y2KRH9GREXHIOMbCa83ZiQWNi/CnSvOiuMXlaYCLtwDfnNech+A6v9D0ebRH3BxY47s+gbVv8surxfPMPLXg6QVaUT426AI8G3JELcuo6tn4W7Nx4kgdvYHtNxCbhmqBcpfGx5DqFd6h/C3lTwWSplk2lD2YitVgomK7M9OUWHZP0wCbTxaXjLYIlqRfDZRfTqox1IUTSj5K8kWTL/Py5j9QSwMECgAAAAgARzOQXWPtXtYdAQAAQwMAABIAAAB3b3JkL2ZvbnRUYWJsZS54bWyd0d1uwiAUB/BXIdwrtZmNaazeLEt2vz0AArVEDqfh4NS3H622a+KN3RUQ8v/lfGz3V3DsxwSy6Cu+WmacGa9QW3+s+PfXx2LDGUXptXToTcVvhvh+t72UNfpILKU9laAq3sTYlkKQagxIWmJrfPqsMYCM6RmOAmQ4nduFQmhltAfrbLyJPMsK/mDCKwrWtVXmHdUZjI99XgTjkoieGtvSoF1e0S4YdBtQGaLUMbi7B9L6kVm9PUFgVUDCOi5TM4+KeirFV1l/A/cHrOcB+RNQKHOdZ2wehkjJqWP1PKcYHasnzv+KmQCko25mKfkwV9FlZZSNpGYqmnlFrUfuBt2MQJWfR49BHlyS0tZZWhzrYXafXHew+zLY0AIXu19QSwMECgAAAAgARzOQXdJ3/LdtAAAAewAAAB0AAAB3b3JkL19yZWxzL2ZvbnRUYWJsZS54bWwucmVsc02MQQ4CIQxFr0K6d4oujDHDzG4OYPQADVYgDoVQYjy+LF3+vPf+vH7zbj7cNBVxcJwsGBZfnkmCg8d9O1xgXeYb79SHoTFVNSMRdRB7r1dE9ZEz6VQqyyCv0jL1MVvASv5NgfFk7Rnb/wfg8gNQSwMECgAAAAAARzOQXQAAAAAAAAAAAAAAAAsAAAB3b3JkL3RoZW1lL1BLAwQKAAAACABHM5Bd1G0/bPkFAADKHwAAFQAAAHdvcmQvdGhlbWUvdGhlbWUxLnhtbO1ZTW/bRhD9KwTvjb4ly4gS2PqIm9iJESspchxRK3KtJZfYXdrRrUhOvRQokBY9NEBvPRRFAzRAg176YwwkaNMf0SEpS7vSMrETuwhQy4DNXb6ZfZyZnX2mrt98HDLniAhJedRxK9fKrkMij49p5HfcB8PBZxuuIxVEY2A8Ih13RqR788Z12FQBCYmD1pHchI4bKBVvlkrSw2mQ13hMIrw34SIEhUPhl8YCjtFryErVcrlZCoFGrhNBiE7vTSbUI84wdekunPcZ/oqUTCc8Jg68bEXdIsOOp5X0j5zJLhPOEbCOi+uM+fGQPFauw0AqvNFxy9nHLd24XloYMVVgq9kNss/cbm4wnlYzO+GPFob1eqPe3Fr4r+b+13H9Vr/Zby78ZQDwPHzSisVnq9qtz7EaKL+0+O61erWKgdf819bwW430x8DXlvj6Gn4w6C5jqIHyy8YavrHd3u6Z/htLfHMN3ypv9eotA5+BAkaj6Rq63GjWuqdPu4BMONuxwtuN+qBVncOXqJJWXbl9pIpqLYRDLgYIyJILikaOmsVkAh7iusDoSFBnl/oBFl4MEZc4Xa6WB+Ua/k5/6tlVllHYJKBZ51OeXJtK+TjSEzRWHfc2enU1yOtXr06evDx58vvJ06cnT36dr71utwORr9u9/embf55/6fz9249vn31rx0sd/+aXr9788ee73CuD1ncv3rx88fr7r//6+ZkFviVgpMOHNCTSuUuOnfs8xAe0LEBG4nwWwwCobrEV+RIiSG0s6L4KDPTdGTCw4LaJGceHAtuFDXgrOTQIHwQiUdQCvBOEBnCPc7bNhfWZ7qRr6VFIIt++uEh03H2AI9va3ZUs95MY657aXHYDYtDcZ5hy8ElElJPe41NCLGaPKDXiukc9wSWfKOcRdbaBWkMypCNlN9qhIeZlZiOI+TZis/fQ2ebM5r5Hjkwk7g1gNpeEGWG8BYmC0MoYQqYjd0EFNpIHM+EZAZcKM+0Txp3+mEhps7knZgbdO9hm7GnfY7PQRApFpzbkLnCuI3t82g0gjK2caRTo2M/lFEsUnH2urCS4uUPSMeYBosJ0P6REnW9vP8A2ZC+Q9E4ibFuCcHM/ztgEiM35lgiNFrslqLU6thPfKO1dQhgcw5gQ58HnNjyPuZ307QC7yg6xxeY2mLWajiMiUSul4saSWCqNkj0gPi/gszdbaTwziEIQRZ7vTs2S6eNRF1rrlXlTo5VSkW5aO4l7MoQzed0PwCirdCzt9ToT0Xn3GNocfoANObcNNvYzx2YIjNgLZgioMmztFk0Su0m6nTKzxGo3MTftMg2lFdET0ui9CmhF+zQuT/ugwnj9w/NL0zsXr3SKmsmqvinCraqaLhdj+umLmh4k0T7Bc+RK01xpmv+jpinaz1dK5krJXCmZ/0zJLMVLSX/Rk3kJC9/6TChjB2rGyK7MZI/EvT8e4GQ2yIwWL5niAC/nyxk4X0B27QiuvqAqOAggxmWUSPJFfDn37ksn5hK1k1voPtNeSbjHx/lspXL6ahMNQC3nUXudzqNSU/lss7V8h7dwn418qRNoZE7PTkJbzCRRs5Bo1c5GolK+KBZtC4uNyrtYlLSs4PnkQPpOvFHPGWHFYVWPO+4EmCRzH6dJvoyEF8XUfPqq5Snb9QtLuEFCqzqThFaNAR4jq9MXnPJ2257xqpVGa+OyUl5a7xQsMkfOMW6/WgNdeRCjH/wHCi/DGH3KtG8B86OO66l5sD+kz8RCqh7IIIdlt/IYhFQR4TAaYtnrqWDRklul2ip/uuTa5U8vcqXVJJPJhHiqYGY5xHu5E+vdjwSnA54g6YNgfOyMWCLuAwaq0aqkARxTqRbRHFOhFfgyiitdK6/4LJrGNzDLrQosDmB+wOi9PYdn1wtK2rNkbFefrGQL48gfXMQ5/H6jleZZcJ60CrvZpR77GrGanVjD2vbaG+V3HxgffzZo1Dbs1Gp2akXHyAVKBG25ZkHcqoUJvYCDYbV4S5rgzEZr33jz0SFugB7K2IQpmb8ze4y6vHv6XeWiKWSmN/4FUEsDBAoAAAAIAEczkF3q4XZQnQEAACgIAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbLVVy07DMBD8lShXlLhwQAi15cDjCD2UD3DtTWqIH7I3pf171klbKdCUAs0l8np2dsbejTy+W+sqWYEPyppJepmP0gSMsFKZcpK+zp+ym/RuOp5vHISEUk2YpEtEd8tYEEvQPOTWgSGksF5zpNCXzHHxzktgV6PRNRPWIBjMMNZIp+MHKHhdYXLf7sfSk1TpmO9MmSaPa9pu7cSYHWW8OehSmo1fc36iLLTrMGJ8nFGqosOI8XFGWJUXdI8dFu31srhzlRIcKZGtjPzSh2zbg9xD1eSEpXLhmwCh4SSFr8QY/9GZLQolQFpRa6LkdlHUgbJBPlGRjoiViM21vdCEeiXhPzof1kvnrYAQaLh1le8RzZVpb2bGPT5zTbVZTGf7lO1xB/ERcFNBOGygxf4lvxsEYT1kJOzAozqgRwZnhAYWE895YFEHtPo06Sb1nOIQp0mCPEmeSg/aaVPrBXhaH272Hh7URGEtGot9E7eHBzVBPTniYYcO+9sBIq36frwtOnArqBBfVNDXii18ThNIr3aPXgO138udJGue/uknUEsBAhQACgAAAAAARzOQXQAAAAAAAAAAAAAAAAUAAAAAAAAAAAAQAAAAAAAAAHdvcmQvUEsBAhQACgAAAAAARzOQXQAAAAAAAAAAAAAAAAsAAAAAAAAAAAAQAAAAIwAAAHdvcmQvX3JlbHMvUEsBAhQACgAAAAgARzOQXQi/EiL7AAAAIgQAABwAAAAAAAAAAAAAAAAATAAAAHdvcmQvX3JlbHMvZG9jdW1lbnQueG1sLnJlbHNQSwECFAAKAAAACABHM5BdtSFBQbEKAACATwAAEQAAAAAAAAAAAAAAAACBAQAAd29yZC9kb2N1bWVudC54bWxQSwECFAAKAAAACABHM5BduuSgtSMDAACkEQAADwAAAAAAAAAAAAAAAABhDAAAd29yZC9zdHlsZXMueG1sUEsBAhQACgAAAAAARzOQXQAAAAAAAAAAAAAAAAkAAAAAAAAAAAAQAAAAsQ8AAGRvY1Byb3BzL1BLAQIUAAoAAAAIAEczkF1fSox7swEAAAUDAAARAAAAAAAAAAAAAAAAANgPAABkb2NQcm9wcy9jb3JlLnhtbFBLAQIUAAoAAAAIAEczkF2g0E4abwIAAFIMAAASAAAAAAAAAAAAAAAAALoRAAB3b3JkL251bWJlcmluZy54bWxQSwECFAAKAAAAAABHM5BdAAAAAAAAAAAAAAAABgAAAAAAAAAAABAAAABZFAAAX3JlbHMvUEsBAhQACgAAAAgARzOQXR+jkpbmAAAAzgIAAAsAAAAAAAAAAAAAAAAAfRQAAF9yZWxzLy5yZWxzUEsBAhQACgAAAAgARzOQXVh52yKSAAAA5AAAABMAAAAAAAAAAAAAAAAAjBUAAGRvY1Byb3BzL2N1c3RvbS54bWxQSwECFAAKAAAACABHM5Bd4vyd2pMAAADmAAAAEAAAAAAAAAAAAAAAAABPFgAAZG9jUHJvcHMvYXBwLnhtbFBLAQIUAAoAAAAIAEczkF2cicmRzgEAAK0GAAASAAAAAAAAAAAAAAAAABAXAAB3b3JkL2Zvb3Rub3Rlcy54bWxQSwECFAAKAAAACABHM5Bd0nf8t20AAAB7AAAAHQAAAAAAAAAAAAAAAAAOGQAAd29yZC9fcmVscy9mb290bm90ZXMueG1sLnJlbHNQSwECFAAKAAAACABHM5BdP0qOjcEBAACSBgAAEQAAAAAAAAAAAAAAAAC2GQAAd29yZC9lbmRub3Rlcy54bWxQSwECFAAKAAAACABHM5Bd0nf8t20AAAB7AAAAHAAAAAAAAAAAAAAAAACmGwAAd29yZC9fcmVscy9lbmRub3Rlcy54bWwucmVsc1BLAQIUAAoAAAAIAEczkF1Nn8rKoQEAAHMFAAARAAAAAAAAAAAAAAAAAE0cAAB3b3JkL3NldHRpbmdzLnhtbFBLAQIUAAoAAAAIAEczkF1j7V7WHQEAAEMDAAASAAAAAAAAAAAAAAAAAB0eAAB3b3JkL2ZvbnRUYWJsZS54bWxQSwECFAAKAAAACABHM5Bd0nf8t20AAAB7AAAAHQAAAAAAAAAAAAAAAABqHwAAd29yZC9fcmVscy9mb250VGFibGUueG1sLnJlbHNQSwECFAAKAAAAAABHM5BdAAAAAAAAAAAAAAAACwAAAAAAAAAAABAAAAASIAAAd29yZC90aGVtZS9QSwECFAAKAAAACABHM5Bd1G0/bPkFAADKHwAAFQAAAAAAAAAAAAAAAAA7IAAAd29yZC90aGVtZS90aGVtZTEueG1sUEsBAhQACgAAAAgARzOQXerhdlCdAQAAKAgAABMAAAAAAAAAAAAAAAAAZyYAAFtDb250ZW50X1R5cGVzXS54bWxQSwUGAAAAABYAFgBvBQAANSgAAAAA';
+  var QZ=[q('za','Як правильно сидіти за комп’ютером?',['рівно, екран на відстані витягнутої руки','якомога ближче до екрана','як зручно, хоч лежачи на столі']),
+    q('zb','З комп’ютера пішов дим або запахло горілим. Що робити?',['нічого не чіпати й одразу сказати вчителю','самому вимкнути його з розетки','продовжувати роботу']),
+    q('zc','Найменший об’єкт текстового документа —',['символ','слово','абзац']),
+    q('zd','Абзац закінчується, коли натискають клавішу…',['Enter','Пробіл','Shift']),
+    q('ze','Яка властивість належить символу?',['шрифт і розмір','вирівнювання','відступ першого рядка']),
+    q('zf','Яка властивість належить абзацу?',['вирівнювання','накреслення (жирний, курсив)','колір літери']),
+    q('zg','Яка програма — текстовий процесор?',['Microsoft Word','Paint','Калькулятор']),
+    q('zh','Клавіша Backspace видаляє символ…',['ліворуч від курсора','праворуч від курсора','увесь рядок']),
+    q('zi','Щоб вставити знак ©, у Word відкривають…',['Вставлення → Символ','Файл → Друк','Макет → Поля'])];
+
+  /* ---------- читання .docx у браузері ---------- */
+  var DKEY=KEY+'-doc';
+  function docStore(){ try{ return JSON.parse(localStorage.getItem(DKEY)||'{}')||{}; }catch(e){ return {}; } }
+  function myDoc(){ return st.name?docStore()[nnorm(st.name)]:null; }
+  function unzipDoc(buf){ var u=new Uint8Array(buf),dv=new DataView(buf),e=u.length-22; while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--; if(e<0) return Promise.reject('zip');
+    var p=dv.getUint32(e+16,true),cnt=dv.getUint16(e+10,true),td=new TextDecoder();
+    for(var i=0;i<cnt;i++){ if(dv.getUint32(p,true)!==0x02014b50) break; var meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=td.decode(u.subarray(p+46,p+46+nl));
+      if(name==='word/document.xml'){ var s=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true),data=u.subarray(s,s+cs); if(meth===0) return Promise.resolve(td.decode(data));
+        if(typeof DecompressionStream==='undefined') return Promise.reject('old');
+        return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer().then(function(b){ return td.decode(b); }); }
+      p+=46+nl+xl+cl; }
+    return Promise.reject('nodoc'); }
+  var SYM={0x61:'α',0x62:'β',0x63:'χ',0x64:'δ',0x65:'ε',0x66:'φ',0x67:'γ',0x68:'η',0x69:'ι',0x6B:'κ',0x6C:'λ',0x6D:'μ',0x6E:'ν',0x6F:'ο',0x70:'π',0x71:'θ',0x72:'ρ',0x73:'σ',0x74:'τ',0x75:'υ',0x77:'ω',0x78:'ξ',0x79:'ψ',0x7A:'ζ',0x44:'Δ',0x46:'Φ',0x47:'Γ',0x4C:'Λ',0x50:'Π',0x51:'Θ',0x53:'Σ',0x57:'Ω',
+    0xB0:'°',0xB1:'±',0xB3:'≥',0xA3:'≤',0xB4:'×',0xB8:'÷',0xB9:'≠',0xBB:'≈',0xA5:'∞',0xAE:'→',0xAC:'←',0xAD:'↑',0xAF:'↓',0xAB:'↔',0xD2:'®',0xD3:'©',0xD4:'™',0xE2:'®',0xE3:'©',0xE4:'™',0xA9:'♥',0xA8:'♦',0xA7:'♣',0xAA:'♠',0xB7:'•',0x2D:'−'};
+  var SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+  function parseDoc(xml){ var W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',d=new DOMParser().parseFromString(xml,'application/xml'),P=d.getElementsByTagNameNS(W,'p'),out=[];
+    for(var i=0;i<P.length;i++){ var p=P[i]; if(p.parentNode&&p.parentNode.localName==='txbxContent') continue; var s='',tw=d.createTreeWalker(p,1,null),el;
+      while((el=tw.nextNode())){ var ln=el.localName; if(el.namespaceURI!==W) continue;
+        if(ln==='t'){ var r=el.parentNode,sup=false; if(r&&r.localName==='r'){ var va=r.getElementsByTagNameNS(W,'vertAlign')[0]; sup=va&&va.getAttributeNS(W,'val')==='superscript'; } var tx=el.textContent; if(sup) tx=tx.replace(/[0-9]/g,function(x){ return SUP[x]; }); s+=tx; }
+        else if(ln==='tab') s+='\t'; else if(ln==='br'||ln==='cr') s+='\n'; else if(ln==='noBreakHyphen') s+='-';
+        else if(ln==='sym'){ var f=el.getAttributeNS(W,'font')||'',ch=parseInt(el.getAttributeNS(W,'char')||'0',16)&0xFF; s+=/^symbol$/i.test(f)?(SYM[ch]||String.fromCharCode(ch)):String.fromCharCode(0xE000+ch); } }
+      out.push(s); }
+    var sec={},cur=null; out.forEach(function(s){ var m=/^\s*Завдання\s*(\d+)/.exec(s); if(m){ cur=+m[1]; sec[cur]=[]; return; } if(cur==null) return; if(/^\s*Що зробити/.test(s)) return; if(!s.replace(/[\s ]/g,'')) return; sec[cur].push(s); });
+    return sec; }
+  function uploader(el,c){ var D=myDoc(),box=document.createElement('div'); box.className='up'; el.insertBefore(box,el.firstChild);
+    box.innerHTML='<a class="btn ghost" download="tekst5-kartka.docx" href="'+CARD+'">📄 Файл-картка для Word</a><label class="btn">📎 Завантажити мій файл<input type="file" accept=".docx" hidden></label><span class="st">'+(D?'Завантажено: <b>'+H.esc(D.f)+'</b>, '+D.t+'. Змінив файл у Word — збережи й завантаж знову.':'Файл ще не завантажено.')+'</span>';
+    box.querySelector('input').onchange=function(){ var f=this.files[0],sp=box.querySelector('.st'); if(!f) return; if(/\.doc$/i.test(f.name)){ sp.innerHTML='<b class="bad">Це старий формат .doc. У Word: Файл → Зберегти як → «Документ Word (.docx)».</b>'; return; }
+      sp.textContent='Читаю файл…'; f.arrayBuffer().then(unzipDoc).then(function(xml){ var sec=parseDoc(xml),S=docStore(),t=new Date(); S[nnorm(st.name)]={f:f.name,t:('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2),s:sec}; try{ localStorage.setItem(DKEY,JSON.stringify(S)); }catch(e){} c.rerender(); })
+        .catch(function(e){ sp.innerHTML='<b class="bad">'+(e==='old'?'Цей браузер не вміє читати файли Word. Відкрий сторінку в Chrome або Edge.':'Не вдалося прочитати файл. Потрібен файл Word (.docx), збережений після роботи.')+'</b>'; }); }; }
+  function sample(el,t){ if(!t.sample) return; var cv=document.createElement('canvas'),x=cv.getContext('2d'),fs=26,lh=40,pad=16,font=fs+'px Calibri, Carlito, Arial, sans-serif'; x.font=font; var w=Math.max.apply(null,t.sample.map(function(s){ return x.measureText(s).width; }))+pad*2,h=t.sample.length*lh+pad*2-8,r=window.devicePixelRatio||1;
+    cv.width=Math.ceil(w*r); cv.height=Math.ceil(h*r); cv.style.width=Math.ceil(w)+'px'; cv.style.maxWidth='100%'; x.scale(r,r); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.fillStyle='#1E2230'; x.font=font; x.textBaseline='top'; t.sample.forEach(function(s,i){ x.fillText(s,pad,pad+i*lh); });
+    var b=document.createElement('div'); b.className='smp'; b.innerHTML='<p class="lab">Зразок'+(t.sampleNote?' · '+t.sampleNote:'')+'</p>'; b.appendChild(cv); el.appendChild(b); }
+  function N(s,keepNb){ s=s.replace(/[’ʼ'`ʹ‘]/g,'’'); if(!keepNb) s=s.replace(/ /g,' '); return s.replace(/ [-–—−] /g,' — ').replace(/^[\s]+|[\s]+$/g,''); }
+  function secs(n,keepNb){ var D=myDoc(); if(!D) return {err:'Спершу завантаж свій файл Word (кнопка «📎 Завантажити мій файл»).'}; if(!D.s[n]) return {err:'У файлі не знайдено заголовок «Завдання '+n+'». Не видаляй заголовки — або візьми нову файл-картку.'}; return {p:D.s[n].map(function(s){ return N(s,keepNb); })}; }
+  function diag(s){ var m=[]; if(/ {2,}/.test(s)) m.push('Є зайві пробіли (два пробіли поспіль).'); if(/ [,.!?:;]/.test(s)) m.push('Перед розділовим знаком стоїть пробіл.'); if(/[,.!?;:](?=[^\s\d»"’)])/.test(s)) m.push('Після розділового знака бракує пробілу.'); if(/^[а-яґєіїa-z]/.test(s)||/[.!?] [а-яґєіїa-z]/.test(s)) m.push('Речення має починатися з великої літери.'); return m; }
+  function exact(n,T){ var S=secs(n); if(S.err) return [0,[S.err],null,1]; var P=S.p,m=[];
+    if(P.length===1&&T.length>1&&P[0].indexOf('\n')>=0) return [0,['Рядки розділено через Shift + Enter. Кожен рядок має бути окремим абзацом — натискай просто Enter.']];
+    if(P.length!==T.length) m.push('Абзаців має бути '+T.length+', а в тебе '+P.length+'.');
+    T.forEach(function(t,i){ var p=P[i]; if(p==null) return; if(p!==t){ var d=diag(p); m.push('Абзац '+(i+1)+': '+(d.length?d.join(' '):'текст відрізняється від зразка — перевір кожне слово й знак.')); } });
+    return [m.length?0:1,m]; }
+  function has(n,list,strip){ var S=secs(n); if(S.err) return [0,[S.err],null,1]; var all=S.p.join('\n'),a=strip?all.replace(/[  ]/g,''):all,miss=list.filter(function(x){ return a.indexOf(x)<0; }); return [miss.length?0:1,miss.length?['Ще не знайдено: '+miss.map(function(x){ return '«'+x+'»'; }).join(', ')+'.']:[]]; }
+  function wtask(t){ return {t:t.t,max:1,bonus:t.bonus,steps:['У Word, у файлі-картці, під заголовком «Завдання '+t.n+'»: '+t.do,'Збережи файл (Ctrl + S), завантаж його сюди й натисни «Перевірити завдання».'],
+    render:function(el,c){ el.innerHTML=''; uploader(el,c); sample(el,t); }}; }
+  var W2=TW.map(wtask);
+  W2[0].check=function(){ var S=secs(2); if(S.err) return [0,[S.err],null,1]; var P=S.p; if(P.length!==1) return [0,['Має бути рівно один абзац, а в тебе '+P.length+'.']]; return one(/^Мене звати [A-ZА-ЯІЇЄҐ][^ .]*( [A-ZА-ЯІЇЄҐ][^ .]*)?\. Я навчаюся в 5(-?[АБВабв])? класі\.$/.test(P[0]),diag(P[0]).concat(['Перевір зразок: «Мене звати … . Я навчаюся в 5 класі.» — ім’я з великої літери.']).slice(0,3)); };
+  W2[1].check=function(){ return exact(3,TW[1].target); };
+  W2[2].check=function(){ var r=exact(4,TW[2].target); if(r[0]===0){ var S=secs(4); if(!S.err&&S.p.length===1&&S.p[0].indexOf('Біліє')>0&&S.p[0].indexOf('\n')<0) r[1]=['Усі рядки опинилися в одному абзаці. Наприкінці кожного рядка натисни Enter.']; } return r; };
+  W2[3].check=function(){ return exact(5,TW[3].target); };
+  W2[4].check=function(){ var S=secs(6); if(S.err) return [0,[S.err],null,1]; var r=has(6,['©','°','№']); if(r[0]&&S.p.length<3) return [0,['Має бути три абзаци — кожен рядок зразка з нового абзацу.']]; return r; };
+  W2[5].check=function(){ var S=secs(7); if(S.err) return [0,[S.err],null,1]; var a=S.p.join('\n'),r=has(7,['2×3=6','6÷2=3','5≠6'],true); if(!r[0]){ if(/2 ?[xхXХ*] ?3/.test(a)) r[1].push('Знак множення — не буква x і не зірочка: встав «×» через Вставлення → Символ.'); if(/6 ?: ?2/.test(a)) r[1].push('Знак ділення — не двокрапка: встав «÷».'); } return r; };
+  W2[6].check=function(){ var S=secs(8); if(S.err) return [0,[S.err],null,1]; var set={}; Array.from(S.p.join('')).forEach(function(ch){ var k=ch.codePointAt(0); if((k>=0x2300&&k<=0x23FF)||(k>=0x2600&&k<=0x27BF)||(k>=0x2B00&&k<=0x2BFF)||(k>=0x1F300&&k<=0x1FAFF)||(k>=0xE000&&k<=0xE0FF)||k===0x2665) set[ch]=1; }); var n=Object.keys(set).length; return one(n>=3,'Різних символів-малюнків: '+n+' з 3.'); };
+  W2[7].check=function(){ return exact(9,TW[7].target); };
+  W2[8].check=function(){ return has(10,['5²=25','10³=1000','½+¼=¾'],true); };
+  W2[9].check=function(){ var S=secs(11); if(S.err) return [0,[S.err],null,1]; var a=S.p.join('\n').replace(/[  ]/g,''); var m=[]; if(a.indexOf('π≈3,14')<0&&a.indexOf('π≈3.14')<0) m.push('Ще не знайдено «π ≈ 3,14».'); if(a.indexOf('α,β,γ')<0) m.push('Ще не знайдено «α, β, γ».'); return [m.length?0:1,m]; };
+  W2[10].check=function(){ return has(12,['€','₴','$','£','450']); };
+  W2[11].check=function(){ var S=secs(13,true); if(S.err) return [0,[S.err],null,1]; var a=S.p.join('\n'),m=[]; ['5 кг','10 км'].forEach(function(x){ if(a.indexOf(x)<0) m.push(a.indexOf(x.replace(' ',' '))>=0?'«'+x.replace(' ',' ')+'» набрано звичайним пробілом. Потрібен нерозривний: Ctrl + Shift + Пробіл.':'Ще не знайдено «'+x.replace(' ',' ')+'».'); }); return [m.length?0:1,m]; };
+
+  var TASKS=[
+    {t:'Інструктаж і текстовий документ',max:1,remindOpen:1,remind:'<p><b>Об’єкти текстового документа</b>: символ → слово → речення → рядок → абзац → сторінка. Абзац закінчується натисканням <b>Enter</b>.</p><p><b>Властивості символу</b>: шрифт, розмір, колір, накреслення (жирний, курсив, підкреслений). <b>Властивості абзацу</b>: вирівнювання, відступи, міжрядковий інтервал.</p><p><b>Програми</b> для текстових документів: Microsoft Word, LibreOffice Writer, Google Документи (текстові процесори), Блокнот (простий текстовий редактор).</p>',
+      steps:['Вибери правильні відповіді. Бал — якщо всі 9 правильні.','Далі — робота в Word. Натисни «📄 Файл-картка для Word» у завданні 2, відкрий файл у Word і виконуй завдання там.'],
+      render:function(el,c){ el.innerHTML=''; rows(el,c,QZ,c.seed); }, check:function(c){ var n=cntR(c,QZ); return one(n===QZ.length,'Правильних: '+n+' з '+QZ.length+'.'); }}
+  ].concat(W2);
+
+
+  /* ---------- storage: one profile per student name ---------- */
+  var DB={cur:null,p:{}};
+  try{ var rd=JSON.parse(localStorage.getItem(KEY)||'null'); if(rd&&rd.p) DB=rd; }catch(e){}
+  function nnorm(n){ return String(n).toLowerCase().replace(/[’'ʼ`]/g,'').trim().split(/\s+/).sort().join(' '); }
+  function nhash(n){ var h=0,x=nnorm(n); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; return h%97; }
+  function fresh(){ return {name:'',pts:{},data:{},task:1,view:'work',act:0,last:0}; }
+  var st=(DB.cur&&DB.p[DB.cur])||fresh();
+  function save(){
+    if(st.name){ var id=nnorm(st.name); st.upd=Date.now(); DB.p[id]=st; DB.cur=id; } else DB.cur=null;
+    var ids=Object.keys(DB.p); if(ids.length>80){ ids.sort(function(a,b){ return (DB.p[a].upd||0)-(DB.p[b].upd||0); }); ids.slice(0,ids.length-80).forEach(function(k){ delete DB.p[k]; }); }
+    try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){}
+  }
+  function tick(){ if(!st.name) return; var now=Date.now(), g=now-(st.last||now); if(g>0&&g<180000) st.act=(st.act||0)+g; st.last=now; }
+  ['click','input','keydown'].forEach(function(ev){ document.addEventListener(ev,tick,true); });
+
+  function isBonus(n){ return !!TASKS[n-1].bonus; }
+  function total(){ var s=0; for(var n=1;n<=TASKS.length;n++) s+=st.pts[n]||0; return Math.min(12,s); }
+  function lastCore(){ var k=0; TASKS.forEach(function(t,i){ if(!t.bonus) k=i+1; }); return k; }
+  /* continue code */
+  var INV=17679;
+  function encode(pts,nm){ var idx=0,mul=1; TASKS.forEach(function(t,i){ idx+=Math.min(pts[i+1]||0,t.max)*mul; mul*=t.max+1; }); var N=idx,X=(N*7919+40427)%100000,C=(N*61+29+nhash(nm))%97,d=('0000'+X).slice(-5)+('0'+C).slice(-2); return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5); }
+  function decode(c,nm){ if(!/^\d{7}$/.test(c)) return null; var X=+c.slice(0,5),C=+c.slice(5),N=((X-40427+100000)%100000)*INV%100000; if((N*61+29+nhash(nm))%97!==C) return null; var pts={},idx=N; for(var i=0;i<TASKS.length;i++){ var r=TASKS[i].max+1; pts[i+1]=idx%r; idx=Math.floor(idx/r); } return idx?null:pts; }
+
+  function ctx(n){ if(!st.data[n]) st.data[n]={}; var sd=0,nm=nnorm(st.name||''); for(var i=0;i<nm.length;i++) sd=(sd*31+nm.charCodeAt(i))%100003; return {d:st.data[n],save:save,H:H,rerender:renderTask,seed:sd+n*101+1}; }
+  function renderTabs(){
+    $('tabs').innerHTML=TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<span class="tabsep">★ бонус</span>':'')+'<button type="button" role="tab" class="tab'+(p>=t.max?' full':'')+(t.bonus?' bonus':'')+'" data-n="'+n+'" aria-selected="'+(st.task===n)+'">'+n+'. '+esc(t.t)+' <span class="pt">'+(t.bonus?'+'+p+'★':p+'/'+t.max)+'</span></button>'; }).join('')+'<button type="button" role="tab" class="tab" data-n="r">Результат <span class="pt">'+total()+'/12</span></button>';
+    Array.prototype.forEach.call($('tabs').querySelectorAll('.tab'),function(b){ b.addEventListener('click',function(){ var n=b.getAttribute('data-n'); if(n==='r') showResult(); else { st.task=+n; st.view='work'; save(); renderAll(); window.scrollTo(0,0); } }); });
+  }
+  function renderTask(){
+    var n=st.task,t=TASKS[n-1],h='';
+    h+='<h2>Завдання '+n+' · '+esc(t.t)+' <span class="note">('+(t.bonus?'★ бонус, +'+t.max:t.max+' '+(t.max===1?'бал':t.max<5?'бали':'балів'))+')</span></h2>';
+    if(t.remind) h+='<details class="remind"'+(t.remindOpen?' open':'')+'><summary>Нагадування</summary><div>'+t.remind+'</div></details>';
+    h+='<ol class="steps">'+t.steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol><div class="area" id="area"></div>';
+    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'<button class="btn ghost" type="button" id="rst" style="margin-left:auto">↺ Скинути завдання</button></div><div class="feedback" id="fb"></div>';
+    $('task').innerHTML=h;
+    t.render($('area'),ctx(n));
+    $('chk').addEventListener('click',function(){
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
+      if(raw<t.max&&!t.nopen&&!r[3]) st.fails[n]=f+1;
+      if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&!r[3]&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
+      else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
+      else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
+    });
+    if($('nxt')) $('nxt').addEventListener('click',function(){ st.task=n+1; save(); renderAll(); window.scrollTo(0,0); });
+    if($('fin')) $('fin').addEventListener('click',showResult);
+    var rb=$('rst'),rt=null; rb.addEventListener('click',function(){ if(!rb.classList.contains('arm')){ rb.classList.add('arm'); rb.textContent='Точно скинути? Натисни ще раз'; rt=setTimeout(function(){ rb.classList.remove('arm'); rb.textContent='↺ Скинути завдання'; },4000); return; }
+      clearTimeout(rt); st.data[n]={}; save(); renderTask(); var f=$('fb'); f.className='feedback'; f.textContent='Завдання повернуто до початку. Бали й невдалі перевірки не змінились.'; });
+  }
+  function showResult(){ st.view='result'; save(); renderAll(); window.scrollTo(0,0); }
+  function renderResult(){
+    var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
+    h+='<h2 style="margin:0 0 4px">Результат практичної роботы</h2>'.replace('роботы','роботи');
+    h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
+    $('resultBox').innerHTML=h;
+    $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });
+  }
+  function renderWho(){ var on=!!st.name; $('who').hidden=!on; if(on) $('who').innerHTML=esc(st.name)+' · '+GRADE+' клас<br><b>'+total()+'</b> / 12<small>код продовження: '+encode(st.pts,st.name)+'</small>'; }
+  function renderAll(){
+    var on=!!st.name;
+    $('startBox').hidden=on; $('work').hidden=!on||st.view==='result'; $('resultBox').hidden=!on||st.view!=='result';
+    $('other').hidden=!on; $('restart').hidden=!on; $('ask').hidden=true;
+    renderWho(); if(!on) return;
+    if(st.view==='result'){ renderResult(); return; }
+    renderTabs(); renderTask();
+  }
+  function go(){
+    var n=$('nameIn').value.trim(), c=$('codeIn').value.replace(/\D/g,'');
+    if(n.length<3||n.indexOf(' ')<0&&n.length<5){ $('startErr').textContent='Напиши ім\'я та прізвище.'; return; }
+    var id=nnorm(n);
+    if(DB.p[id]){ st=DB.p[id]; st.view='work'; } else { st=fresh(); st.name=n; }
+    if(c){ var d=decode(c,n); if(!d){ $('startErr').textContent='Код не підходить. Перевір цифри й ім\'я — пиши так само, як першого разу.'; return; } Object.keys(d).forEach(function(k){ if(d[k]>(st.pts[k]||0)) st.pts[k]=d[k]; }); }
+    st.last=Date.now(); $('startErr').textContent=''; save(); renderAll();
+  }
+  $('startGo').addEventListener('click',go);
+  $('nameIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('codeIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('other').addEventListener('click',function(){ save(); st=fresh(); save(); $('nameIn').value=''; $('codeIn').value=''; renderAll(); window.scrollTo(0,0); });
+  $('restart').addEventListener('click',function(){ $('ask').hidden=false; });
+  $('askNo').addEventListener('click',function(){ $('ask').hidden=true; });
+  $('askYes').addEventListener('click',function(){ if(DB.cur) delete DB.p[DB.cur]; st=fresh(); save(); $('nameIn').value=''; renderAll(); });
+  $('theme').addEventListener('click',function(){ var d=document.documentElement, cur=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); d.setAttribute('data-theme',cur==='dark'?'light':'dark'); });
+  renderAll();
+  window.__p={st:function(){ return st; },TASKS:TASKS};
+})();
+</script>
+</body>
+</html>
