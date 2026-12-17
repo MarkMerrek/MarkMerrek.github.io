@@ -122,6 +122,7 @@ details.remind div{margin-top:6px}
 
 @media print{.tabs,.bottom{display:none}}
 #rst.arm{border-color:#E03131;color:#E03131}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
 </style>
 </head>
 <body>
@@ -312,6 +313,8 @@ details.remind div{margin-top:6px}
     $('tabs').innerHTML=TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<span class="tabsep">★ бонус</span>':'')+'<button type="button" role="tab" class="tab'+(p>=t.max?' full':'')+(t.bonus?' bonus':'')+'" data-n="'+n+'" aria-selected="'+(st.task===n)+'">'+n+'. '+esc(t.t)+' <span class="pt">'+(t.bonus?'+'+p+'★':p+'/'+t.max)+'</span></button>'; }).join('')+'<button type="button" role="tab" class="tab" data-n="r">Результат <span class="pt">'+total()+'/12</span></button>';
     Array.prototype.forEach.call($('tabs').querySelectorAll('.tab'),function(b){ b.addEventListener('click',function(){ var n=b.getAttribute('data-n'); if(n==='r') showResult(); else { st.task=+n; st.view='work'; save(); renderAll(); window.scrollTo(0,0); } }); });
   }
+  function sigOf(n){ var a=$('area'); return JSON.stringify(st.data[n]||{})+'|'+(a?a.innerHTML:'')+'|'+(a?Array.prototype.map.call(a.querySelectorAll('input,select,textarea'),function(e){ return (e.type==='checkbox'||e.type==='radio')?String(e.checked):e.value; }).join('\u0001'):''); }
+  function cdTick(n){ var b=$('chk'); if(!b||st.task!==n||st.view==='result') return; var left=Math.ceil((((st.cd||{})[n]||0)-Date.now())/1000); clearTimeout(cdTick.t); if(left>0){ b.disabled=true; b.textContent='⏳ Перевірка через '+left+' с'; cdTick.t=setTimeout(function(){ cdTick(n); },500); } else { b.disabled=false; b.textContent='Перевірити завдання'; } }
   function renderTask(){
     var n=st.task,t=TASKS[n-1],h='';
     h+='<h2>Завдання '+n+' · '+esc(t.t)+' <span class="note">('+(t.bonus?'★ бонус, +'+t.max:t.max+' '+(t.max===1?'бал':t.max<5?'бали':'балів'))+')</span></h2>';
@@ -319,12 +322,17 @@ details.remind div{margin-top:6px}
     h+='<ol class="steps">'+t.steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol><div class="area" id="area"></div>';
     h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'<button class="btn ghost" type="button" id="rst" style="margin-left:auto">↺ Скинути завдання</button></div><div class="feedback" id="fb"></div>';
     $('task').innerHTML=h;
-    t.render($('area'),ctx(n));
+    t.render($('area'),ctx(n)); cdTick(n);
     $('chk').addEventListener('click',function(){
+      if(st.cd&&st.cd[n]>Date.now()){ cdTick(n); return; }
       var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
+      var SG=sigOf(n); if(!st.sig) st.sig={};
+      if(raw<t.max&&!t.nopen&&!r[3]&&st.sig[n]===SG){ var fb0=$('fb'); fb0.className='feedback part'; fb0.innerHTML='Після минулої перевірки в завданні нічого не змінилося — цю перевірку не враховано. Спочатку виправ помилки, потім перевіряй.'+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':''); return; }
+      st.sig[n]=SG;
       if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
       if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
-      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">Невдалих перевірок: '+f2+'. '+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">'+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var cdS=(!t.nopen&&!r[3]&&raw<t.max)?Math.min(60,15*Math.max(0,f2-free)):0; if(cdS){ if(!st.cd) st.cd={}; st.cd[n]=Date.now()+cdS*1000; save(); penTxt+='<p class="pen">Наступна перевірка цього завдання — через '+cdS+' с. Використай цей час, щоб виправити помилки за підказками.</p>'; setTimeout(function(){ cdTick(n); },0); }
       if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
       else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
       else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
