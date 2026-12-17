@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101319">
-<meta name="claude:search" content="Тиха гра для укриття: картки без звуку для 4 класу (редагування і форматування) та 6 класу (текст на малюнку), відповіді жестами.">
-<title>Тиха гра · 4 і 6 клас, тиждень 15.12</title>
+<meta name="claude:search" content="Тиха гра для укриття на тиждень 15.12: 3 клас — модель за властивостями, 4 клас — редагування й форматування, 5 клас — текстовий документ, 6 клас — текст на малюнку. Картки без слів і відповіді жестами.">
+<title>Тиха гра · 3–6 клас, тиждень 15.12</title>
 <style>
 :root{
   --bg:#101319; --surface:#1A1F29; --surface-2:#242B38; --ink:#F2F4F8; --ink-2:#C5CCD8; --muted:#8A94A7;
@@ -163,13 +163,14 @@ button{font:inherit;color:inherit}
 .clsb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .cb{appearance:none;border:2px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:800;font-size:17px;cursor:pointer;color:var(--ink)}
 .cb.on{border-color:var(--accent);background:var(--accent);color:var(--bg)}
+.hlb{font-size:clamp(20px,6vmin,34px);line-height:1.5;background:#fff;color:#1E2430;border-radius:12px;padding:12px 16px;text-align:left}.hlb mark{background:#A5D8FF;color:inherit;padding:0 2px;border-radius:3px}.vsb{font-size:clamp(20px,6vmin,34px);background:#fff;color:#1E2430;border-radius:12px;padding:12px 16px;font-family:Arial,sans-serif;letter-spacing:.02em}.vsb i{color:#4DABF7;font-style:normal;font-weight:700}
 </style>
 </head>
 <body>
 
 <div id="menu">
-  <div class="kick">Інформатика · 4 і 6 клас · на тривогу</div>
-  <h1>Тиха гра: форматування (4) і текст на малюнку (6)</h1>
+  <div class="kick">Інформатика · 3, 4, 5 і 6 клас · на тривогу</div>
+  <h1>Тиха гра: модель (3), форматування (4), текст у Word (5), текст на малюнку (6)</h1>
   <p class="howto">Тримай телефон екраном до учнів. Відповідають <b>жестами</b> — правила на першій картці кожного раунду, підказка з жестами весь час унизу. <b>Торкнись</b> — відповідь, ще раз — далі. ‹ — назад. Екран не гасне, поки сторінка відкрита.</p>
   <div class="rounds" id="rounds"></div>
   <button class="tog" id="theme" type="button">Світла / темна тема</button>
@@ -235,7 +236,39 @@ button{font:inherit;color:inherit}
 
   function pic(k,o){ o=o||{}; var p=PIC[k],W=p.vb[0],Hh=p.vb[1],cl=o.cl||0,cr=o.cr||0; return '<svg viewBox="'+(W*cl/100)+' 0 '+(W*(1-(cl+cr)/100))+' '+Hh+'" preserveAspectRatio="none" style="width:100%;height:100%;display:block'+(o.flip?';transform:scaleX(-1)':'')+'">'+p.s+'</svg>'; }
   function TX(t,o,small){ o=o||{}; var w=small?170:300,h=small?90:140,bg=o.bg||'#FFFFFF'; return '<svg viewBox="0 0 '+w+' '+h+'" class="svgc'+(small?' sm':'')+'" style="max-width:'+(small?'42vw':'90vw')+'"><rect width="'+w+'" height="'+h+'" rx="10" fill="'+bg+'" stroke="#C3CCD9"/><text x="'+(w/2)+'" y="'+(h/2)+'" text-anchor="middle" dominant-baseline="central" font-family=\''+(o.f||'Arial,sans-serif')+'\' font-size="'+(o.s||36)*(small?0.9:1)+'" font-weight="'+(o.b?700:400)+'" fill="'+(o.c||'#1E2430')+'"'+(o.st?' stroke="'+o.st+'" stroke-width="3" paint-order="stroke"':'')+(o.r?' transform="rotate('+o.r+' '+(w/2)+' '+(h/2)+')"':'')+'>'+t+'</text></svg>'; }
+  function HL(pre,hl,post){ return '<div class="hlb">'+pre+'<mark>'+hl+'</mark>'+post+'</div>'; }
+  function VS(s){ return '<div class="vsb">'+s.replace(/·/g,'<i>·</i>').replace(/¶/g,'<i>¶</i>')+'</div>'; }
+  function B3(c,sz,pat,small){ var r=sz==='l'?34:20,h='<svg viewBox="0 0 80 80" style="width:'+(small?'70px':'min(40vw,160px)')+';height:auto;display:block;margin:0 auto"><circle cx="40" cy="40" r="'+r+'" fill="'+c+'" stroke="#1E2430" stroke-width="2"/>',pc=c==='#FFFFFF'?'#2D58B8':'#FFFFFF';
+    if(pat==='dots') [[-.45,-.35],[.4,-.4],[0,0],[-.4,.45],[.45,.4]].forEach(function(d){ h+='<circle cx="'+(40+d[0]*r)+'" cy="'+(40+d[1]*r)+'" r="'+(r*.14)+'" fill="'+pc+'"/>'; });
+    if(pat==='stripes') [-.5,0,.5].forEach(function(d){ var y=40+d*r,w=Math.sqrt(Math.max(0,r*r-(d*r)*(d*r)))*.95; h+='<rect x="'+(40-w)+'" y="'+(y-r*.1)+'" width="'+2*w+'" height="'+r*.2+'" fill="'+pc+'"/>'; });
+    return h+'</svg>'; }
   var ROUNDS=[
+    /* ---------- 3 клас: модель за властивостями ---------- */
+    {id:'m3t',ic:'📖',t:'Тема без слів: модель за властивостями',g:'3 клас',build:function(){
+      function T(t,b){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(b||'')}; }
+      return [
+        T('<b>Модель</b> — спрощена копія об’єкта. Справжній об’єкт — <b>оригінал</b>','<div class="big4">🌍 → 🌐 &nbsp; 🚌 → 🚍</div>'),
+        T('<b>Властивість</b> і її <b>значення</b>','<div class="cap" style="font-size:clamp(18px,5.5vmin,30px)">колір — червоний<br>розмір — великий<br>візерунок — горошок</div>'),
+        T('Картка властивостей → модель',B3('#E0403A','l','dots')),
+        T('Модель показує <b>головне</b>. Що головне — залежить від мети','<div class="cap" style="font-size:clamp(16px,5vmin,26px)">✈️ чи полетить? — форма крил важлива, колір — ні</div>'),
+        T('Оригінал і модель: щось <b>однакове</b> (форма), щось <b>різне</b> (розмір, матеріал)','<div class="big4">🚌 ↔ 🧸</div>'),
+        T('Моделі навколо нас: глобус, карта, іграшки, макет, малюнок','<div class="big4">🌐 🗺 🧸 🏠</div>')]; }},
+    {id:'m3a',ic:'⚽',t:'Який м’яч за карткою?',g:'3 клас',build:function(){
+      var c=[{type:'intro',q:'Який м’яч за карткою?',sub:'Покажи пальцями номер м’яча.'}];
+      [['червоний · великий · горошок',[['#E0403A','l','dots'],['#E0403A','s','dots'],['#E0403A','l','stripes']]],['синій · малий · смужки',[['#2D58B8','s','stripes'],['#2D58B8','l','stripes'],['#3FA34D','s','stripes']]],['жовтий · великий · без візерунка',[['#F7D531','l','none'],['#F7D531','s','none'],['#F7D531','l','dots']]],['зелений · малий · горошок',[['#3FA34D','s','dots'],['#3FA34D','s','stripes'],['#2D58B8','s','dots']]],['фіолетовий · великий · смужки',[['#8E5BD6','l','stripes'],['#E0403A','l','stripes'],['#8E5BD6','s','stripes']]],['білий · малий · без візерунка',[['#FFFFFF','s','none'],['#FFFFFF','l','none'],['#F7D531','s','none']]]].forEach(function(x){
+        c.push({type:'q',g:'num',p:'<div class="q">'+x[0]+'</div>',opts:x[1].map(function(b){ return B3(b[0],b[1],b[2],1); }),a:0}); });
+      return c; }},
+    {id:'m3b',ic:'✈️',t:'Важливо чи ні?',g:'3 клас',build:function(){
+      var c=[{type:'intro',q:'Важливо для моделі?',legend:[['👍','важливо'],['👎','неважливо']],sub:'Покажи палець угору або вниз.'}];
+      [['Паперовий літачок має летіти. <b>Форма крил</b>?',1],['Паперовий літачок має летіти. <b>Колір паперу</b>?',0],['Макет класу, щоб розставити парти. <b>Розміри кімнати</b>?',1],['Макет класу. <b>Колір штор</b>?',0],['Глобус. <b>Форма — куля</b>?',1],['Глобус. <b>Підставка дерев’яна чи пластикова</b>?',0],['Модель світлофора. <b>Порядок кольорів</b>?',1],['Модель світлофора. <b>Розмір такий, як справжній</b>?',0]].forEach(function(x){
+        c.push({type:'q',g:'imp',p:'<div class="q">'+x[0]+'</div>',ans:x[1]?'👍 Важливо':'👎 Неважливо'}); });
+      return c; }},
+    {id:'m3c',ic:'🚌',t:'Однакове чи різне?',g:'3 клас',build:function(){
+      var c=[{type:'intro',q:'Справжній автобус і іграшковий',legend:[['✊','однакове'],['✋','різне']],sub:'Покажи кулак або долоню.'}];
+      [['Форма',1],['Розмір',0],['Кількість коліс',1],['Матеріал (метал і пластмаса)',0],['Колір (іграшку пофарбували так само)',1],['Двигун',0]].forEach(function(x){
+        c.push({type:'q',g:'same',p:'<div class="q">'+x[0]+'</div>',ans:x[1]?'✊ Однакове':'✋ Різне'}); });
+      return c; }},
+
     /* ---------- 4 клас: редагування й форматування ---------- */
     {id:'f4t',ic:'📖',t:'Тема без слів: редагування й форматування',g:'4 клас',build:function(){
       function T(t,b){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(b||'')}; }
@@ -249,7 +282,7 @@ button{font:inherit;color:inherit}
     {id:'f4a',ic:'✊',t:'Редагування чи форматування?',g:'4 клас',build:function(){
       var c=[{type:'intro',q:'Що це?',legend:[['✊','редагування — зміст'],['✋','форматування — вигляд']],sub:'Покажи кулак або долоню.'}];
       [['Виправили помилку в слові',0],['Зробили слово червоним',1],['Видалили зайве речення',0],['Збільшили розмір літер',1],['Скопіювали малюнок сніжинки',0],['Зробили заголовок жирним',1],['Переставили слова в реченні',0],['Вирівняли текст по центру',1],['Вставили пропущене слово',0],['Нахилили літери (курсив)',1],['Перемістили ялинку на малюнку',0],['Перефарбували кульку на ялинці',1]].forEach(function(x){
-        c.push({type:'q',g:'rv',p:'<div class="q">'+x[0]+'</div>',a:x[1],ans:x[1]?'✋ Форматування':'✊ Редагування'}); });
+        c.push({type:'q',g:'rf',p:'<div class="q">'+x[0]+'</div>',a:x[1],ans:x[1]?'✋ Форматування':'✊ Редагування'}); });
       return c; }},
     {id:'f4b',ic:'🔎',t:'Що змінили?',g:'4 клас',build:function(){
       var c=[{type:'intro',q:'Що змінили?',sub:'Ліворуч — було, праворуч — стало. Покажи пальцями номер.'}],O=['колір','розмір','жирність','слово'];
@@ -263,6 +296,37 @@ button{font:inherit;color:inherit}
         c.push({type:'q',g:'num',p:'<div class="q" style="font-size:clamp(22px,7vmin,38px)">'+x[0]+'</div><div class="sub">Яке слово треба відредагувати?</div>',opts:x[1].slice(),a:x[2],note:x[3]}); });
       return c; }},
     /* ---------- 6 клас: текст на зображеннях ---------- */
+    /* ---------- 5 клас: текстовий документ ---------- */
+    {id:'t5t',ic:'📖',t:'Тема без слів: текстовий документ',g:'5 клас',build:function(){
+      function T(t,b){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(b||'')}; }
+      return [
+        T('<b>Об’єкти</b> текстового документа','<div class="cap" style="font-size:clamp(18px,5.5vmin,30px)">символ → слово → речення → абзац → сторінка</div>'),
+        T('Властивості <b>символу</b>: шрифт, розмір, колір, накреслення','<div class="big4" style="font-size:clamp(26px,9vmin,52px)">А <b>А</b> <i>А</i> <span style="color:#E03131">А</span> <span style="font-size:1.4em">А</span></div>'),
+        T('Властивості <b>абзацу</b>: вирівнювання, відступи, інтервал','<div class="cap" style="text-align:left;font-size:clamp(16px,4.5vmin,24px)">ліворуч<br><span style="display:block;text-align:center">по центру</span><span style="display:block;text-align:right">праворуч</span></div>'),
+        T('<b>Програми</b>: Word, LibreOffice Writer, Google Документи, Блокнот','<div class="big4">📝 💻 ☁️</div>'),
+        T('<b>Правила</b>: перед знаком — без пробілу, після — пробіл; один пробіл між словами; Enter — лише в кінці абзацу',VS('Зима·прийшла,·сніг·іде.¶')),
+        T('<b>Символи</b>, яких немає на клавіатурі: Вставлення → Символ','<div class="big4" style="font-size:clamp(26px,9vmin,52px)">© ° № × ÷ ₴</div>')]; }},
+    {id:'t5a',ic:'🔍',t:'Що виділено?',g:'5 клас',build:function(){
+      var c=[{type:'intro',q:'Який об’єкт виділено?',sub:'Покажи пальцями номер відповіді.'}];
+      [[HL('','З','има прийшла до Одеси.'),['символ','слово','речення']],
+       [HL('Зима ','прийшла',' до Одеси.'),['слово','символ','абзац']],
+       [HL('Сніг іде. ','Діти ліплять сніговика.',' Усім весело!'),['речення','абзац','слово']],
+       [HL('','Сніг іде. Діти ліплять сніговика.','<br>Мама кличе додому.'),['абзац','речення','сторінка']],
+       [HL('Діти катаються на санках','',', ковзанах і лижах.').replace('<mark></mark>,','<mark>,</mark>'),['символ','слово','речення']],
+       [HL('Мені ','12',' років.'),['слово','символ','абзац']],
+       [HL('Кабінет № ','5','.'),['символ','слово','речення']],
+       [HL('Моє місто — ','Одеса','.'),['слово','речення','символ']]].forEach(function(x){ c.push({type:'q',g:'num',p:x[0],opts:x[1],a:0}); });
+      c[5].note='Пробіл, кома й цифра — теж символи.'; c[6].note='12 — слово з двох символів.';
+      return c; }},
+    {id:'t5b',ic:'⌨️',t:'Правильно набрано?',g:'5 клас',build:function(){
+      var c=[{type:'intro',q:'Чи правильно набрано?',legend:[['👍','правильно'],['👎','є помилка']],sub:'· — пробіл, ¶ — кінець абзацу (як у Word, кнопка ¶).'}];
+      [['Зима·прийшла·до·Одеси.¶',1,''],['Діти·катаються·,·грають.¶',0,'Перед комою пробілу не буває.'],['Мене·звати·Оля.Я·учениця.¶',0,'Після крапки потрібен пробіл.'],['Сніг··іде.¶',0,'Між словами — один пробіл.'],['Привіт!·Як·справи?¶',1,''],['одеса·—·місто·біля·моря.¶',0,'Назва міста й початок речення — з великої літери.'],['Комп’ютер·і·м’яч.¶',1,''],['Ура·!·Канікули·!¶',0,'Перед знаком оклику пробілу немає.']].forEach(function(x){
+        c.push({type:'q',g:'ok5',p:VS(x[0]),ans:x[1]?'👍 Правильно':'👎 Є помилка',note:x[2]}); });
+      return c; }},
+    {id:'t5c',ic:'🖱',t:'Що натиснути?',g:'5 клас',build:function(){
+      var c=[{type:'intro',q:'Що натиснути?',sub:'Покажи пальцями номер відповіді.'}];
+      [['Почати новий абзац',['Enter','Shift','Пробіл']],['Набрати велику літеру',['Shift + літера','Enter + літера','Backspace']],['Стерти символ ліворуч від курсора',['Backspace','Delete','Esc']],['Стерти символ праворуч від курсора',['Delete','Backspace','Tab']],['Вставити знак ©',['Вставлення → Символ','Файл → Друк','Макет → Поля']],['Скасувати останню дію',['Ctrl + Z','Ctrl + C','Ctrl + S']],['Зберегти документ',['Ctrl + S','Ctrl + Z','Ctrl + P']],['Нерозривний пробіл',['Ctrl + Shift + Пробіл','Shift + Enter','Alt + F4']],['Яка програма — текстовий процесор?',['Microsoft Word','Paint','Калькулятор']]].forEach(function(x){ c.push(nq(x[0],x[1],0)); });
+      return c; }},
     {id:'t6t',ic:'📖',t:'Тема без слів: текст на малюнку',g:'6 клас',build:function(){
       function T(t,b){ return {type:'teach',p:'<div class="tq">'+t+'</div>'+(b||'')}; }
       return [
@@ -293,7 +357,7 @@ button{font:inherit;color:inherit}
   ];
 
 
-  var STRIP={num:FINGERS,count:'Покажи пальцями число',types:'1 🖼 малюнок · 2 📄 текст · 3 🎵 музика · 4 🎬 відео',tf:'👍 правда · 👎 неправда',tf2:'👍 можна · 👎 шахраї',fo:'✊ факт · ✋ думка',rv:'✊ растр · ✋ вектор',num3:'☝️ перший · ✌️ другий · 3 однаково',kind:'1 людина—людина · 2 людина—пристрій · 3 пристрій—пристрій',ok:'👍 можна · 👎 не можна',leak:'👍 втече · 👎 не втече',kind3:'1 текст · 2 малюнок · 3 і те, і те',rf:'✊ редагування · ✋ форматування',num3b:'☝️ перший · ✌️ другий',row:'Покажи пальцями номер рядка: 1–4'};
+  var STRIP={num:FINGERS,count:'Покажи пальцями число',types:'1 🖼 малюнок · 2 📄 текст · 3 🎵 музика · 4 🎬 відео',tf:'👍 правда · 👎 неправда',tf2:'👍 можна · 👎 шахраї',fo:'✊ факт · ✋ думка',rv:'✊ растр · ✋ вектор',num3:'☝️ перший · ✌️ другий · 3 однаково',kind:'1 людина—людина · 2 людина—пристрій · 3 пристрій—пристрій',ok:'👍 можна · 👎 не можна',leak:'👍 втече · 👎 не втече',kind3:'1 текст · 2 малюнок · 3 і те, і те',rf:'✊ редагування · ✋ форматування',ok5:'👍 правильно · 👎 є помилка',imp:'👍 важливо · 👎 неважливо',same:'✊ однакове · ✋ різне',vis:'👍 видно добре · 👎 погано видно',num3b:'☝️ перший · ✌️ другий',row:'Покажи пальцями номер рядка: 1–4'};
   var deck=[],idx=0,open=false,cur=null;
   function render(){
     var c=deck[idx],h='',strip='',hint='торкнись — відповідь';
@@ -320,7 +384,7 @@ button{font:inherit;color:inherit}
   function back(){ if(open){ open=false; render(); return; } if(idx>0){ idx--; render(); } else showMenu(); }
   function start(id){ cur=ROUNDS.filter(function(r){ return r.id===id; })[0]; deck=cur.build(); deck.forEach(function(c){ if(c.type!=='q'||!c.opts||c.opts.length<2) return; var h=0,k=String(c.p||''); for(var i=0;i<k.length;i++) h=(h*31+k.charCodeAt(i))%100003; var ord=mix(c.opts,h+7),ans=c.opts[c.a]; c.opts=ord.map(function(i){ return c.opts[i]; }); c.a=c.opts.indexOf(ans); }); deck.push({type:'end'}); idx=0; open=false; $('menu').hidden=true; $('stage').hidden=false; wake(); render(); }
   function showMenu(){ $('stage').hidden=true; $('menu').hidden=false; }
-  var CL=['4 клас','6 клас'],cls=null; try{ cls=localStorage.getItem('tysha-w16-cls'); }catch(e){} if(CL.indexOf(cls)<0) cls=CL[0];
+  var CL=['3 клас','4 клас','5 клас','6 клас'],cls=null; try{ cls=localStorage.getItem('tysha-w16-cls'); }catch(e){} if(CL.indexOf(cls)<0) cls=CL[0];
   function menu(){ $('rounds').innerHTML='<div class="clsb">'+CL.map(function(k){ return '<button type="button" class="cb'+(k===cls?' on':'')+'" data-c="'+k+'">'+k+'</button>'; }).join('')+'</div>'+ROUNDS.filter(function(r){ return r.g===cls; }).map(function(r){ var n=r.build().filter(function(x){ return x.type==='q'||x.type==='teach'; }).length; return '<button class="rbtn" type="button" data-r="'+r.id+'"><span class="ic">'+r.ic+'</span><b>'+r.t+' <span class="pill">'+r.g+'</span></b><span>'+n+' карток · ≈ '+Math.round(n*0.5+1)+' хв</span></button>'; }).join('');
   Array.prototype.forEach.call(document.querySelectorAll('.rbtn'),function(b){ b.addEventListener('click',function(){ start(b.getAttribute('data-r')); }); });
   Array.prototype.forEach.call(document.querySelectorAll('.cb'),function(b){ b.addEventListener('click',function(){ cls=b.getAttribute('data-c'); try{ localStorage.setItem('tysha-w16-cls',cls); }catch(e){} menu(); }); }); }
