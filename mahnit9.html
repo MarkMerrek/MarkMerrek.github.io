@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Магнітна лабораторія · STEM 9 клас</title>
+<style>
+:root{
+  --bg:#F3F6FA; --surface:#FFFFFF; --surface-2:#E9EEF5; --ink:#141922; --ink-2:#3D4656; --muted:#667085;
+  --line:#D5DCE6; --line-strong:#BBC5D3; --accent:#2D58B8; --accent-soft:#E2EAF8;
+  --ok:#14804F; --ok-soft:#DDF3E8; --bad:#B23A3A; --bad-soft:#F8E1E1; --warm:#8A570F; --warm-soft:#F6EAD6;
+  --shadow:0 1px 2px rgba(20,25,34,.05),0 8px 24px -16px rgba(20,25,34,.35); color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+    --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+    --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10141B; --surface:#1A202B; --surface-2:#252D3A; --ink:#EEF2F8; --ink-2:#C3CBD8; --muted:#8C96A9;
+  --line:#2E3747; --line-strong:#3E4859; --accent:#8DB0F2; --accent-soft:#1E2A40;
+  --ok:#5FD3A2; --ok-soft:#173327; --bad:#F09090; --bad-soft:#3A1E1E; --warm:#E3B06A; --warm-soft:#2E2417;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.9); color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:22px 0 10px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.1;margin:4px 0 0;letter-spacing:-.01em}
+.who{text-align:right;font-size:15px;color:var(--ink-2)}
+.who b{font-size:24px;color:var(--ink)}
+.who small{display:block;font-size:12.5px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.start{max-width:600px;margin:28px auto;display:grid;gap:14px}
+.start h2{margin:0;font-size:22px}
+.start label{display:grid;gap:6px;font-weight:600}
+input[type=text],select{background:var(--surface);border:2px solid var(--line-strong);border-radius:10px;padding:10px 12px;font-size:17px}
+input[type=text]:focus,select:focus{outline:3px solid var(--accent-soft);border-color:var(--accent)}
+.btn{appearance:none;border:2px solid var(--accent);background:var(--accent);color:var(--surface);border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:16px}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.pen{color:var(--warm);font-weight:600;margin:8px 0 0;font-size:15px}
+.err{color:var(--bad);font-weight:600;min-height:1.3em}
+.note{color:var(--muted);font-size:15px}
+.intro{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+.intro h3{margin:0 0 6px;font-size:16px}
+.intro p{margin:0 0 6px}.intro p:last-child{margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tab{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.tab .pt{font-size:13px;color:var(--muted);font-weight:600}
+.tab.full .pt{color:var(--ok)}
+.tab.bonus{border-style:dashed}
+.tabsep{align-self:center;font-size:13px;font-weight:700;color:var(--muted);padding:0 4px 0 10px;border-left:2px solid var(--line-strong);margin-left:4px}
+.task h2{margin:0 0 6px;font-size:21px}
+.task h2 .note{font-size:14px;font-weight:600}
+.task ol.steps{margin:6px 0 12px;padding-left:22px}
+.task ol.steps li{margin:3px 0}
+details.remind{margin:0 0 12px;background:var(--warm-soft);border-radius:10px;padding:8px 12px}
+details.remind summary{cursor:pointer;font-weight:700;color:var(--warm)}
+details.remind div{margin-top:6px}
+.area{margin:10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.feedback{margin-top:12px;border-radius:10px;padding:10px 14px;font-weight:600}
+.feedback:empty{display:none}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.part{background:var(--warm-soft);color:var(--ink)}
+.feedback ul{margin:6px 0 0;padding-left:20px;font-weight:500}
+/* common widgets */
+.q{background:var(--surface-2);border-radius:10px;padding:10px 12px;margin:8px 0}
+.q > p{margin:0 0 8px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{appearance:none;border:2px solid var(--line-strong);background:var(--surface);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:15.5px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.res{width:100%;border-collapse:collapse;margin:10px 0}
+.res td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.res td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+.res td[colspan]{white-space:normal;text-align:left}
+.big{font-size:64px;font-weight:800;line-height:1}
+.bottom{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.confirm{display:inline-flex;gap:8px;align-items:center}
+.mg{width:100%}
+.mcv{display:block;margin:0 auto;border-radius:12px;border:2px solid var(--line-strong)}
+.ins{display:flex;flex-wrap:wrap;gap:10px 18px;margin:10px 0}
+.ins label{display:flex;gap:8px;align-items:center;font-weight:700}
+.ins input{width:100px;font-size:18px;padding:6px 8px;background:var(--surface);border:2px solid var(--line-strong);border-radius:10px}
+.out{min-height:26px;font-size:17px;margin-top:8px}
+.out .good{color:var(--ok);font-weight:800} .out .bad{color:var(--bad);font-weight:800} .out .warn{color:var(--warm);font-weight:700}
+.fm{font-family:ui-monospace,Consolas,monospace;background:var(--surface-2);border-radius:6px;padding:1px 6px}
+.sel .q{margin:8px 0}
+
+.mul{display:grid;gap:6px;margin-top:12px}
+.ck{display:flex;gap:10px;align-items:flex-start;background:var(--surface-2);border-radius:10px;padding:8px 12px;cursor:pointer}
+.ck input{width:20px;height:20px;margin-top:2px}
+
+@media print{.tabs,.bottom{display:none}}
+#rst.arm{border-color:#E03131;color:#E03131}
+.btn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.4)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><div class="kicker">STEM-освіта · 9 клас · магнітні явища</div><h1>Магнітна лабораторія</h1></div>
+    <div class="who" id="who" hidden></div>
+  </header>
+
+  <section class="card start" id="startBox" hidden>
+    <h2>Початок</h2>
+    <div class="intro"><h3>Магнітна лабораторія: сила Ампера й електромагніти</h3><p>Інженерний симулятор: магнітні терези, рейкотрон, електромагнітний кран, маглев. Числа треба рахувати — навмання не вгадаєш (калькулятор на комп’ютері можна).</p><p><b>9 основних місій — по 1 балу</b>, разом не більше 9. 10, 11 і 12 — тільки з бонусними ★. Спроб скільки завгодно — бал за виконану місію.</p></div>
+    <label>Твоє ім'я та прізвище<input type="text" id="nameIn" maxlength="40" autocomplete="off"></label>
+    <details style="font-size:15px"><summary class="note" style="cursor:pointer">Пересів за інший комп'ютер? Код продовження</summary>
+      <label style="margin-top:8px">Код продовження (з іншого комп'ютера)<input type="text" id="codeIn" maxlength="12" inputmode="numeric" autocomplete="off" style="max-width:180px"></label></details>
+    <div class="err" id="startErr"></div>
+    <div><button class="btn" type="button" id="startGo">Почати</button></div>
+    <p class="note" style="margin:0">Робота зберігається на цьому комп'ютері. Урок перервали? Наступного разу введи те саме ім'я — продовжиш з того ж місця.</p>
+  </section>
+
+  <div id="work" hidden>
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <section class="card task" id="task" aria-live="polite"></section>
+  </div>
+
+  <section class="card" id="resultBox" hidden></section>
+
+  <div class="bottom">
+    <button class="btn ghost sm" type="button" id="other" hidden>Інший учень</button>
+    <button class="btn ghost sm" type="button" id="restart" hidden>Почати заново</button>
+    <span class="confirm" id="ask" hidden><span>Усі бали цього учня зітруться. Точно?</span>
+      <button class="btn sm" type="button" id="askYes" style="background:var(--bad);border-color:var(--bad)">Так</button>
+      <button class="btn ghost sm" type="button" id="askNo">Ні</button></span>
+    <button class="btn ghost sm" type="button" id="theme" style="margin-left:auto">Світла / темна</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY='stem9-mahnit-v1', GRADE='9';
+  var $=function(id){ return document.getElementById(id); };
+  function esc(x){ return String(x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function shuffle(a,seed){ var r=seed||1; a=a.slice(); for(var i=a.length-1;i>0;i--){ r=(r*9301+49297)%233280; var j=Math.floor(r/233280*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  /* choose-one rows: rows=[{id,text,opts:[..]}]; answer saved in d[id] */
+  function choiceRows(el,d,rows,save){
+    el.innerHTML=rows.map(function(r){ var ord=r.order||r.opts.map(function(_,i){ return i; }); return '<div class="q"><p>'+r.text+'</p><div class="opts">'+ord.map(function(i){ var o=r.opts[i]; return '<button type="button" class="opt" data-r="'+r.id+'" data-i="'+i+'" aria-pressed="'+(d[r.id]===i)+'">'+o+'</button>'; }).join('')+'</div></div>'; }).join('');
+    Array.prototype.forEach.call(el.querySelectorAll('.opt'),function(b){ b.addEventListener('click',function(){ var r=b.getAttribute('data-r'); d[r]=+b.getAttribute('data-i'); save(); Array.prototype.forEach.call(el.querySelectorAll('.opt[data-r="'+r+'"]'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); }); });
+  }
+  function countRight(d,rows,key){ var n=0; rows.forEach(function(r){ if(d[r.id]===key[r.id]) n++; }); return n; }
+  var H={esc:esc,shuffle:shuffle,choiceRows:choiceRows,countRight:countRight};
+
+  /* ===== 9 клас: Магнітна лабораторія — сила Ампера, електромагніти ===== */
+  function num(v){ v=String(v==null?'':v).replace(',','.').trim(); return v===''?NaN:+v; }
+  function fx(x,n){ n=n==null?2:n; return (Math.round(x*Math.pow(10,n))/Math.pow(10,n)).toString().replace('.',','); }
+  var G=9.8,RAD=Math.PI/180;
+  function cvsize(cv,ratio){ var pw=(cv.parentElement&&cv.parentElement.clientWidth)||800,w=Math.round(Math.min(pw,Math.max(560,(window.innerHeight||800)*0.42*ratio))),h=Math.round(w/ratio),dpr=window.devicePixelRatio||1; cv.style.width=w+'px'; cv.width=w*dpr; cv.height=h*dpr; cv.style.height=h+'px'; var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); return {g:g,w:w,h:h}; }
+  function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  function arrow(g,x1,y1,x2,y2,col,lw){ var a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1); if(L<2) return; g.strokeStyle=col; g.fillStyle=col; g.lineWidth=lw||3; g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2-Math.cos(a)*10,y2-Math.sin(a)*10); g.stroke(); g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2-Math.cos(a-0.45)*14,y2-Math.sin(a-0.45)*14); g.lineTo(x2-Math.cos(a+0.45)*14,y2-Math.sin(a+0.45)*14); g.closePath(); g.fill(); }
+  function poles(g,w,h,dir){ /* dir 'r': N ліворуч → S праворуч; 'l': навпаки */ var lN=dir!=='l'; g.fillStyle=lN?'#E03131':'#1C7ED6'; rr(g,8,h*0.18,w*0.12,h*0.64,8); g.fill(); g.fillStyle=lN?'#1C7ED6':'#E03131'; rr(g,w*0.88-8,h*0.18,w*0.12,h*0.64,8); g.fill(); g.fillStyle='#fff'; g.font='bold 30px system-ui'; g.textAlign='center'; g.fillText(lN?'N':'S',8+w*0.06,h*0.52); g.fillText(lN?'S':'N',w*0.94-8,h*0.52);
+    g.globalAlpha=0.35; for(var k=0;k<5;k++){ var y=h*(0.26+k*0.12); if(lN) arrow(g,w*0.15,y,w*0.85,y,'#64748B',2); else arrow(g,w*0.85,y,w*0.15,y,'#64748B',2); } g.globalAlpha=1; }
+  function wireDot(g,x,y,r,out){ g.fillStyle='#F2C94C'; g.strokeStyle='#8A6D1F'; g.lineWidth=3; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.stroke(); g.fillStyle='#1E2430'; g.strokeStyle='#1E2430'; if(out){ g.beginPath(); g.arc(x,y,r*0.28,0,7); g.fill(); } else { g.lineWidth=3; g.beginPath(); g.moveTo(x-r*0.45,y-r*0.45); g.lineTo(x+r*0.45,y+r*0.45); g.moveTo(x+r*0.45,y-r*0.45); g.lineTo(x-r*0.45,y+r*0.45); g.stroke(); } }
+  function ui(el,c,ins,btn,extra){ var d=c.d; if(!d.in) d.in={}; el.innerHTML='<div class="mg"><canvas class="mcv"></canvas></div>'+(extra||'')+'<div class="ins">'+ins.map(function(x){ return '<label>'+x.lab+' <input type="text" inputmode="decimal" data-k="'+x.k+'" maxlength="8" value="'+H.esc(d.in[x.k]==null?'':d.in[x.k])+'"> '+(x.unit||'')+'</label>'; }).join('')+'</div><div class="row"><button type="button" class="btn" data-x="go">'+btn+'</button></div><div class="out" aria-live="polite"></div>';
+    Array.prototype.forEach.call(el.querySelectorAll('input[data-k]'),function(x){ x.oninput=function(){ d.in[x.getAttribute('data-k')]=x.value; c.save(); }; });
+    return {cv:el.querySelector('.mcv'),out:el.querySelector('.out'),go:el.querySelector('[data-x="go"]'),inp:function(){ var o={}; ins.forEach(function(x){ o[x.k]=num(d.in[x.k]); }); for(var k in d.sel) o[k]=d.sel[k]; return o; }}; }
+  function inputs(c,ins){ var o={}; ins.forEach(function(x){ o[x.k]=num((c.d.in||{})[x.k]); }); var s=c.d.sel||{}; for(var k in s) o[k]=s[k]; return o; }
+  /* загальна симуляційна місія: cfg.model(I)->M або {err}; cfg.draw(U,M,k,I); cfg.judge(M,I)->[ok,msg]; cfg.dur */
+  function SM(t,steps,cfg,extra){ var o={t:t,max:1,nopen:1,steps:steps,render:function(el,c){ if(!c.d.sel) c.d.sel={};
+      var ex=cfg.sel?'<div class="sel">'+cfg.sel.map(function(s){ return '<div class="q"><p>'+s.text+'</p><div class="opts">'+s.opts.map(function(o,i){ return '<button type="button" class="opt" data-s="'+s.k+'" data-i="'+i+'" aria-pressed="'+(c.d.sel[s.k]===i)+'">'+o+'</button>'; }).join('')+'</div></div>'; }).join('')+'</div>':'';
+      var U=ui(el,c,cfg.ins,cfg.btn||'⚡ Увімкнути струм',ex),raf=null;
+      Array.prototype.forEach.call(el.querySelectorAll('.opt[data-s]'),function(b){ b.onclick=function(){ var k=b.getAttribute('data-s'); c.d.sel[k]=+b.getAttribute('data-i'); c.save(); Array.prototype.forEach.call(el.querySelectorAll('.opt[data-s="'+k+'"]'),function(x){ x.setAttribute('aria-pressed',x===b?'true':'false'); }); cfg.draw(U,null,0,U.inp()); }; });
+      cfg.draw(U,null,0,U.inp()); setTimeout(function(){ cfg.draw(U,null,0,U.inp()); },60);
+      U.go.onclick=function(){ if(raf) return; var I=U.inp(),M=cfg.model(I); if(M.err){ U.out.innerHTML='<span class="warn">'+M.err+'</span>'; return; } var res=cfg.judge(M,I),t0=performance.now(),dur=cfg.dur||2200;
+        function f(now){ var k=Math.min(1,(now-t0)/dur); cfg.draw(U,M,k,I); if(k<1) raf=requestAnimationFrame(f); else { raf=null; U.out.innerHTML=(res[0]?'<span class="good">✅ ':'<span class="bad">❌ ')+res[1]+'</span>'; } } raf=requestAnimationFrame(f); }; },
+    check:function(c){ var I=inputs(c,cfg.ins),M=cfg.model(I); if(M.err) return [0,[M.err]]; var r=cfg.judge(M,I); return r[0]?[1,[]]:[0,[r[1]]]; }}; for(var k in extra) o[k]=extra[k]; return o; }
+  function bad(v,lo,hi){ return isNaN(v)||v<lo||v>hi; }
+
+  /* --- магнітні терези (провідник між полюсами) --- */
+  function levDraw(p){ return function(U,M,k,I){ var c=cvsize(U.cv,2.4),g=c.g,w=c.w,h=c.h; g.fillStyle='#F8FAFC'; g.fillRect(0,0,w,h); poles(g,w,h,p.field||'r');
+      var out=p.outKey?(I[p.outKey]===0):(p.out!==false),y0=h*0.5,y=y0,lab='';
+      if(M){ var a=M.a,tt=k*1.2,dy=0.5*a*tt*tt; y=y0-Math.max(-h*0.32,Math.min(h*0.32,dy*h*0.9)); out=M.out; if(k>=1) lab=M.hover?'зависає ✔':(M.a>0?'злітає вгору':'падає'); }
+      g.strokeStyle='#94A3B8'; g.setLineDash([5,5]); g.lineWidth=1.5; g.beginPath(); g.moveTo(w*0.42,y0); g.lineTo(w*0.58,y0); g.stroke(); g.setLineDash([]);
+      wireDot(g,w*0.5,y,h*0.07,out); if(M&&k>0.15){ if(Math.abs(M.F)>1e-9) arrow(g,w*0.5+h*0.12,y,w*0.5+h*0.12,y-(M.F>0?1:-1)*Math.min(h*0.3,h*0.12+Math.abs(M.F)/M.mg*h*0.12),'#E8590C',4); arrow(g,w*0.5-h*0.12,y,w*0.5-h*0.12,y+h*0.24,'#495057',4); g.fillStyle='#E8590C'; g.font='bold 15px system-ui'; g.textAlign='left'; g.fillText('F Ампера',w*0.5+h*0.17,y-h*0.12); g.fillStyle='#495057'; g.textAlign='right'; g.fillText('mg',w*0.5-h*0.17,y+h*0.2); }
+      g.fillStyle='#111827'; g.font='bold 15px system-ui'; g.textAlign='center'; g.fillText(lab,w*0.5,h*0.95); g.font='13px system-ui'; g.fillStyle='#475569'; g.fillText(out?'⊙ струм до нас':'⊗ струм від нас',w*0.5,h*0.1); }; }
+  function levModel(m,L,B,field){ return function(I){ var cur=I.I; if(bad(cur,0,200)) return {err:'Впиши силу струму від 0 до 200 А.'}; var out=I.dir==null?true:I.dir===0; if(I.dir==null&&I.needDir) return {err:'Обери напрям струму.'}; var sgn=(field==='l'?-1:1)*(out?1:-1),F=sgn*B*cur*L,mg=m*G; return {F:F,mg:mg,a:(F-mg)/m,hover:Math.abs(F-mg)<=0.02*mg,out:out}; }; }
+
+  /* --- рейкотрон (вигляд згори) --- */
+  function railModel(cfg){ return function(I){ var cur=cfg.I!=null?cfg.I:I.I,s=cfg.s!=null?cfg.s:I.s; if(bad(cur,0.1,500)) return {err:'Впиши силу струму від 0,1 до 500 А.'}; if(bad(s,0.05,5)) return {err:'Довжина рейок — від 0,05 до 5 м.'}; var F=cfg.B*cur*cfg.L-(cfg.fr||0),a=F/cfg.m; if(a<=0) return {a:0,v:0,s:s,F:F,stuck:true}; return {a:a,v:Math.sqrt(2*a*s),s:s,F:F,T:Math.sqrt(2*s/a)}; }; }
+  function railDraw(cfg){ return function(U,M,k,I){ var c=cvsize(U.cv,2.6),g=c.g,w=c.w,h=c.h; g.fillStyle='#F8FAFC'; g.fillRect(0,0,w,h);
+      g.fillStyle='rgba(28,126,214,.25)'; g.font='18px system-ui'; g.textAlign='center'; for(var x=w*0.08;x<w*0.92;x+=w*0.06) for(var y=h*0.18;y<h*0.84;y+=h*0.14) g.fillText('×',x,y+6);
+      g.fillStyle='#64748B'; g.font='12px system-ui'; g.textAlign='left'; g.fillText('B = '+fx(cfg.B,2)+' Тл, поле від нас (×)',w*0.02,h*0.08);
+      var x0=w*0.1,x1=w*0.82,yT=h*0.3,yB=h*0.7; g.fillStyle='#868E96'; g.fillRect(x0,yT-5,x1-x0,10); g.fillRect(x0,yB-5,x1-x0,10); g.fillStyle='#E03131'; g.fillRect(x0-16,yT-10,14,yB-yT+20); g.fillStyle='#fff'; g.font='bold 12px system-ui'; g.textAlign='center'; g.fillText('+',x0-9,yT+4); g.fillText('−',x0-9,yB+4);
+      var frac=0,v=0,t=0; if(M&&!M.stuck){ var T=M.T; t=k*T; frac=Math.min(1,0.5*M.a*t*t/M.s); v=M.a*t; }
+      var xr=x0+20+(x1-x0-30)*frac; g.fillStyle='#F2C94C'; g.strokeStyle='#8A6D1F'; g.lineWidth=2; rr(g,xr-6,yT-14,12,yB-yT+28,4); g.fill(); g.stroke();
+      if(M&&k>0) arrow(g,xr+10,(yT+yB)/2,xr+10+Math.min(w*0.12,30+M.F*10),(yT+yB)/2,'#E8590C',4);
+      g.strokeStyle='#2F9E44'; g.lineWidth=3; g.setLineDash([6,4]); g.beginPath(); g.moveTo(x1,yT-20); g.lineTo(x1,yB+20); g.stroke(); g.setLineDash([]); g.fillStyle='#2F9E44'; g.font='bold 13px system-ui'; g.fillText('датчик',x1,yB+36);
+      g.fillStyle='#111827'; g.font='bold 16px system-ui'; g.textAlign='right'; g.fillText('v = '+fx(v,1)+' м/с',w*0.98,h*0.12); if(M&&M.stuck&&k>0.3){ g.fillStyle='#B23A3A'; g.textAlign='center'; g.fillText('Стрижень не зрушив з місця',w*0.5,h*0.95); }
+      if(cfg.s==null&&M) { g.fillStyle='#475569'; g.font='12px system-ui'; g.textAlign='center'; g.fillText('рейки: '+fx(M.s,2)+' м',(x0+x1)/2,yB+36); } }; }
+
+  /* --- електромагнітний кран --- */
+  function craneDraw(cfg){ return function(U,M,k,I){ var c=cvsize(U.cv,2.4),g=c.g,w=c.w,h=c.h; g.fillStyle='#F1F5F9'; g.fillRect(0,0,w,h); g.fillStyle='#ADB5BD'; g.fillRect(0,h*0.88,w,h*0.12);
+      g.fillStyle='#F59F00'; g.fillRect(w*0.12,h*0.08,w*0.06,h*0.8); g.fillRect(w*0.12,h*0.08,w*0.5,h*0.06); var cx=w*0.5;
+      var lift=0; if(M&&M.lift) lift=Math.min(1,k*1.4); var my=h*0.36,ly=h*0.88-h*0.16-(M&&M.lift?lift*(h*0.3):0);
+      g.strokeStyle='#495057'; g.lineWidth=2; g.beginPath(); g.moveTo(cx,h*0.14); g.lineTo(cx,M&&M.lift?ly-h*0.12:my); g.stroke();
+      var mY=M&&M.lift?ly-h*0.12:my; g.fillStyle='#343A40'; rr(g,cx-w*0.07,mY,w*0.14,h*0.1,6); g.fill(); g.strokeStyle='#C2410C'; g.lineWidth=2; for(var i=0;i<6;i++){ g.beginPath(); g.moveTo(cx-w*0.06+i*w*0.022,mY+2); g.lineTo(cx-w*0.06+i*w*0.022,mY+h*0.1-2); g.stroke(); }
+      if(M&&k>0.1&&!M.lift){ g.fillStyle='#B23A3A'; g.font='bold 14px system-ui'; g.textAlign='center'; g.fillText('не піднімає',cx,mY-8); }
+      g.fillStyle='#6C757D'; rr(g,cx-w*0.09,ly,w*0.18,h*0.16,4); g.fill(); g.fillStyle='#fff'; g.font='bold 15px system-ui'; g.textAlign='center'; g.fillText(cfg.loadLab||(fx(cfg.m,1)+' кг'),cx,ly+h*0.1);
+      if(cfg.m2){ g.fillStyle='#495057'; rr(g,w*0.74,h*0.72,w*0.16,h*0.16,4); g.fill(); g.fillStyle='#fff'; g.fillText(fx(cfg.m2,1)+' кг',w*0.82,h*0.82); if(M&&k>=1){ g.fillStyle=M.lift2?'#B23A3A':'#2F9E44'; g.font='bold 13px system-ui'; g.fillText(M.lift2?'теж піднімає ✘':'не піднімає ✔',w*0.82,h*0.69); } }
+      if(M&&k>=1){ g.fillStyle='#111827'; g.font='bold 15px system-ui'; g.textAlign='left'; g.fillText('F = '+fx(M.F,1)+' Н',w*0.66,h*0.22); } }; }
+
+  /* --- провідник під кутом до поля --- */
+  function angDraw(cfg){ return function(U,M,k,I){ var c=cvsize(U.cv,2.4),g=c.g,w=c.w,h=c.h; g.fillStyle='#F8FAFC'; g.fillRect(0,0,w,h); poles(g,w,h,'r');
+      var a=(M?M.al:(isNaN(I.al)?60:I.al))*RAD,cx=w*0.5,cy=h*0.5,L=h*0.34; g.strokeStyle='#B08900'; g.lineWidth=8; g.lineCap='round'; g.beginPath(); g.moveTo(cx-Math.cos(a)*L,cy+Math.sin(a)*L); g.lineTo(cx+Math.cos(a)*L,cy-Math.sin(a)*L); g.stroke(); g.lineCap='butt';
+      arrow(g,cx+Math.cos(a)*L*0.3,cy-Math.sin(a)*L*0.3,cx+Math.cos(a)*L*0.7,cy-Math.sin(a)*L*0.7,'#1E2430',3); g.fillStyle='#1E2430'; g.font='bold 14px system-ui'; g.fillText('I',cx+Math.cos(a)*L*0.75+8,cy-Math.sin(a)*L*0.75);
+      g.strokeStyle='#E8590C'; g.lineWidth=2; g.beginPath(); g.arc(cx,cy,34,-a,0); g.stroke(); g.fillStyle='#E8590C'; g.font='bold 14px system-ui'; g.fillText('α',cx+40,cy-8);
+      /* динамометр */
+      var dx=w*0.76,dy=h*0.06; g.fillStyle='#fff'; g.strokeStyle='#495057'; g.lineWidth=2; rr(g,dx-w*0.075,dy,w*0.15,h*0.14,6); g.fill(); g.stroke(); g.fillStyle='#111827'; g.font='bold 16px ui-monospace,Consolas,monospace'; g.textAlign='center'; g.fillText(M&&k>=0.5?fx(M.F,3)+' Н':'— Н',dx,dy+h*0.09); g.font='11px system-ui'; g.fillText('сила Ампера',dx,dy+h*0.125); }; }
+
+  /* --- вибір напрямків (картинки) --- */
+  function svgSit(s){ /* s: {B:'r'|'l'|'u'|'d', out:bool} */ var p={r:[['N',8,40],['S',112,40]],l:[['S',8,40],['N',112,40]],u:[['S',60,8],['N',60,76]],d:[['N',60,8],['S',60,76]]}[s.B],ar={r:'M30 44 H95',l:'M95 44 H30',u:'M60 66 V22',d:'M60 22 V66'}[s.B];
+    return '<svg viewBox="0 0 120 88" width="130" height="95" style="vertical-align:middle;background:#F8FAFC;border-radius:8px">'+p.map(function(q){ var col=q[0]==='N'?'#E03131':'#1C7ED6',hor=s.B==='r'||s.B==='l'; return hor?'<rect x="'+(q[1]===8?0:104)+'" y="14" width="16" height="60" fill="'+col+'" rx="3"/><text x="'+(q[1]===8?8:112)+'" y="49" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">'+q[0]+'</text>':'<rect x="30" y="'+(q[2]===8?0:74)+'" width="60" height="14" fill="'+col+'" rx="3"/><text x="60" y="'+(q[2]===8?11:85)+'" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">'+q[0]+'</text>'; }).join('')+
+      '<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#64748B"/></marker></defs><path d="'+ar+'" stroke="#64748B" stroke-width="2" marker-end="url(#ah)" opacity=".6"/>'+
+      '<circle cx="60" cy="44" r="11" fill="#F2C94C" stroke="#8A6D1F" stroke-width="2.5"/>'+(s.out?'<circle cx="60" cy="44" r="3.5" fill="#1E2430"/>':'<path d="M55 39 L65 49 M65 39 L55 49" stroke="#1E2430" stroke-width="2.5"/>')+'</svg>'; }
+  function forceOf(s){ var B={r:[1,0],l:[-1,0],u:[0,1],d:[0,-1]}[s.B],z=s.out?1:-1; /* F = z·(ẑ × B) = z·(−By, Bx) */ var F=[-z*B[1],z*B[0]]; return F[1]>0?0:F[1]<0?1:F[0]<0?2:3; }
+  var FOPT=['⬆ вгору','⬇ вниз','⬅ ліворуч','➡ праворуч'];
+  function DM(t,steps,rows,extra){ var o={t:t,max:1,nopen:1,steps:steps,render:function(el,c){ el.innerHTML=''; var d=document.createElement('div'); el.appendChild(d); H.choiceRows(d,c.d,rows.map(function(r){ return {id:r.id,text:r.text,opts:r.opts}; }),c.save); },
+    check:function(c){ var n=0,bads=[]; rows.forEach(function(r,i){ if(c.d[r.id]===r.ans) n++; }); return n===rows.length?[1,[]]:[0,['Правильно '+n+' з '+rows.length+'. Перевір правило ще раз.']]; }}; for(var k in extra) o[k]=extra[k]; return o; }
+  var SIT=[{B:'r',out:true},{B:'r',out:false},{B:'u',out:true},{B:'l',out:true},{B:'d',out:false}];
+  var LHR=SIT.map(function(s,i){ return {id:'f'+i,text:svgSit(s)+' <span style="margin-left:8px">Куди діє сила на провідник?</span>',opts:FOPT,ans:forceOf(s)}; });
+  /* компас навколо провідника: струм від нас (⊗) — силові лінії за годинниковою стрілкою */
+  function compassSvg(pos){ var P={t:[60,14],r:[106,50],b:[60,86],l:[14,50]}[pos]; return '<svg viewBox="0 0 120 100" width="120" height="100" style="vertical-align:middle;background:#F8FAFC;border-radius:8px"><circle cx="60" cy="50" r="12" fill="#F2C94C" stroke="#8A6D1F" stroke-width="2.5"/><path d="M54 44 L66 56 M66 44 L54 56" stroke="#1E2430" stroke-width="2.5"/><circle cx="'+P[0]+'" cy="'+P[1]+'" r="11" fill="#fff" stroke="#495057" stroke-width="2"/><text x="'+P[0]+'" y="'+(P[1]+4)+'" font-size="11" text-anchor="middle">?</text></svg>'; }
+  var CMP=[['t',3],['r',1],['b',2],['l',0]].map(function(x,i){ return {id:'k'+i,text:compassSvg(x[0])+' <span style="margin-left:8px">Струм іде <b>від нас</b> (⊗). Куди покаже північний кінець стрілки компаса «?»</span>',opts:FOPT,ans:x[1]}; });
+  /* котушки */
+  function coilSvg(down){ var s='<svg viewBox="0 0 170 80" width="190" height="90" style="vertical-align:middle;background:#F8FAFC;border-radius:8px"><rect x="30" y="18" width="110" height="44" rx="6" fill="#DEE2E6"/>'; for(var i=0;i<6;i++){ var x=40+i*17; s+='<path d="M'+x+' 14 V66" stroke="#B08900" stroke-width="4"/>'; } s+='<defs><marker id="ac" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#E03131"/></marker></defs><path d="'+(down?'M152 20 V58':'M152 58 V20')+'" stroke="#E03131" stroke-width="3" marker-end="url(#ac)"/><text x="152" y="76" font-size="10" text-anchor="middle" fill="#E03131">I спереду</text><text x="16" y="44" font-size="13" font-weight="700" text-anchor="middle">?</text><text x="160" y="12" font-size="0">.</text></svg>'; return s; }
+  var COIL=[{id:'c0',text:coilSvg(true)+' <span style="margin-left:8px">На передньому боці витків струм іде <b>вниз</b>. Де північний полюс?</span>',opts:['N праворуч','N ліворуч'],ans:0},
+    {id:'c1',text:coilSvg(false)+' <span style="margin-left:8px">На передньому боці витків струм іде <b>вгору</b>. Де північний полюс?</span>',opts:['N праворуч','N ліворуч'],ans:1},
+    {id:'c2',text:'До правого кінця першої котушки підносять <b>північний</b> полюс магніту. Що буде?',opts:['відштовхнеться','притягнеться'],ans:0},
+    {id:'c3',text:'Струм у котушці змінили на протилежний. Що станеться з полюсами?',opts:['поміняються місцями','не зміняться','зникнуть']
+      ,ans:0}];
+
+  var REM_A='<p><b>Сила Ампера</b> — сила, з якою магнітне поле діє на провідник зі струмом: <span class="fm">F = B · I · L · sin α</span>, де B — магнітна індукція (Тл), I — сила струму (А), L — довжина провідника в полі (м), α — кут між провідником і лініями поля. Якщо провідник перпендикулярний до поля — <span class="fm">F = B · I · L</span>.</p><p><b>Правило лівої руки:</b> лінії поля входять у долоню, чотири пальці — за струмом, відігнутий великий палець покаже напрям сили.</p><p>g = 9,8 Н/кг; 1 г = 0,001 кг.</p>';
+  var TASKS=[
+    SM('Магнітні терези',['Між полюсами магніту (B = <b>0,4 Тл</b>) горизонтально висить провідник масою <b>20 г</b>, довжина в полі <b>25 см</b>. Струм іде до нас (⊙) — сила Ампера напрямлена вгору.','Яку силу струму пустити, щоб провідник <b>завис</b> (сила Ампера = силі тяжіння, ±2 %)?'],
+      {ins:[{k:'I',lab:'Сила струму I =',unit:'А'}],model:levModel(0.02,0.25,0.4,'r'),draw:levDraw({field:'r'}),judge:function(M){ return [M.hover,M.hover?'Провідник завис у повітрі!':(M.a>0?'Сила Ампера більша за силу тяжіння — провідник злетів.':'Сили Ампера замало — провідник падає.')]; }},
+      {remindOpen:1,remind:REM_A}),
+    DM('Правило лівої руки',['Для кожного малюнка визнач, куди діє сила Ампера.','⊙ — струм іде до нас, ⊗ — від нас. Лінії поля — від N до S.'],LHR),
+    SM('Рейкотрон',['Металевий стрижень (<b>0,1 кг</b>) лежить на рейках, відстань між рейками <b>0,2 м</b>, поле <b>0,5 Тл</b>. Рейки — <b>1 м</b>.','Яку силу струму пустити, щоб у кінці рейок стрижень мав швидкість <b>10 м/с</b> (±0,2 м/с)? Тертя немає.'],
+      {ins:[{k:'I',lab:'Сила струму I =',unit:'А'}],dur:2600,model:railModel({m:0.1,L:0.2,B:0.5,s:1}),draw:railDraw({m:0.1,L:0.2,B:0.5,s:1}),judge:function(M){ var ok=Math.abs(M.v-10)<=0.2; return [ok,'Швидкість на датчику: '+fx(M.v,2)+' м/с (треба 10 м/с).']; }},
+      {remind:'<p>Сила Ампера розганяє стрижень: <span class="fm">F = B·I·L</span>, <span class="fm">a = F/m</span> (другий закон Ньютона). Для розгону з місця <span class="fm">v² = 2·a·s</span>, тобто <span class="fm">a = v² / (2s)</span>.</p>'}),
+    SM('Електромагнітний кран',['Сила притягання електромагніта крана: <b>F = 0,02 · N · I</b> (Н), де N — кількість витків. Струм — <b>5 А</b>.','Кран має піднімати брухт <b>3 кг</b>, але <b>не</b> піднімати <b>3,2 кг</b> (захист від перевантаження). Скільки витків намотати?'],
+      {ins:[{k:'N',lab:'Витків N =',unit:''}],btn:'🧲 Увімкнути електромагніт',model:function(I){ if(bad(I.N,1,5000)||Math.round(I.N)!==I.N) return {err:'Кількість витків — ціле число від 1 до 5000.'}; var F=0.02*I.N*5; return {F:F,lift:F>=3*G-1e-9,lift2:F>=3.2*G-1e-9}; },draw:craneDraw({m:3,m2:3.2}),judge:function(M){ var ok=M.lift&&!M.lift2; return [ok,ok?'Піднімає 3 кг і не бере 3,2 кг.':(!M.lift?'Не піднімає навіть 3 кг — замало витків.':'Піднімає і 3,2 кг — забагато витків.')]; }},
+      {remind:'<p>Магнітна дія котушки зростає, якщо збільшити <b>кількість витків</b> і <b>силу струму</b>, а також вставити залізне осердя.</p><p>Щоб підняти вантаж, сила притягання має бути не меншою за силу тяжіння <span class="fm">mg</span>.</p>'}),
+    SM('Кут до поля',['Провідник довжиною <b>0,5 м</b>, струм <b>4 А</b>, поле <b>0,2 Тл</b>.','Під яким кутом α до ліній поля поставити провідник, щоб сила Ампера була <b>0,2 Н</b>? (кут від 0 до 90°, ±1°)'],
+      {ins:[{k:'al',lab:'Кут α =',unit:'°'}],model:function(I){ if(bad(I.al,0,90)) return {err:'Кут — від 0 до 90°.'}; return {al:I.al,F:0.2*4*0.5*Math.sin(I.al*RAD)}; },draw:angDraw({}),judge:function(M){ var ok=Math.abs(M.al-30)<=1; return [ok,ok?'Динамометр показує 0,2 Н.':'Сила '+(M.F>0.2?'завелика':'замала')+'.']; }},{remind:'<p><span class="fm">F = B·I·L·sin α</span>. Якщо α = 90° — сила найбільша, якщо α = 0° (провідник уздовж поля) — сили немає.</p><p>sin 30° = 0,5; sin 45° ≈ 0,71; sin 60° ≈ 0,87.</p>'}),
+    SM('Знайди індукцію',['Провідник довжиною <b>15 см</b>, перпендикулярно до поля, струм <b>4 А</b>. Динамометр показав силу Ампера <b>0,3 Н</b>.','Яка магнітна індукція поля? Введи B — і симулятор порівняє твій розрахунок з вимірюванням (±0,01 Тл).'],
+      {ins:[{k:'B',lab:'B =',unit:'Тл'}],btn:'⚡ Перевірити розрахунок',model:function(I){ if(bad(I.B,0.001,10)) return {err:'Індукція — від 0,001 до 10 Тл.'}; return {al:90,F:I.B*4*0.15,Bin:I.B}; },draw:angDraw({}),judge:function(M){ var ok=Math.abs(M.Bin-0.5)<=0.01; return [ok,ok?'Розрахунок збігся з вимірюванням: 0,3 Н.':'З таким B сила була б '+fx(M.F,3)+' Н, а виміряли 0,3 Н.']; }}),
+    DM('Компас біля дроту',['Дослід Ерстеда: навколо провідника зі струмом — магнітне поле, силові лінії — кола.','Визнач, куди покаже північний кінець стрілки компаса в кожній точці.'],CMP,{remind:'<p><b>Правило свердлика (правої руки):</b> якщо свердлик закручувати так, щоб він рухався за струмом, то ручка обертається за напрямком силових ліній. Струм від нас (⊗) — лінії йдуть <b>за годинниковою стрілкою</b>.</p><p>Північний кінець стрілки компаса показує напрям ліній поля.</p>'}),
+    DM('Полюси котушки',['Котушка зі струмом — це електромагніт. Визнач полюси.'],COIL,{remind:'<p><b>Правило правої руки для котушки:</b> обхопи котушку правою рукою так, щоб чотири пальці йшли за струмом у витках, — відігнутий великий палець покаже <b>північний полюс</b>.</p><p>Однойменні полюси відштовхуються, різнойменні — притягуються.</p>'}),
+    SM('Терези: напрям і сила',['Тепер поле напрямлене <b>справа наліво</b> (N праворуч), B = <b>0,25 Тл</b>. Провідник <b>50 г</b>, довжина в полі <b>0,4 м</b>.','Обери напрям струму і силу струму, щоб провідник завис (±2 %).'],
+      {sel:[{k:'dir',text:'Напрям струму',opts:['⊙ до нас','⊗ від нас']}],ins:[{k:'I',lab:'Сила струму I =',unit:'А'}],model:function(I){ if(I.dir==null) return {err:'Обери напрям струму.'}; return levModel(0.05,0.4,0.25,'l')(I); },draw:levDraw({field:'l',outKey:'dir'}),judge:function(M){ return [M.hover,M.hover?'Провідник завис!':(M.F<0?'Сила Ампера напрямлена вниз — перевір напрям струму.':M.a>0?'Злетів — струм завеликий.':'Падає — струм замалий.')]; }}),
+    SM('Рейкотрон з тертям',['Стрижень <b>0,2 кг</b>, рейки на відстані <b>0,25 м</b>, поле <b>0,8 Тл</b>, довжина рейок <b>2 м</b>. Тепер є <b>сила тертя 0,5 Н</b>.','Яку силу струму пустити, щоб у кінці швидкість була <b>8 м/с</b> (±0,2)?'],
+      {ins:[{k:'I',lab:'Сила струму I =',unit:'А'}],dur:2600,model:railModel({m:0.2,L:0.25,B:0.8,s:2,fr:0.5}),draw:railDraw({m:0.2,L:0.25,B:0.8,s:2,fr:0.5}),judge:function(M){ var ok=Math.abs(M.v-8)<=0.2; return [ok,M.stuck?'Сила Ампера не переборола тертя.':'Швидкість на датчику: '+fx(M.v,2)+' м/с (треба 8).']; }},{bonus:1}),
+    SM('Найкоротші рейки',['Джерело дає не більше <b>40 А</b>. Стрижень <b>0,1 кг</b>, відстань між рейками <b>0,2 м</b>, поле <b>0,5 Тл</b>.','Якої найменшої довжини мають бути рейки, щоб розігнати стрижень до <b>12 м/с</b>? (±0,05 м)'],
+      {ins:[{k:'s',lab:'Довжина рейок s =',unit:'м'}],dur:2600,model:railModel({m:0.1,L:0.2,B:0.5,I:40}),draw:railDraw({m:0.1,L:0.2,B:0.5,I:40}),judge:function(M){ var ok=Math.abs(M.s-1.8)<=0.05; return [ok,ok?'Саме 12 м/с!':'Швидкість у кінці: '+fx(M.v,2)+' м/с (треба 12).']; }},{bonus:1}),
+    SM('Маглев',['Вагон маглева масою <b>2000 кг</b> тримається над колією на <b>40</b> електромагнітних секціях. У кожній секції провідник довжиною <b>0,5 м</b> у полі <b>1,2 Тл</b>.','Яка сила струму в кожній секції, щоб вагон завис (±1 %)?'],
+      {ins:[{k:'I',lab:'Сила струму I =',unit:'А'}],model:function(I){ if(bad(I.I,1,100000)) return {err:'Впиши силу струму.'}; var F=40*1.2*I.I*0.5,mg=2000*G; return {F:F,mg:mg,a:(F-mg)/2000,hover:Math.abs(F-mg)<=0.01*mg,out:true}; },draw:levDraw({field:'r'}),judge:function(M){ return [M.hover,M.hover?'Вагон левітує над колією!':(M.a>0?'Струм завеликий.':'Струм замалий.')]; }},{bonus:1}),
+    SM('Рамка двигуна',['Принцип електродвигуна: прямокутна рамка з <b>50</b> витків у полі <b>0,3 Тл</b>, струм <b>2 А</b>. Сторона рамки, перпендикулярна до поля, — <b>10 см</b>, відстань від неї до осі обертання — <b>5 см</b>.','Обчисли <b>момент сили</b>, що обертає рамку (дві сторони, ±0,005 Н·м).'],
+      {ins:[{k:'M',lab:'Момент M =',unit:'Н·м'}],btn:'⚡ Перевірити розрахунок',model:function(I){ if(bad(I.M,0,100)) return {err:'Впиши момент сили.'}; return {al:90,F:50*0.3*2*0.1,Min:I.M}; },draw:angDraw({}),judge:function(M){ var ok=Math.abs(M.Min-0.3)<=0.005; return [ok,ok?'Так: F на кожну сторону 3 Н, момент 2 · 3 · 0,05 = 0,3 Н·м.':'Ні. Знайди силу на одну сторону (усі витки!), потім момент обох сторін.']; }},{bonus:1,remind:'<p>Момент сили <span class="fm">M = F · d</span> (d — плече). На рамку діють дві сили на двох протилежних сторонах — їхні моменти додаються. Для N витків сила в N разів більша.</p>'})
+  ];
+
+
+  /* ---------- storage: one profile per student name ---------- */
+  var DB={cur:null,p:{}};
+  try{ var rd=JSON.parse(localStorage.getItem(KEY)||'null'); if(rd&&rd.p) DB=rd; }catch(e){}
+  function nnorm(n){ return String(n).toLowerCase().replace(/[’'ʼ`]/g,'').trim().split(/\s+/).sort().join(' '); }
+  function nhash(n){ var h=0,x=nnorm(n); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; return h%97; }
+  function fresh(){ return {name:'',pts:{},data:{},task:1,view:'work',act:0,last:0}; }
+  var st=(DB.cur&&DB.p[DB.cur])||fresh();
+  function save(){
+    if(st.name){ var id=nnorm(st.name); st.upd=Date.now(); DB.p[id]=st; DB.cur=id; } else DB.cur=null;
+    var ids=Object.keys(DB.p); if(ids.length>80){ ids.sort(function(a,b){ return (DB.p[a].upd||0)-(DB.p[b].upd||0); }); ids.slice(0,ids.length-80).forEach(function(k){ delete DB.p[k]; }); }
+    try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){}
+  }
+  function tick(){ if(!st.name) return; var now=Date.now(), g=now-(st.last||now); if(g>0&&g<180000) st.act=(st.act||0)+g; st.last=now; }
+  ['click','input','keydown'].forEach(function(ev){ document.addEventListener(ev,tick,true); });
+
+  function isBonus(n){ return !!TASKS[n-1].bonus; }
+  function total(){ var s=0; for(var n=1;n<=TASKS.length;n++) s+=st.pts[n]||0; return Math.min(12,s); }
+  function lastCore(){ var k=0; TASKS.forEach(function(t,i){ if(!t.bonus) k=i+1; }); return k; }
+  /* continue code */
+  var INV=17679;
+  function encode(pts,nm){ var idx=0,mul=1; TASKS.forEach(function(t,i){ idx+=Math.min(pts[i+1]||0,t.max)*mul; mul*=t.max+1; }); var N=idx,X=(N*7919+40427)%100000,C=(N*61+29+nhash(nm))%97,d=('0000'+X).slice(-5)+('0'+C).slice(-2); return d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5); }
+  function decode(c,nm){ if(!/^\d{7}$/.test(c)) return null; var X=+c.slice(0,5),C=+c.slice(5),N=((X-40427+100000)%100000)*INV%100000; if((N*61+29+nhash(nm))%97!==C) return null; var pts={},idx=N; for(var i=0;i<TASKS.length;i++){ var r=TASKS[i].max+1; pts[i+1]=idx%r; idx=Math.floor(idx/r); } return idx?null:pts; }
+
+  function ctx(n){ if(!st.data[n]) st.data[n]={}; var sd=0,nm=nnorm(st.name||''); for(var i=0;i<nm.length;i++) sd=(sd*31+nm.charCodeAt(i))%100003; return {d:st.data[n],save:save,H:H,rerender:renderTask,seed:sd+n*101+1}; }
+  function renderTabs(){
+    $('tabs').innerHTML=TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<span class="tabsep">★ бонус</span>':'')+'<button type="button" role="tab" class="tab'+(p>=t.max?' full':'')+(t.bonus?' bonus':'')+'" data-n="'+n+'" aria-selected="'+(st.task===n)+'">'+n+'. '+esc(t.t)+' <span class="pt">'+(t.bonus?'+'+p+'★':p+'/'+t.max)+'</span></button>'; }).join('')+'<button type="button" role="tab" class="tab" data-n="r">Результат <span class="pt">'+total()+'/12</span></button>';
+    Array.prototype.forEach.call($('tabs').querySelectorAll('.tab'),function(b){ b.addEventListener('click',function(){ var n=b.getAttribute('data-n'); if(n==='r') showResult(); else { st.task=+n; st.view='work'; save(); renderAll(); window.scrollTo(0,0); } }); });
+  }
+  function sigOf(n){ var a=$('area'); return JSON.stringify(st.data[n]||{})+'|'+(a?a.innerHTML:'')+'|'+(a?Array.prototype.map.call(a.querySelectorAll('input,select,textarea'),function(e){ return (e.type==='checkbox'||e.type==='radio')?String(e.checked):e.value; }).join('\u0001'):''); }
+  function cdTick(n){ var b=$('chk'); if(!b||st.task!==n||st.view==='result') return; var left=Math.ceil((((st.cd||{})[n]||0)-Date.now())/1000); clearTimeout(cdTick.t); if(left>0){ b.disabled=true; b.textContent='⏳ Перевірка через '+left+' с'; cdTick.t=setTimeout(function(){ cdTick(n); },500); } else { b.disabled=false; b.textContent='Перевірити завдання'; } }
+  function renderTask(){
+    var n=st.task,t=TASKS[n-1],h='';
+    h+='<h2>Завдання '+n+' · '+esc(t.t)+' <span class="note">('+(t.bonus?'★ бонус, +'+t.max:t.max+' '+(t.max===1?'бал':t.max<5?'бали':'балів'))+')</span></h2>';
+    if(t.remind) h+='<details class="remind"'+(t.remindOpen?' open':'')+'><summary>Нагадування</summary><div>'+t.remind+'</div></details>';
+    h+='<ol class="steps">'+t.steps.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ol><div class="area" id="area"></div>';
+    h+='<div class="row"><button class="btn" type="button" id="chk">Перевірити завдання</button>'+(n<TASKS.length?'<button class="btn ghost" type="button" id="nxt">Наступне завдання →</button>':'')+(n>=lastCore()?'<button class="btn ghost" type="button" id="fin">Завершити й показати результат</button>':'')+'<button class="btn ghost" type="button" id="rst" style="margin-left:auto">↺ Скинути завдання</button></div><div class="feedback" id="fb"></div>';
+    $('task').innerHTML=h;
+    t.render($('area'),ctx(n)); cdTick(n);
+    $('chk').addEventListener('click',function(){
+      if(st.cd&&st.cd[n]>Date.now()){ cdTick(n); return; }
+      var r=t.check(ctx(n)),raw=r[0]; if(!st.fails) st.fails={}; var f=st.fails[n]||0, cap=t.max===1?1:Math.floor(t.max/2), free=t.max===1?2:1, pen=t.nopen?0:Math.min(cap,Math.max(0,f-free)), p=Math.max(0,raw-pen);
+      var SG=sigOf(n); if(!st.sig) st.sig={};
+      if(raw<t.max&&!t.nopen&&!r[3]&&st.sig[n]===SG){ var fb0=$('fb'); fb0.className='feedback part'; fb0.innerHTML='Після минулої перевірки в завданні нічого не змінилося — цю перевірку не враховано. Спочатку виправ помилки, потім перевіряй.'+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':''); return; }
+      st.sig[n]=SG;
+      if(raw<t.max&&!t.nopen) st.fails[n]=f+1;
+      if(p>(st.pts[n]||0)) st.pts[n]=p; save(); renderTabs(); renderWho();
+      var fb=$('fb'), f2=st.fails[n]||0, pen2=Math.min(cap,Math.max(0,f2-free)), penTxt=(!t.nopen&&cap>0&&raw<t.max)?'<p class="pen">'+(pen2===0?'Без штрафу можна помилитися ще '+Math.max(0,free-f2)+' раз(и). Далі кожна невдала перевірка знімає 1 бал (разом не більше '+cap+').':pen2>=cap?'Штраф уже максимальний: −'+cap+'.':'Тепер за це завдання максимум '+(t.max-pen2)+' з '+t.max+'.')+'</p>':'';
+      var cdS=(!t.nopen&&!r[3]&&raw<t.max)?Math.min(60,15*Math.max(0,f2-free)):0; if(cdS){ if(!st.cd) st.cd={}; st.cd[n]=Date.now()+cdS*1000; save(); penTxt+='<p class="pen">Наступна перевірка цього завдання — через '+cdS+' с. Використай цей час, щоб виправити помилки за підказками.</p>'; setTimeout(function(){ cdTick(n); },0); }
+      if(raw>=t.max&&p>=t.max){ fb.className='feedback ok'; fb.textContent='Готово! Повний бал.'+(r[2]?' '+r[2]:''); }
+      else if(raw>=t.max){ fb.className='feedback part'; fb.innerHTML='Правильно, але через невдалі перевірки: '+p+'/'+t.max+'.'; }
+      else { fb.className='feedback part'; fb.innerHTML=(raw>0?'Поки правильно не все: '+raw+'/'+t.max+(pen?' (зі штрафом '+p+')':''):'Поки 0 балів.')+(r[1]&&r[1].length?'<ul>'+r[1].map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>':'')+penTxt; }
+    });
+    if($('nxt')) $('nxt').addEventListener('click',function(){ st.task=n+1; save(); renderAll(); window.scrollTo(0,0); });
+    if($('fin')) $('fin').addEventListener('click',showResult);
+    var rb=$('rst'),rt=null; rb.addEventListener('click',function(){ if(!rb.classList.contains('arm')){ rb.classList.add('arm'); rb.textContent='Точно скинути? Натисни ще раз'; rt=setTimeout(function(){ rb.classList.remove('arm'); rb.textContent='↺ Скинути завдання'; },4000); return; }
+      clearTimeout(rt); st.data[n]={}; save(); renderTask(); var f=$('fb'); f.className='feedback'; f.textContent='Завдання повернуто до початку. Бали й невдалі перевірки не змінились.'; });
+  }
+  function showResult(){ st.view='result'; save(); renderAll(); window.scrollTo(0,0); }
+  function renderResult(){
+    var mins=Math.max(1,Math.round((st.act||0)/60000)),h='';
+    h+='<h2 style="margin:0 0 4px">Результат практичної роботы</h2>'.replace('роботы','роботи');
+    h+='<p style="font-size:20px;margin:4px 0"><b>'+esc(st.name)+'</b> · '+GRADE+' клас</p><div class="big">'+total()+' <span style="font-size:28px;color:var(--muted)">з 12</span></div>';
+    h+='<table class="res">'+TASKS.map(function(t,i){ var n=i+1,p=st.pts[n]||0; return (t.bonus&&!(TASKS[i-1]&&TASKS[i-1].bonus)?'<tr><td colspan="2"><b>★ Бонус — основні дають до 9, а 10, 11 і 12 — тільки з бонусами</b></td></tr>':'')+'<tr><td>'+n+'. '+esc(t.t)+'</td><td>'+(t.bonus?'+'+p+' / '+t.max+' ★':p+' / '+t.max)+'</td></tr>'; }).join('')+'<tr><td>Час роботи (без перерв)</td><td>'+mins+' хв</td></tr><tr><td>Код продовження</td><td style="font-family:monospace;font-size:18px">'+encode(st.pts,st.name)+'</td></tr></table>';
+    h+='<p class="note">Покажи цей екран учителю.</p><button class="btn ghost" type="button" id="back">Повернутися до завдань</button>';
+    $('resultBox').innerHTML=h;
+    $('back').addEventListener('click',function(){ st.view='work'; save(); renderAll(); });
+  }
+  function renderWho(){ var on=!!st.name; $('who').hidden=!on; if(on) $('who').innerHTML=esc(st.name)+' · '+GRADE+' клас<br><b>'+total()+'</b> / 12<small>код продовження: '+encode(st.pts,st.name)+'</small>'; }
+  function renderAll(){
+    var on=!!st.name;
+    $('startBox').hidden=on; $('work').hidden=!on||st.view==='result'; $('resultBox').hidden=!on||st.view!=='result';
+    $('other').hidden=!on; $('restart').hidden=!on; $('ask').hidden=true;
+    renderWho(); if(!on) return;
+    if(st.view==='result'){ renderResult(); return; }
+    renderTabs(); renderTask();
+  }
+  function go(){
+    var n=$('nameIn').value.trim(), c=$('codeIn').value.replace(/\D/g,'');
+    if(n.length<3||n.indexOf(' ')<0&&n.length<5){ $('startErr').textContent='Напиши ім\'я та прізвище.'; return; }
+    var id=nnorm(n);
+    if(DB.p[id]){ st=DB.p[id]; st.view='work'; } else { st=fresh(); st.name=n; }
+    if(c){ var d=decode(c,n); if(!d){ $('startErr').textContent='Код не підходить. Перевір цифри й ім\'я — пиши так само, як першого разу.'; return; } Object.keys(d).forEach(function(k){ if(d[k]>(st.pts[k]||0)) st.pts[k]=d[k]; }); }
+    st.last=Date.now(); $('startErr').textContent=''; save(); renderAll();
+  }
+  $('startGo').addEventListener('click',go);
+  $('nameIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('codeIn').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); go(); } });
+  $('other').addEventListener('click',function(){ save(); st=fresh(); save(); $('nameIn').value=''; $('codeIn').value=''; renderAll(); window.scrollTo(0,0); });
+  $('restart').addEventListener('click',function(){ $('ask').hidden=false; });
+  $('askNo').addEventListener('click',function(){ $('ask').hidden=true; });
+  $('askYes').addEventListener('click',function(){ if(DB.cur) delete DB.p[DB.cur]; st=fresh(); save(); $('nameIn').value=''; renderAll(); });
+  $('theme').addEventListener('click',function(){ var d=document.documentElement, cur=d.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); d.setAttribute('data-theme',cur==='dark'?'light':'dark'); });
+  renderAll();
+  window.__p={st:function(){ return st; },TASKS:TASKS};
+})();
+</script>
+</body>
+</html>
