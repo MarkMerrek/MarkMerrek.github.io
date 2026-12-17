@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Танграм</title>
+<meta name="claude:search" content="Танграм для гуртка 1–4 класів на планшетах: склади фігуру з кольорових деталей — 48 фігур по 8 у кожній групі від 2 до 7 деталей: квадрат, будиночок, курсор, котик, олівець, сова, кит, свічка, замок, корона, вітрильник, ромб та інші. Перетягуй, торкнись — поверне, рівні із зірочками й вільна майстерня з галереєю.">
+<style>
+/* VOICE: весела, дитяча, великі кнопки
+   IDEA: дерев’яний стіл із силуетом і кольоровими деталями
+   PICTURE: поле з силуетом і деталями, найбільше на екрані
+   COLOUR: теплий світлий фон, темний силует, яскраві деталі
+   LAYOUT: поле на всю ширину, кнопки над ним */
+:root{--bg:#F4F1EA;--surface:#FFFFFF;--surface-2:#ECE7DC;--ink:#1F2230;--muted:#6E6A60;--line:#D9D2C3;--accent:#3B5BDB;--ok:#2F9E44;--board:#FBF7EE;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#15171F;--surface:#1F2230;--surface-2:#2A2E3D;--ink:#F1F2F6;--muted:#A3A7B5;--line:#383D4F;--accent:#8EA6F5;--ok:#69DB7C;--board:#232838;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.scr{min-height:100%;max-width:1200px;margin:0 auto;padding:12px 16px 24px}
+h1{font-size:clamp(30px,5vw,46px);margin:6px 0 4px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-size:18px;margin:0 auto 14px;max-width:760px}
+.tot{text-align:center;font-size:22px;font-weight:800;margin:0 0 12px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 16px}
+.how div{background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:0 2px 0 var(--line);font-size:17px;line-height:1.4}
+.how b{display:block;font-size:30px;line-height:1.1;margin-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.tile{border:0;border-radius:24px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:20px 16px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tile .e{font-size:58px;line-height:1}.tile b{font-size:24px}.tile span{color:var(--muted);font-size:16px;text-align:center}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.back{border:0;background:var(--surface);border-radius:14px;width:52px;height:52px;font-size:26px;font-weight:800;box-shadow:0 2px 0 var(--line);flex:none}
+.top h2{margin:0;font-size:24px;flex:1;min-width:140px}
+.b{border:0;border-radius:14px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:0 14px;min-height:50px;font-size:17px;font-weight:800;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.b[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.b.big{background:var(--accent);color:#fff;box-shadow:none}
+.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.lv button{border:0;border-radius:18px;background:var(--surface);box-shadow:0 2px 0 var(--line);padding:10px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:17px;text-align:center}
+.lv svg{width:110px;height:90px}
+.lv .grp{grid-column:1/-1;margin:14px 4px 0;font-size:20px;font-weight:800;text-align:left}
+.lv .st{font-size:20px;letter-spacing:2px}
+.task{background:var(--surface);border-radius:16px;padding:10px 14px;font-size:18px;line-height:1.4;margin-bottom:8px;box-shadow:0 2px 0 var(--line)}
+.task small{display:block;color:var(--muted);font-size:15px;margin-top:3px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.stage{background:var(--board);border-radius:18px;box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+canvas#cv{width:100%;display:block;touch-action:none}
+.fb{min-height:28px;font-size:19px;font-weight:800;text-align:center;margin-top:8px}
+.fb.ok{color:var(--ok)}
+.gal{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gal button{border:0;border-radius:12px;background:var(--surface);box-shadow:0 2px 0 var(--line);width:96px;height:80px;padding:4px;font-size:22px;font-weight:800;color:var(--muted)}
+.gal button svg{width:100%;height:100%}
+.gal button[aria-pressed="true"]{outline:3px solid var(--accent)}
+.win{position:fixed;inset:0;background:rgba(10,16,30,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.win .bx{background:var(--surface);border-radius:24px;padding:20px 22px;max-width:440px;width:100%;text-align:center}
+.win .stars{font-size:52px;letter-spacing:6px}
+.win h3{font-size:26px;margin:6px 0}
+.win p{font-size:18px;color:var(--muted);margin:0 0 14px}
+.win .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.small{text-align:center;margin-top:18px}
+.small button{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:15px}
+</style>
+<style id="nozoom">*{touch-action:manipulation}</style>
+<script id="nozoom-js">(function(){
+/* iPad: без наближення від подвійного дотику й щипка; якщо екран уже наближений — щипком можна повернути */
+function zoomed(){return window.visualViewport&&visualViewport.scale>1.01}
+function block(e){if(!zoomed())e.preventDefault()}
+['gesturestart','gesturechange'].forEach(function(t){document.addEventListener(t,block,{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)block(e)},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+var lt=0;document.addEventListener('touchend',function(e){var n=Date.now(),q=n-lt<350;lt=n;
+  if(!q||zoomed()||(e.touches&&e.touches.length))return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
+  e.preventDefault();var b=t.closest&&t.closest('button,a,label,[onclick],[data-k],[data-t]');if(b)b.click();},{passive:false});
+})();</script>
+</head>
+<body>
+<div id="menu" class="scr">
+  <h1>🧩 Танграм</h1>
+  <p class="sub">Старовинна китайська головоломка: з 7 деталей можна скласти тисячі фігур. Склади фігуру так, щоб деталі повністю заповнили темний силует.</p>
+  <div class="how">
+    <div><b>✋</b>Тягни деталь пальцем на силует.</div>
+    <div><b>👆</b>Просто торкнись деталі — вона повернеться.</div>
+    <div><b>⇋</b>Кнопка «Віддзеркалити» перевертає останню деталь — це треба паралелограму.</div>
+  </div>
+  <div class="tot" id="tot"></div>
+  <div class="tiles">
+    <button class="tile" type="button" id="goLv"><span class="e">⭐</span><b>Фігури</b><span>48 фігур: по 8 для кожної кількості деталей — від 2 до 7</span></button>
+    <button class="tile" type="button" id="goFree"><span class="e">🎨</span><b>Вільна майстерня</b><span>Склади свою фігуру з усіх 7 деталей і збережи в галерею</span></button>
+  </div>
+</div>
+
+<div id="lvs" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2>Фігури</h2></div>
+  <div class="tot" id="tot2"></div>
+  <div class="lv" id="lvList"></div>
+  <p class="small"><button type="button" id="reset">Почати все спочатку (стерти зірочки)</button></p>
+</div>
+
+<div id="play" class="scr" hidden>
+  <div class="top"><button class="back" type="button" data-back>‹</button><h2 id="pt"></h2></div>
+  <div class="task" id="ptask"></div>
+  <div class="bar">
+    <button class="b" type="button" id="bRot">↻ Повернути</button>
+    <button class="b" type="button" id="bFlip">⇋ Віддзеркалити</button>
+    <button class="b" type="button" id="bHint">💡 Підказка</button>
+    <button class="b" type="button" id="bReset">↺ Спочатку</button>
+    <button class="b big" type="button" id="bSave" hidden>💾 Зберегти фігуру</button>
+  </div>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="fb" id="fb"></div>
+  <div class="gal" id="gal" hidden></div>
+</div>
+
+<div class="win" id="win" hidden><div class="bx"><div class="stars" id="wst"></div><h3 id="wh"></h3><p id="wp"></p><div class="row"><button class="b" type="button" id="wAgain">↺ Ще раз</button><button class="b big" type="button" id="wNext">Далі →</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---------- деталі (одиниця — катет малого трикутника) ---------- */
+const PC={LT1:{p:[[0,0],[2,0],[0,2]],c:'#E03131'},LT2:{p:[[0,0],[2,0],[0,2]],c:'#3B5BDB'},MT:{p:[[0,0],[2,0],[1,1]],c:'#F59F00'},
+  ST1:{p:[[0,0],[1,0],[0,1]],c:'#2F9E44'},ST2:{p:[[0,0],[1,0],[0,1]],c:'#AE3EC9'},SQ:{p:[[0,0],[1,0],[1,1],[0,1]],c:'#FCC419'},PG:{p:[[0,0],[1,0],[2,1],[1,1]],c:'#1098AD'}};
+const ALL=['LT1','LT2','MT','ST1','ST2','SQ','PG'];
+/* ---------- фігури: розв’язок як список многокутників (y — вгору) ---------- */
+const FIG=[
+ {n:'Квадрат',e:'⬛',pcs:['LT1','LT2'],hint:1,t:'Склади квадрат із двох великих трикутників. Лінія всередині підказує, де межа.',sol:[[[0,0],[2,0],[0,2]],[[2,0],[2,2],[0,2]]]},
+ {n:'Гора',e:'⛰',pcs:['LT1','LT2'],hint:1,t:'Великий трикутник-гора з двох трикутників.',sol:[[[0,0],[2,0],[2,2]],[[2,0],[4,0],[2,2]]]},
+ {n:'Маленький квадрат',e:'◼',pcs:['ST1','ST2'],hint:1,t:'Квадратик із двох маленьких трикутників.',sol:[[[0,0],[1,0],[0,1]],[[1,0],[1,1],[0,1]]]},
+ {n:'Дашок',e:'🔼',pcs:['ST1','ST2'],hint:1,t:'Дашок із двох маленьких трикутників.',sol:[[[0,0],[1,0],[1,1]],[[1,0],[2,0],[1,1]]]},
+ {n:'Похилий паралелограм',e:'▰',pcs:['LT1','LT2'],t:'Похила фігура з двох великих трикутників.',sol:[[[0,0],[2,0],[2,2]],[[2,0],[4,2],[2,2]]]},
+ {n:'Праска',e:'🧺',pcs:['SQ','ST1'],t:'Праска: квадрат і маленький трикутник-носик.',sol:[[[0,0],[1,0],[1,1],[0,1]],[[1,0],[2,0],[1,1]]]},
+ {n:'Вітрило',e:'⛵',pcs:['LT1','MT'],t:'Вітрило з великого і середнього трикутників.',sol:[[[0,0],[2,0],[0,2]],[[0,0],[0,2],[-1,1]]]},
+ {n:'Сходинка',e:'📶',pcs:['LT1','SQ'],t:'Сходинка: квадрат і великий трикутник.',sol:[[[1,0],[3,0],[1,2]],[[0,1],[1,1],[1,2],[0,2]]]},
+ {n:'Цеглинка',e:'🧱',pcs:['MT','ST1','ST2'],hint:1,t:'Прямокутник-цеглинка з трьох деталей. Лінії підказують, де межі.',sol:[[[0,0],[2,0],[1,1]],[[2,1],[1,1],[2,0]],[[0,1],[0,0],[1,1]]]},
+ {n:'Будиночок',e:'🏠',pcs:['LT1','LT2','MT'],hint:1,t:'Стіни — з двох великих трикутників, дах — середній трикутник.',sol:[[[0,0],[2,0],[0,2]],[[2,0],[2,2],[0,2]],[[0,2],[2,2],[1,3]]]},
+ {n:'Трикутник із трьох',e:'🔺',pcs:['SQ','ST1','ST2'],t:'Великий трикутник, але з малих деталей: квадрат і два маленькі трикутники.',sol:[[[0,0],[1,0],[1,1],[0,1]],[[0,1],[1,1],[0,2]],[[1,0],[2,0],[1,1]]]},
+ {n:'Курсор',e:'🖱',pcs:['LT1','LT2','MT'],t:'Стрілка-курсор, як на екрані комп’ютера.',sol:[[[0,0],[2,0],[0,2]],[[0,0],[0,-2],[2,0]],[[1,-1],[3,-1],[2,0]]]},
+ {n:'Дзиґа',e:'🌀',pcs:['LT1','LT2','MT'],t:'Дзиґа: широка верхівка і гострий низ.',sol:[[[0,0],[2,0],[0,2]],[[0,0],[0,2],[-2,0]],[[1,0],[-1,0],[0,-1]]]},
+ {n:'Підводний човен',e:'🚢',pcs:['LT1','SQ','ST1'],t:'Довгий підводний човен із рубкою зверху.',sol:[[[0,0],[2,0],[0,2]],[[-1,0],[0,0],[0,1],[-1,1]],[[2,1],[1,1],[2,0]]]},
+ {n:'Дві гори',e:'🏔',pcs:['LT1','LT2','MT'],t:'Дві гори поруч — велика і маленька.',sol:[[[0,0],[2,0],[0,2]],[[0,0],[0,2],[-2,0]],[[-2,2],[-2,0],[-1,1]]]},
+ {n:'Галочка',e:'✔',pcs:['SQ','ST1','PG'],t:'Галочка, як у зошиті, коли все правильно.',sol:[[[0,0],[1,0],[1,1],[0,1]],[[0,0],[0,-1],[1,0]],[[0,-1],[0,0],[-1,1],[-1,0]]]},
+ {n:'Котик',e:'🐱',pcs:['LT1','LT2','ST1','ST2'],t:'Мордочка котика: голова — квадрат із двох великих трикутників, вушка — маленькі трикутники.',sol:[[[0,0],[2,0],[0,2]],[[2,0],[2,2],[0,2]],[[0,2],[1,2],[0,3]],[[1,2],[2,2],[2,3]]]},
+ {n:'Лисичка',e:'🦊',pcs:['LT1','LT2','ST1','ST2'],t:'Мордочка лисички — гострий носик униз і два вушка.',sol:[[[2,0],[2,2],[0,2]],[[2,0],[4,2],[2,2]],[[0,2],[1,2],[0,3]],[[3,2],[4,2],[4,3]]]},
+ {n:'Метелик',e:'🦋',pcs:['LT1','LT2','ST1','ST2'],t:'Метелик: два великі крила вгорі, два маленькі внизу.',sol:[[[0,2],[2,2],[0,4]],[[2,2],[4,2],[4,4]],[[1,2],[2,2],[1,1]],[[2,2],[3,2],[3,1]]]},
+ {n:'Кораблик',e:'⛵',pcs:['ST1','SQ','ST2','LT1'],t:'Кораблик із вітрилом. Корпус унизу — з трьох маленьких деталей, вітрило — великий трикутник.',sol:[[[0,1],[1,1],[1,0]],[[1,0],[2,0],[2,1],[1,1]],[[2,0],[2,1],[3,1]],[[1,1],[3,1],[1,3]]]},
+ {n:'Олівець',e:'✏',pcs:['LT1','LT2','ST1','ST2'],t:'Олівець: квадратна частина і гострий кінчик.',sol:[[[0,0],[2,0],[0,2]],[[2,2],[0,2],[2,0]],[[2,1],[3,1],[2,2]],[[2,1],[2,0],[3,1]]]},
+ {n:'Лампа',e:'💡',pcs:['MT','SQ','ST1','ST2'],t:'Настільна лампа: абажур і ніжка.',sol:[[[0,1],[2,1],[1,2]],[[1,0],[2,0],[2,1],[1,1]],[[2,1],[3,1],[2,2]],[[2,2],[1,2],[2,1]]]},
+ {n:'Човник',e:'🛶',pcs:['SQ','ST1','ST2','PG'],t:'Човник — широкий зверху, вузький знизу.',sol:[[[1,0],[2,0],[2,1],[1,1]],[[1,1],[0,1],[1,0]],[[2,1],[2,0],[3,1]],[[2,0],[3,0],[4,1],[3,1]]]},
+ {n:'Пароплав',e:'🛳',pcs:['LT1','LT2','ST1','ST2'],t:'Пароплав: корпус і каюта.',sol:[[[1,0],[3,0],[1,2]],[[3,2],[1,2],[3,0]],[[1,1],[0,1],[1,0]],[[3,1],[3,0],[4,1]]]},
+ {n:'Рибка',e:'🐟',pcs:['LT1','LT2','MT','ST1','ST2'],t:'Рибка: тулуб — квадрат із двох трикутників, плавець згори, хвіст — два маленькі трикутники.',sol:[[[0,0],[2,0],[0,2]],[[2,0],[2,2],[0,2]],[[0,2],[2,2],[1,3]],[[2,1],[3,1],[3,0]],[[2,1],[3,1],[3,2]]]},
+ {n:'Ракета',e:'🚀',pcs:['LT1','LT2','MT','ST1','ST2'],t:'Ракета з п’яти деталей: корпус, носик і два крила.',sol:[[[0,0],[2,0],[0,2]],[[2,0],[2,2],[0,2]],[[0,2],[2,2],[1,3]],[[-1,0],[0,0],[0,1]],[[2,0],[3,0],[2,1]]]},
+ {n:'Сердечко',e:'❤',pcs:['LT1','LT2','MT','ST1','ST2'],t:'Сердечко: низ — два великі трикутники, зверху два горбики.',sol:[[[0,2],[2,2],[2,0]],[[2,0],[4,2],[2,2]],[[0,2],[2,2],[1,3]],[[2,2],[3,2],[3,3]],[[3,2],[4,2],[3,3]]]},
+ {n:'Ялинка',e:'🎄',pcs:['LT1','LT2','SQ','ST1','ST2'],t:'Ялинка на стовбурі. Стовбур складається з трьох маленьких деталей.',sol:[[[0,1],[2,1],[2,3]],[[2,1],[4,1],[2,3]],[[1,0],[2,0],[2,1],[1,1]],[[2,0],[3,0],[3,1]],[[2,0],[3,1],[2,1]]]},
+ {n:'Кристал',e:'💠',pcs:['LT1','LT2','MT','ST1','ST2'],t:'Кристал-шестикутник.',sol:[[[1,0],[3,0],[1,2]],[[3,2],[1,2],[3,0]],[[1,0],[1,2],[0,1]],[[3,1],[4,1],[3,2]],[[3,1],[3,0],[4,1]]]},
+ {n:'Кит',e:'🐋',pcs:['LT1','LT2','MT','SQ','ST1'],t:'Кит: великий тулуб і хвіст.',sol:[[[1,0],[3,0],[1,2]],[[3,2],[1,2],[3,0]],[[4,0],[4,2],[3,1]],[[0,0],[1,0],[1,1],[0,1]],[[1,1],[1,2],[0,1]]]},
+ {n:'Сова',e:'🦉',pcs:['LT1','LT2','MT','ST1','ST2'],t:'Сова: квадратне тіло, вушка і дзьобик униз.',sol:[[[0,0],[2,0],[0,2]],[[2,2],[0,2],[2,0]],[[2,0],[0,0],[1,-1]],[[0,2],[1,2],[0,3]],[[2,2],[2,3],[1,2]]]},
+ {n:'Щит',e:'🛡',pcs:['LT1','MT','ST1','ST2','PG'],t:'Великий щит із гострим низом.',sol:[[[0,1],[2,1],[0,3]],[[2,1],[0,1],[1,0]],[[1,3],[0,3],[1,2]],[[2,3],[1,3],[2,2]],[[2,1],[2,2],[1,3],[1,2]]]},
+ {n:'Грибочок',e:'🍄',pcs:['LT1','LT2','MT','SQ','ST1','ST2'],t:'Грибочок: широкий капелюшок і товста ніжка.',sol:[[[1,0],[3,0],[1,2]],[[3,2],[1,2],[3,0]],[[2,2],[4,2],[3,3]],[[1,2],[2,2],[2,3],[1,3]],[[1,2],[1,3],[0,2]],[[2,3],[2,2],[3,3]]]},
+ {n:'Свічка',e:'🕯',pcs:['LT1','LT2','MT','ST1','ST2','PG'],t:'Свічка з вогником.',sol:[[[0,0],[2,0],[0,2]],[[2,2],[0,2],[2,0]],[[0,3],[2,3],[1,4]],[[2,2],[2,3],[1,2]],[[0,3],[0,2],[1,3]],[[0,2],[1,2],[2,3],[1,3]]]},
+ {n:'Дзвіночок',e:'🔔',pcs:['LT1','LT2','ST1','ST2','SQ','PG'],t:'Дзвіночок: широкий низ і ручка зверху.',sol:[[[0,1],[2,1],[0,3]],[[0,0],[0,2],[-2,0]],[[1,0],[2,0],[1,1]],[[1,3],[0,3],[1,2]],[[0,0],[1,0],[1,1],[0,1]],[[3,0],[2,0],[1,1],[2,1]]]},
+ {n:'Діамант',e:'💎',pcs:['LT1','LT2','MT','ST1','ST2','SQ'],t:'Діамант: плоский верх і гострий низ.',sol:[[[2,2],[0,2],[2,0]],[[2,2],[2,0],[4,2]],[[2,2],[4,2],[3,3]],[[1,2],[1,3],[0,2]],[[2,3],[2,2],[3,3]],[[1,2],[2,2],[2,3],[1,3]]]},
+ {n:'Кошик',e:'🧺',pcs:['LT1','LT2','MT','ST1','ST2','PG'],t:'Кошик — широкий угорі, скошений знизу.',sol:[[[1,0],[3,0],[1,2]],[[3,2],[1,2],[3,0]],[[1,0],[1,2],[0,1]],[[0,2],[0,1],[1,2]],[[3,2],[3,1],[4,2]],[[4,2],[4,1],[3,0],[3,1]]]},
+ {n:'Вантажівка',e:'🚚',pcs:['LT1','LT2','MT','ST1','SQ','PG'],t:'Вантажівка: великий кузов і кабіна.',sol:[[[0,0],[2,0],[0,2]],[[2,2],[0,2],[2,0]],[[2,0],[4,0],[3,1]],[[2,1],[2,0],[3,1]],[[2,1],[3,1],[3,2],[2,2]],[[4,0],[4,1],[3,2],[3,1]]]},
+ {n:'Замок',e:'🏰',pcs:['LT1','LT2','MT','ST1','ST2','SQ'],t:'Замок із двома вежами.',sol:[[[0,0],[2,0],[0,2]],[[2,0],[4,0],[2,2]],[[2,0],[2,2],[1,1]],[[1,2],[0,2],[1,1]],[[4,1],[3,1],[4,0]],[[3,1],[4,1],[4,2],[3,2]]]},
+ {n:'Корона',e:'👑',pcs:['LT1','MT','ST1','ST2','SQ','PG'],t:'Корона з трьома зубцями.',sol:[[[0,0],[2,0],[0,2]],[[1,1],[3,1],[2,2]],[[4,0],[4,1],[3,0]],[[2,1],[1,1],[2,0]],[[2,0],[3,0],[3,1],[2,1]],[[4,2],[4,1],[3,0],[3,1]]]},
+ {n:'Вітрильник',e:'⛵',pcs:['ST1','SQ','PG','ST2','LT1','LT2','MT'],t:'Великий вітрильник із прапорцем — з усіх 7 деталей.',sol:[[[0,1],[1,1],[1,0]],[[1,0],[2,0],[2,1],[1,1]],[[2,0],[3,0],[4,1],[3,1]],[[2,0],[3,1],[2,1]],[[0,1],[2,1],[2,3]],[[2,1],[4,1],[2,3]],[[2,3],[2,5],[3,4]]]},
+ {n:'Стрілка',e:'⬆',pcs:['LT1','LT2','MT','ST1','ST2','SQ','PG'],t:'Стрілка вгору з усіх 7 деталей.',sol:[[[2,2],[4,2],[2,4]],[[2,2],[2,4],[0,2]],[[3,0],[3,2],[2,1]],[[2,0],[3,0],[2,1]],[[1,2],[1,1],[2,2]],[[1,0],[2,0],[2,1],[1,1]],[[1,1],[2,1],[3,2],[2,2]]]},
+ {n:'Хатинка',e:'🏡',pcs:['LT1','LT2','MT','ST1','ST2','SQ','PG'],t:'Широка хатинка з усіх 7 деталей: низькі стіни і великий дах.',sol:[[[1,0],[3,0],[1,2]],[[2,1],[4,1],[2,3]],[[2,1],[2,3],[1,2]],[[1,1],[1,2],[0,1]],[[4,1],[3,1],[4,0]],[[0,0],[1,0],[1,1],[0,1]],[[4,0],[3,0],[2,1],[3,1]]]},
+ {n:'Ромб із семи',e:'🔷',pcs:['LT1','LT2','MT','ST1','SQ','PG','ST2'],t:'Головний виклик: великий ромб з усіх 7 деталей. Підказки немає на старті — спробуй сам!',sol:[[[0,2],[2,2],[2,4]],[[2,2],[4,2],[2,4]],[[1,1],[3,1],[2,0]],[[0,2],[1,1],[1,2]],[[1,1],[2,1],[2,2],[1,2]],[[2,1],[3,1],[4,2],[3,2]],[[2,1],[3,2],[2,2]]]},
+ {n:'Великий трикутник',e:'🔺',pcs:['LT1','LT2','MT','ST1','ST2','SQ','PG'],t:'Один великий трикутник з усіх 7 деталей.',sol:[[[0,2],[2,2],[0,4]],[[2,0],[4,0],[2,2]],[[2,0],[2,2],[1,1]],[[1,0],[2,0],[1,1]],[[0,2],[0,1],[1,2]],[[0,0],[1,0],[1,1],[0,1]],[[0,1],[1,1],[2,2],[1,2]]]},
+ {n:'Прямокутник',e:'▬',pcs:['LT1','LT2','MT','ST1','ST2','SQ','PG'],t:'Прямокутник з усіх 7 деталей.',sol:[[[2,0],[4,0],[2,2]],[[4,2],[2,2],[4,0]],[[2,0],[2,2],[1,1]],[[1,0],[2,0],[1,1]],[[0,2],[0,1],[1,2]],[[0,0],[1,0],[1,1],[0,1]],[[0,1],[1,1],[2,2],[1,2]]]},
+ {n:'Трапеція',e:'⏢',pcs:['LT1','LT2','MT','ST1','ST2','SQ','PG'],t:'Трапеція з усіх 7 деталей.',sol:[[[4,0],[6,0],[4,2]],[[4,2],[2,2],[4,0]],[[1,1],[3,1],[2,2]],[[2,0],[3,0],[2,1]],[[1,0],[1,1],[0,0]],[[1,0],[2,0],[2,1],[1,1]],[[4,0],[3,0],[2,1],[3,1]]]},
+ {n:'Паралелограм',e:'▱',pcs:['LT1','LT2','MT','ST1','ST2','SQ','PG'],t:'Паралелограм з усіх 7 деталей.',sol:[[[4,2],[2,2],[4,0]],[[4,2],[4,0],[6,2]],[[1,1],[3,1],[2,2]],[[2,0],[3,0],[2,1]],[[1,0],[1,1],[0,0]],[[1,0],[2,0],[2,1],[1,1]],[[4,0],[3,0],[2,1],[3,1]]]}
+];
+/* ---------- геометрія ---------- */
+const R2=Math.SQRT1_2;
+function rot(p,k){ let [x,y]=p; for(let i=0;i<k;i++){ const nx=(x-y)*R2,ny=(x+y)*R2; x=nx; y=ny; } return [x,y]; }
+function shape(pc){ const base=PC[pc.id].p.map(q=>[pc.f?-q[0]:q[0],q[1]]); return base.map(q=>{ const r=rot(q,pc.r); return [r[0]+pc.x,r[1]+pc.y]; }); }
+function inside(pt,poly){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const a=poly[i],b=poly[j]; if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0]) c=!c; } return c; }
+function area(poly){ let s=0; for(let i=0,j=poly.length-1;i<poly.length;j=i++) s+=(poly[j][0]+poly[i][0])*(poly[j][1]-poly[i][1]); return Math.abs(s/2); }
+function bbox(polys){ let a=[1e9,1e9,-1e9,-1e9]; polys.forEach(p=>p.forEach(q=>{ a[0]=Math.min(a[0],q[0]);a[1]=Math.min(a[1],q[1]);a[2]=Math.max(a[2],q[0]);a[3]=Math.max(a[3],q[1]); })); return a; }
+/* порівняння: зсуваємо обидві фігури в (0,0) і перевіряємо точки сітки */
+function match(polys,target){ const A=bbox(polys),B=bbox(target); if(Math.abs((A[2]-A[0])-(B[2]-B[0]))>0.05||Math.abs((A[3]-A[1])-(B[3]-B[1]))>0.05) return false;
+  const N=12,W=Math.ceil(B[2]-B[0]),H=Math.ceil(B[3]-B[1]);
+  for(let i=0;i<W*N;i++) for(let j=0;j<H*N;j++){ const x=(i+0.37)/N,y=(j+0.61)/N; let c=0; for(const p of polys) if(inside([x+A[0],y+A[1]],p)) c++; if(c>1) return false; const t=target.some(p=>inside([x+B[0],y+B[1]],p)); if((c===1)!==t) return false; }
+  return true; }
+/* ---------- збереження ---------- */
+const SK='tangram-v1';
+let D={stars:{},gal:[]};try{const x=JSON.parse(localStorage.getItem(SK)||'null');if(x)D=Object.assign(D,x)}catch(e){}
+/* зірочки зберігаються за назвою фігури (раніше — за номером) */
+if(!D.v){const OLDN=['Квадрат','Гора','Будиночок','Рибка','Ракета','Кораблик','Ромб із семи'],ns={};for(const k in D.stars){if(OLDN[k])ns[OLDN[k]]=D.stars[k]}D.stars=ns;D.v=2;save()}
+function save(){try{localStorage.setItem(SK,JSON.stringify(D))}catch(e){}}
+function tots(){const s=FIG.reduce((a,f)=>a+(D.stars[f.n]||0),0);const t=`⭐ ${s} з ${FIG.length*3}`;$('tot').textContent=t;$('tot2').textContent=t}
+/* мініатюра */
+function svgOf(polys,colors,outline,flipY){ const B=bbox(polys),w=B[2]-B[0],h=B[3]-B[1],pad=.25;
+  return `<svg viewBox="${B[0]-pad} ${-(B[3])-pad} ${w+2*pad} ${h+2*pad}" preserveAspectRatio="xMidYMid meet">`+polys.map((p,i)=>`<polygon points="${p.map(q=>q[0]+','+(-q[1])).join(' ')}" fill="${colors?colors[i]:'#2B2D42'}" stroke="${outline?'#fff':(colors?'#1F2230':'#2B2D42')}" stroke-width="${outline?0.04:0.03}" stroke-linejoin="round"/>`).join('')+'</svg>'; }
+/* ---------- екрани ---------- */
+function show(id){for(const s of ['menu','lvs','play'])$(s).hidden=s!==id;window.scrollTo(0,0);if(id==='play')requestAnimationFrame(()=>{size();draw()})}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{ if(!$('play').hidden&&!cur.free){lvList();show('lvs')} else show('menu'); tots(); });
+$('goLv').onclick=()=>{lvList();show('lvs')};$('goFree').onclick=openFree;
+$('reset').onclick=function(){if(this.dataset.arm){D.stars={};save();lvList();tots();delete this.dataset.arm;this.textContent='Почати все спочатку (стерти зірочки)'}else{this.dataset.arm=1;this.textContent='Точно стерти? Торкнись ще раз'}};
+const GW={2:'2 деталі',3:'3 деталі',4:'4 деталі',5:'5 деталей',6:'6 деталей',7:'Усі 7 деталей'};
+function lvList(){const el=$('lvList');el.innerHTML='';let g=0;FIG.forEach((f,i)=>{if(f.pcs.length!==g){g=f.pcs.length;const hd=document.createElement('h3');hd.className='grp';hd.textContent='🧩 '+GW[g];el.appendChild(hd)}const b=document.createElement('button');b.type='button';const s=D.stars[f.n]||0;
+  b.innerHTML=svgOf(f.sol,s?f.sol.map((_,k)=>PC[f.pcs[k]]?PC[f.pcs[k]].c:'#2B2D42'):null,!!s)+`<span>${i+1}. ${f.n}</span><span class="st">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</span>`;b.onclick=()=>open(i);el.appendChild(b)})}
+/* ---------- поле ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d');let S=60,BW=15,BH=8,cur={},drag=null,last=null;
+function size(){ const w=cv.clientWidth||900; BW=w<640?9:15; BH=w<640?13:8; S=w/BW; const r=window.devicePixelRatio||1; cv.width=Math.round(w*r); cv.height=Math.round(BH*S*r); cv.style.height=(BH*S)+'px'; ctx.setTransform(r,0,0,r,0,0); }
+window.addEventListener('resize',()=>{ if(!$('play').hidden){ const old=BW; size(); if(BW!==old&&cur.pcs){ layout(cur.free?null:FIG[cur.lv],true); } draw(); } });
+function toPx(q){ return [q[0]*S,(BH-q[1])*S]; }
+function fromPx(x,y){ return [x/S,BH-y/S]; }
+function poly(p,fill,stroke,lw){ ctx.beginPath(); p.forEach((q,i)=>{ const [x,y]=toPx(q); i?ctx.lineTo(x,y):ctx.moveTo(x,y); }); ctx.closePath(); if(fill){ctx.fillStyle=fill;ctx.fill()} if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;ctx.lineJoin='round';ctx.stroke()} }
+function draw(){ const w=cv.clientWidth,h=BH*S; ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='rgba(0,0,0,.045)'; for(let x=1;x<BW;x++) for(let y=1;y<BH;y++){ ctx.beginPath(); ctx.arc(x*S,y*S,1.6,0,7); ctx.fill(); }
+  if(cur.target){ cur.target.forEach(p=>poly(p,'#2B2D42','#2B2D42',1)); if(cur.showHint) cur.target.forEach(p=>poly(p,null,'rgba(255,255,255,.75)',2)); }
+  if(!cur.free&&BW===15){ ctx.fillStyle='rgba(0,0,0,.05)'; ctx.fillRect(9*S,0,6*S,h); } else if(!cur.free){ ctx.fillStyle='rgba(0,0,0,.05)'; ctx.fillRect(0,8*S,w,h-8*S); }
+  cur.pcs.forEach(pc=>{ poly(shape(pc),PC[pc.id].c,pc===last?'#1F2230':'rgba(0,0,0,.35)',pc===last?3:1.5); }); }
+/* розкладка: силует і деталі в «лотку» */
+function trayRect(){ return BW===15?[9,0,15,8]:[0,0,9,5]; }
+function slots(){ return BW===15?[[9.3,6],[12.3,6],[9.3,4],[12.3,4],[9.3,2],[12.3,2],[9.3,0.1],[12.3,0.1]]:[[0.2,2.7],[2.4,2.7],[4.6,2.7],[6.8,2.7],[0.2,0.3],[2.4,0.3],[4.6,0.3],[6.8,0.3]]; }
+function layout(f,keep){ const wide=BW===15;
+  if(f){ const B=bbox(f.sol),fw=B[2]-B[0],fh=B[3]-B[1],ox=Math.round(((wide?9:9)-fw)/2)-B[0],oy=(wide?Math.round((8-fh)/2):5+Math.round((8-fh)/2))-B[1];
+    cur.target=f.sol.map(p=>p.map(q=>[q[0]+ox,q[1]+oy])); } else cur.target=null;
+  if(!keep){ const ids=f?f.pcs:ALL; cur.pcs=ids.map((id,i)=>({id,r:f&&f.hint?0:((i*3+(cur.lv||0))%4)*2,f:0,x:0,y:0})); }
+  const SL=slots(); cur.pcs.forEach((pc,i)=>{ pc.x=0;pc.y=0; const B=bbox([shape(pc)]); pc.x=SL[i][0]-B[0]; pc.y=SL[i][1]-B[1]; }); }
+function snap(pc){ const v=shape(pc)[0]; pc.x+=Math.round(v[0])-v[0]; pc.y+=Math.round(v[1])-v[1];
+  const B=bbox([shape(pc)]); if(B[0]<0) pc.x-=Math.floor(B[0]); if(B[1]<0) pc.y-=Math.floor(B[1]); if(B[2]>BW) pc.x-=Math.ceil(B[2]-BW); if(B[3]>BH) pc.y-=Math.ceil(B[3]-BH); }
+function centroid(pc){ const p=shape(pc); return [p.reduce((a,q)=>a+q[0],0)/p.length,p.reduce((a,q)=>a+q[1],0)/p.length]; }
+function rotate(pc){ const c0=centroid(pc); pc.r=(pc.r+1)%8; const c1=centroid(pc); pc.x+=c0[0]-c1[0]; pc.y+=c0[1]-c1[1]; snap(pc); }
+function flip(pc){ const c0=centroid(pc); pc.f=pc.f?0:1; const c1=centroid(pc); pc.x+=c0[0]-c1[0]; pc.y+=c0[1]-c1[1]; snap(pc); }
+function pt(e){ const r=cv.getBoundingClientRect(); return fromPx(e.clientX-r.left,e.clientY-r.top); }
+cv.addEventListener('pointerdown',e=>{ if(cur.done) return; e.preventDefault(); const p=pt(e); for(let i=cur.pcs.length-1;i>=0;i--){ const pc=cur.pcs[i]; if(inside(p,shape(pc))){ cur.pcs.splice(i,1); cur.pcs.push(pc); last=pc; drag={pc,p0:p,x0:pc.x,y0:pc.y,moved:false,sx:e.clientX,sy:e.clientY}; try{cv.setPointerCapture(e.pointerId)}catch(_){} draw(); return; } } });
+cv.addEventListener('pointermove',e=>{ if(!drag) return; const p=pt(e); if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>8) drag.moved=true; if(drag.moved){ drag.pc.x=drag.x0+p[0]-drag.p0[0]; drag.pc.y=drag.y0+p[1]-drag.p0[1]; draw(); } });
+function up(){ if(!drag) return; const pc=drag.pc; if(drag.moved) snap(pc); else rotate(pc); drag=null; draw(); check(); }
+cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+$('bRot').onclick=()=>{ if(last&&!cur.done){ rotate(last); draw(); check(); } };
+$('bFlip').onclick=()=>{ if(last&&!cur.done){ flip(last); draw(); check(); } };
+$('bHint').onclick=()=>{ if(cur.free||cur.done) return; cur.showHint=!cur.showHint; if(cur.showHint&&!FIG[cur.lv].hint) cur.usedHint=true; $('bHint').setAttribute('aria-pressed',String(cur.showHint)); fbk(cur.usedHint?'З підказкою максимум ⭐⭐':''); draw(); };
+$('bReset').onclick=()=>{ if(cur.free){ layout(null,false); } else open(cur.lv); draw(); };
+function fbk(t,ok){ $('fb').textContent=t; $('fb').className='fb'+(ok?' ok':''); }
+function check(){ if(cur.free||cur.done) return; const f=FIG[cur.lv]; if(match(cur.pcs.map(shape),f.sol)){ cur.done=true; draw(); const s=cur.usedHint?2:3; if(s>(D.stars[f.n]||0)){D.stars[f.n]=s;save()} tots();
+  $('wst').textContent='⭐'.repeat(s)+'☆'.repeat(3-s); $('wh').textContent=f.e+' '+f.n+' готово!'; $('wp').textContent=s===3?'Без жодної підказки!':'Спробуй без підказки — буде ⭐⭐⭐'; $('wNext').textContent=cur.lv<FIG.length-1?'Далі →':'🎨 Вільна майстерня'; setTimeout(()=>{$('win').hidden=false},400); } }
+$('wAgain').onclick=()=>{ $('win').hidden=true; open(cur.lv); };
+$('wNext').onclick=()=>{ $('win').hidden=true; if(cur.lv<FIG.length-1) open(cur.lv+1); else openFree(); };
+function open(i){ const f=FIG[i]; cur={lv:i,done:false,usedHint:false,showHint:!!f.hint}; last=null; show('play'); size(); layout(f,false);
+  $('pt').textContent=f.e+' '+(i+1)+'. '+f.n; $('ptask').innerHTML=f.t+'<small>Деталей: '+f.pcs.length+'. Перетягни їх на темний силует. Торкнись деталі — вона повернеться.</small>';
+  $('bHint').hidden=false; $('bHint').setAttribute('aria-pressed',String(cur.showHint)); $('bSave').hidden=true; $('gal').hidden=true; $('bFlip').hidden=!f.pcs.includes('PG'); fbk(''); draw(); }
+function openFree(){ cur={free:true,done:false}; last=null; show('play'); size(); layout(null,false);
+  $('pt').textContent='🎨 Вільна майстерня'; $('ptask').innerHTML='Склади свою фігуру з усіх 7 деталей: кота, зайця, людину, будиночок — що завгодно. Готову збережи в галерею.<small>Торкнись деталі — повернеться; «⇋» — віддзеркалить паралелограм.</small>';
+  $('bHint').hidden=true; $('bFlip').hidden=false; $('bSave').hidden=false; $('gal').hidden=false; fbk(''); gal(); draw(); }
+function gal(){ const el=$('gal'); el.innerHTML=''; for(let i=0;i<8;i++){ const g=D.gal[i],b=document.createElement('button'); b.type='button';
+    if(g){ const pcs=g.map(o=>Object.assign({},o)); b.innerHTML=svgOf(pcs.map(shape),pcs.map(o=>PC[o.id].c)); b.onclick=()=>{ cur.pcs=g.map(o=>Object.assign({},o)); last=null; draw(); fbk('Фігура '+(i+1)+' з галереї'); }; }
+    else { b.textContent=i+1; b.onclick=()=>fbk('Порожня комірка. Склади фігуру й натисни «💾 Зберегти фігуру».'); }
+    el.appendChild(b); } }
+$('bSave').onclick=()=>{ const tr=trayRect(); const inTray=cur.pcs.filter(pc=>{ const c=centroid(pc); return c[0]>tr[0]&&c[0]<tr[2]&&c[1]>tr[1]&&c[1]<tr[3]; }).length;
+  if(inTray===7){ fbk('Спершу склади фігуру на полі.'); return; } let i=D.gal.findIndex(x=>!x); if(i<0) i=D.gal.length<8?D.gal.length:7; D.gal[i]=cur.pcs.map(o=>({id:o.id,r:o.r,f:o.f,x:o.x,y:o.y})); save(); gal(); fbk('Збережено в комірку '+(i+1),1); };
+tots();
+window.__tg={FIG,PC,shape,match,check,draw,get cur(){return cur},get S(){return S},get BH(){return BH},get BW(){return BW}};
+}
+</script>
+</body>
+</html>
