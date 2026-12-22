@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Пиши-рахуй</title>
-<meta name="claude:search" content="Пиши-рахуй — гра для гуртка 1–4 класів на планшетах: розв’язуй приклади на додавання й віднімання і малюй відповідь пальцем, сторінка розпізнає написані цифри. Рівні із зірочками, розминка з цифрами, тренажер.">
+<meta name="claude:search" content="Пиши-рахуй — гра для гуртка 1–4 класів на планшетах: додавання й віднімання у стовпчик, відповідь пишеш пальцем, сторінка розпізнає написані цифри. Рівні із зірочками, розминка з цифрами, тренажер.">
 <style>
 :root{--bg:#F4F1EA;--surface:#FFFFFF;--surface-2:#ECE7DC;--ink:#1F2230;--muted:#6E6A60;--line:#D9D2C3;--accent:#3B5BDB;--accent-soft:#DBE4FF;--ok:#2F9E44;--bad:#E03131;color-scheme:light}
 *{box-sizing:border-box;min-width:0;touch-action:manipulation}
@@ -44,7 +44,7 @@ h1{font-size:clamp(30px,5vw,46px);margin:6px 0 4px;text-align:center}
 .pad{position:relative;border-radius:18px;background:#fff;box-shadow:inset 0 0 0 4px var(--accent);touch-action:none}
 .pad canvas{display:block;border-radius:18px;touch-action:none}
 .pad.okb{box-shadow:inset 0 0 0 5px var(--ok)}.pad.badb{box-shadow:inset 0 0 0 5px var(--bad)}
-.pad .x{position:absolute;right:4px;top:4px;border:0;background:var(--surface-2);border-radius:10px;width:36px;height:36px;font-size:18px;font-weight:900;opacity:.85}
+.sx{display:flex;align-items:center;gap:8px;min-height:36px}.sx .x{border:0;background:var(--surface-2);border-radius:10px;width:36px;height:34px;font-size:16px;font-weight:900;box-shadow:0 2px 0 var(--line)}
 .pad .guide{position:absolute;left:12%;right:12%;bottom:14%;border-bottom:2px dashed #E3DFD5;pointer-events:none}
 .seen{font-size:17px;font-weight:800;color:var(--muted);min-height:24px}
 .seen b{color:var(--accent);font-size:22px}
@@ -60,6 +60,14 @@ h1{font-size:clamp(30px,5vw,46px);margin:6px 0 4px;text-align:center}
 .win .stars{font-size:52px;letter-spacing:4px}
 .win h3{font-size:28px;margin:6px 0}
 .reset{display:block;margin:22px auto 0;border:0;background:none;color:var(--muted);text-decoration:underline;font-size:15px}
+.col{display:inline-grid;gap:6px;align-items:center;justify-items:center;margin:0 auto}
+.col .d{font-size:var(--fs);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.col .sg{font-size:var(--fs);font-weight:900;color:var(--muted)}
+.col .ln{grid-column:1/-1;height:5px;background:var(--ink);border-radius:3px;width:100%}
+.col .mini .pad{box-shadow:inset 0 0 0 2px #C9C1AF;border-radius:12px}.col .mini canvas{border-radius:12px}.col .mini .sx{display:none}
+.col .mini .seen{display:none}
+.col .note{font-size:14px;color:var(--muted);font-weight:700}
+.colw{display:flex;justify-content:center}
 .tip{text-align:center;color:var(--muted);font-size:16px;margin:8px auto 0;max-width:640px}
 </style>
 <style id="nozoom">*{touch-action:manipulation}</style>
@@ -78,11 +86,11 @@ var lt=0;document.addEventListener('touchend',function(e){var n=Date.now(),q=n-l
 <body>
 <div class="scr" id="menu">
   <h1>✏️ Пиши-рахуй</h1>
-  <p class="sub">Розв’язуй приклади й <b>пиши відповідь пальцем</b> у віконці. Пиши цифри великі, на все віконце — тоді комп’ютер їх прочитає.</p>
+  <p class="sub">Додавай і віднімай <b>у стовпчик</b> і <b>пиши відповідь пальцем</b> — цифра під цифрою. Пиши цифри великі, на всю клітинку — тоді комп’ютер їх прочитає.</p>
   <div class="tot" id="tot"></div>
   <div class="tiles">
     <button class="tile" type="button" id="goWarm"><span class="e">✍️</span><b>Розминка</b><span>Напиши всі цифри від 0 до 9 — перевір, чи комп’ютер тебе розуміє</span></button>
-    <button class="tile" type="button" id="goLv"><span class="e">⭐</span><b>Рівні</b><span>Від яблучок до двоцифрових чисел</span></button>
+    <button class="tile" type="button" id="goLv"><span class="e">⭐</span><b>Рівні</b><span>Додавання й віднімання у стовпчик, а ще усний рахунок для найменших</span></button>
     <button class="tile" type="button" id="goFree"><span class="e">🎲</span><b>Тренажер</b><span>Безкінечні приклади — скільки встигнеш правильно?</span></button>
   </div>
 </div>
@@ -100,7 +108,7 @@ var lt=0;document.addEventListener('touchend',function(e){var n=Date.now(),q=n-l
   <div class="ex" id="ex"></div>
   <div class="fb" id="fb"></div>
   <div class="bar"><button class="b" type="button" id="bClr">🧽 Стерти</button><button class="b big" type="button" id="bChk">✔ Перевірити</button><button class="b ok" type="button" id="bNext" hidden>Далі ▶</button></div>
-  <p class="tip">Порада: пиши цифру одним-двома рухами на все віконце. Під віконцем видно, яку цифру побачив комп’ютер.</p>
+  <p class="tip">Порада: пиши цифру одним-двома рухами на всю клітинку. Під клітинкою видно, яку цифру побачив комп’ютер. Маленькі клітинки згори — для «в умі»: туди можна записати, що переносиш (їх не перевіряють).</p>
 </div>
 <div class="win" id="win" hidden><div class="bx"><div class="stars" id="wst"></div><h3 id="wh"></h3><p id="wp"></p><div class="bar"><button class="b" type="button" id="wAgain">↺ Ще раз</button><button class="b big" type="button" id="wNext">Далі ▶</button></div></div></div>
 <script>
@@ -128,18 +136,18 @@ function toVec(cv){ var W=cv.width,H=cv.height,g=cv.getContext('2d'),d=g.getImag
   var bd=bg.getImageData(0,0,28,28).data,v=new Float32Array(784); for(var i=0;i<784;i++) v[i]=bd[i*4+3]/255; return v; }
 function recog(cv){ var v=toVec(cv); if(!v) return null; var p=mlp(v),k=0; for(var i=1;i<10;i++) if(p[i]>p[k]) k=i; return {d:k,p:p[k],all:p}; }
 /* ---------- віконце для письма ---------- */
-function Pad(size,onChange){ var wrap=document.createElement('div'); wrap.className='cell'; var pad=document.createElement('div'); pad.className='pad'; pad.style.width=size+'px'; pad.style.height=size+'px';
+function Pad(size,onChange,mini){ var wrap=document.createElement('div'); wrap.className='cell'; var pad=document.createElement('div'); pad.className='pad'; pad.style.width=size+'px'; pad.style.height=size+'px';
   var cv=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1); cv.width=Math.round(size*dpr); cv.height=Math.round(size*dpr); cv.style.width=size+'px'; cv.style.height=size+'px';
   var x=document.createElement('button'); x.type='button'; x.className='x'; x.textContent='✖'; x.setAttribute('aria-label','стерти');
-  pad.appendChild(cv); pad.appendChild(x); var seen=document.createElement('div'); seen.className='seen'; wrap.appendChild(pad); wrap.appendChild(seen);
-  var g=cv.getContext('2d'); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#1F2230'; g.lineWidth=size*0.085*dpr;
+  pad.appendChild(cv); var seen=document.createElement('div'); seen.className='seen'; var sx=document.createElement('div'); sx.className='sx'; sx.appendChild(seen); sx.appendChild(x); wrap.appendChild(pad); wrap.appendChild(sx);
+  var g=cv.getContext('2d'); g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#1F2230'; g.lineWidth=size*(mini?0.11:0.085)*dpr; if(mini) wrap.classList.add('mini');
   var drawing=false,last=null,timer=null,R=null,ink=false;
   function pos(e){ var r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr]; }
   cv.addEventListener('pointerdown',function(e){ e.preventDefault(); drawing=true; ink=true; last=pos(e); try{ cv.setPointerCapture(e.pointerId); }catch(_){} g.beginPath(); g.arc(last[0],last[1],g.lineWidth/2,0,7); g.fillStyle='#1F2230'; g.fill(); clearTimeout(timer); pad.classList.remove('okb','badb'); });
   cv.addEventListener('pointermove',function(e){ if(!drawing) return; e.preventDefault(); var p=pos(e); g.beginPath(); g.moveTo(last[0],last[1]); g.lineTo(p[0],p[1]); g.stroke(); last=p; });
   function up(){ if(!drawing) return; drawing=false; clearTimeout(timer); timer=setTimeout(run,300); }
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); cv.addEventListener('pointerleave',up);
-  function run(){ R=recog(cv); seen.innerHTML=R?(R.p<0.5?'не розібрав 🤔':'бачу: <b>'+R.d+'</b>'):''; onChange&&onChange(); }
+  function run(){ if(mini) return; R=recog(cv); seen.innerHTML=R?(R.p<0.5?'не розібрав 🤔':'бачу: <b>'+R.d+'</b>'):''; onChange&&onChange(); }
   function clear(){ g.clearRect(0,0,cv.width,cv.height); R=null; ink=false; seen.innerHTML=''; pad.classList.remove('okb','badb'); onChange&&onChange(); }
   x.onclick=clear;
   return {el:wrap,cv:cv,clear:clear,val:function(){ return R; },hasInk:function(){ return ink; },mark:function(ok){ pad.classList.remove('okb','badb'); pad.classList.add(ok?'okb':'badb'); },run:run}; }
@@ -147,7 +155,24 @@ function Pad(size,onChange){ var wrap=document.createElement('div'); wrap.classN
 function ri(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
 var FR=['🍎','🍊','⭐','❄️','🎈','🐟','🍪','🧦'];
 function genAdd(max,minSum){ var s,a,b; do{ a=ri(0,max); b=ri(0,max-a); s=a+b; }while(s<(minSum||1)||(a===0&&b===0)); return {t:[a,'+',b],ans:s}; }
+function rd(n){ return ri(Math.pow(10,n-1),Math.pow(10,n)-1); }
+function carries(a,b){ var c=0,k=0; while(a||b){ if((a%10)+(b%10)+c>9){ k++; c=1; } else c=0; a=Math.floor(a/10); b=Math.floor(b/10); } return k; }
+function borrows(a,b){ var c=0,k=0; while(a||b){ if((a%10)-c<(b%10)){ k++; c=1; } else c=0; a=Math.floor(a/10); b=Math.floor(b/10); } return k; }
+function CA(na,nb,ok){ return function(){ var a,b; do{ a=rd(na); b=rd(nb); }while(!ok(a,b)); return {col:1,ops:[a,b],op:'+',ans:a+b}; }; }
+function CS(na,nb,ok){ return function(){ var a,b; do{ a=rd(na); b=rd(nb); }while(!(a>b)||!ok(a,b)); return {col:1,ops:[a,b],op:'−',ans:a-b}; }; }
 var GEN={
+  c2n:CA(2,2,function(a,b){ return carries(a,b)===0; }),
+  c2c:CA(2,2,function(a,b){ return carries(a,b)===1&&a+b<100; }),
+  c2h:CA(2,2,function(a,b){ return a+b>=100; }),
+  c3n:CA(3,3,function(a,b){ return carries(a,b)===0&&a+b<1000; }),
+  c3c:CA(3,3,function(a,b){ return carries(a,b)>=1&&a+b<1000; }),
+  c32:CA(3,2,function(a,b){ return carries(a,b)>=1&&a+b<1000; }),
+  c3x:function(){ var a,b,c; do{ a=rd(2); b=rd(2); c=rd(2); }while(a+b+c>=200||carries(a,b)+carries(a+b,c)<1); return {col:1,ops:[a,b,c],op:'+',ans:a+b+c}; },
+  c4c:CA(4,4,function(a,b){ return carries(a,b)>=2&&a+b<10000; }),
+  s2n:CS(2,2,function(a,b){ return borrows(a,b)===0; }),
+  s2b:CS(2,2,function(a,b){ return borrows(a,b)===1; }),
+  s3b:CS(3,3,function(a,b){ return borrows(a,b)>=1&&a-b>=100; }),
+  s30:function(){ var a,b; do{ a=ri(1,9)*100+ri(0,1)*10; b=rd(2); }while(a<=b); return {col:1,ops:[a,b],op:'−',ans:a-b}; },
   pic5:function(){ var a=ri(1,4),b=ri(1,5-a); return {t:[a,'+',b],ans:a+b,pic:1}; },
   pic10:function(){ var a=ri(2,7),b=ri(1,10-a); return {t:[a,'+',b],ans:a+b,pic:1}; },
   a5:function(){ return genAdd(5,2); }, a10:function(){ return genAdd(10,4); },
@@ -163,10 +188,12 @@ var GEN={
   ddc:function(){ var a,b; do{ a=ri(15,68); b=ri(12,29); }while((a%10)+(b%10)<10||a+b>99); return {t:[a,'+',b],ans:a+b}; },
   dds:function(){ var a,b; do{ a=ri(30,99); b=ri(11,a-10); }while((a%10)<(b%10)); return {t:[a,'−',b],ans:a-b}; }
 };
-var LV=[{n:'Яблучка до 5',e:'🍎',g:'pic5'},{n:'Картинки до 10',e:'🍊',g:'pic10'},{n:'Додавання до 5',e:'➕',g:'a5'},{n:'Додавання до 10',e:'➕',g:'a10'},{n:'Склади 10',e:'🔟',g:'mk10'},{n:'Пропущене число',e:'❓',g:'miss10'},
+var LV=[{n:'Двоцифрові без переходу',e:'🧮',g:'c2n'},{n:'Двоцифрові з переходом',e:'🧮',g:'c2c'},{n:'Сума більша за 100',e:'💯',g:'c2h'},{n:'Трицифрові без переходу',e:'🔢',g:'c3n'},{n:'Трицифрові з переходом',e:'🔢',g:'c3c'},{n:'Трицифрове + двоцифрове',e:'🔢',g:'c32'},{n:'Три числа в стовпчик',e:'📚',g:'c3x'},{n:'Чотирицифрові',e:'🏆',g:'c4c'},
+  {n:'Віднімання без позики',e:'➖',g:'s2n'},{n:'Віднімання з позикою',e:'➖',g:'s2b'},{n:'Трицифрове віднімання',e:'➖',g:'s3b'},{n:'Віднімання від круглого',e:'🏆',g:'s30'},
+  {n:'Яблучка до 5',e:'🍎',g:'pic5'},{n:'Картинки до 10',e:'🍊',g:'pic10'},{n:'Додавання до 5',e:'➕',g:'a5'},{n:'Додавання до 10',e:'➕',g:'a10'},{n:'Склади 10',e:'🔟',g:'mk10'},{n:'Пропущене число',e:'❓',g:'miss10'},
   {n:'Віднімання до 10',e:'➖',g:'s10'},{n:'Три числа',e:'🧮',g:'three'},{n:'До 20 без переходу',e:'➕',g:'a20n'},{n:'До 20 з переходом',e:'🚀',g:'a20c'},{n:'Віднімання до 20',e:'➖',g:'s20'},
   {n:'Круглі десятки',e:'🔢',g:'tens'},{n:'Двоцифрові',e:'🔢',g:'dd'},{n:'Двоцифрові з переходом',e:'🏆',g:'ddc'},{n:'Двоцифрове віднімання',e:'🏆',g:'dds'}];
-var SEC=[[0,'🍎 Рахуємо картинки'],[2,'➕ До 10'],[8,'🚀 До 20'],[11,'🏆 До 100']];
+var SEC=[[0,'🧮 Додавання у стовпчик'],[8,'➖ Віднімання у стовпчик'],[12,'🍎 Усний рахунок: картинки'],[14,'➕ Усно до 10'],[20,'🚀 Усно до 20'],[23,'🏆 Усно до 100']];
 var PER=6;
 var SK='pyshy-rakhuy-v1',D={stars:{},best:0}; try{ var x=JSON.parse(localStorage.getItem(SK)||'null'); if(x) D=Object.assign(D,x); }catch(e){}
 function save(){ try{ localStorage.setItem(SK,JSON.stringify(D)); }catch(e){} }
@@ -180,7 +207,18 @@ $('reset').onclick=function(){ if(this.dataset.arm){ D.stars={}; save(); lvList(
 /* ---------- гра ---------- */
 var cur=null,pads=[];
 function padSize(n){ var w=Math.min(window.innerWidth,1100)-40,h=window.innerHeight; var s=Math.min(190,Math.floor((w-(n-1)*10-120)/n),Math.floor(h*0.3)); return Math.max(110,s); }
-function render(){ var Q=cur.q,ex=$('ex'),n=String(Q.ans).length; pads=[];
+function renderCol(){ var Q=cur.q,ex=$('ex'),L=String(Q.ans).length,M=Math.max.apply(null,Q.ops.map(function(x){ return String(x).length; })),NC=Math.max(M+1,L);
+  var hAvail=window.innerHeight-260,wAvail=Math.min(window.innerWidth,1100)-40,rows=Q.ops.length+1.7;
+  var cs=Math.max(64,Math.min(118,Math.floor(hAvail/(rows+0.2)),Math.floor((wAvail-90)/(NC+0.6))));
+  var g=document.createElement('div'); g.className='col'; g.style.gridTemplateColumns='minmax(40px,auto) repeat('+NC+','+cs+'px)'; g.style.setProperty('--fs',Math.round(cs*0.78)+'px');
+  var nt=document.createElement('div'); nt.className='note'; nt.textContent=Q.op==='+'?'в умі':'позичаю'; g.appendChild(nt);
+  for(var c=0;c<NC;c++){ if(c===NC-1){ g.appendChild(document.createElement('div')); continue; } var P=Pad(Math.round(cs*0.55),null,true); P.el.style.justifySelf='center'; g.appendChild(P.el); cur.mini.push(P); }
+  Q.ops.forEach(function(x,i){ var sg=document.createElement('div'); sg.className='sg'; sg.textContent=i===Q.ops.length-1?Q.op:''; g.appendChild(sg); var s=String(x); for(var c=0;c<NC;c++){ var k=c-(NC-s.length),d=document.createElement('div'); d.className='d'; d.textContent=k>=0?s[k]:''; g.appendChild(d); } });
+  var ln=document.createElement('div'); ln.className='ln'; g.appendChild(ln);
+  g.appendChild(document.createElement('div')); for(var c=0;c<NC;c++){ var P=Pad(cs,null); pads.push(P); g.appendChild(P.el); }
+  var w=document.createElement('div'); w.className='colw'; w.appendChild(g); ex.appendChild(w); }
+function render(){ var Q=cur.q,ex=$('ex'),n=String(Q.ans).length; pads=[]; cur.mini=[];
+  if(Q.col){ $('dots').innerHTML=cur.mode==='lv'?Array.from({length:PER},function(_,i){ return '<i class="'+(i<cur.k?'ok':i===cur.k?'now':'')+'"></i>'; }).join(''):''; $('pic').innerHTML='<span style="font-size:18px;font-weight:700;color:var(--muted)">Пиши цифра під цифрою. Починай з одиниць — справа</span>'; ex.innerHTML=''; renderCol(); $('fb').textContent=''; $('fb').className='fb'; $('bNext').hidden=true; $('bChk').hidden=false; cur.wrong=0; cur.lock=false; return; }
   $('dots').innerHTML=cur.mode==='lv'?Array.from({length:PER},function(_,i){ return '<i class="'+(i<cur.k?'ok':i===cur.k?'now':'')+'"></i>'; }).join(''):'';
   if(Q.pic){ var f=FR[ri(0,FR.length-1)]; $('pic').innerHTML='<span class="grp">'+f.repeat(Q.t[0])+'</span><span class="op">+</span><span class="grp">'+f.repeat(Q.t[2])+'</span>'; } else $('pic').innerHTML='';
   if(cur.mode==='warm'){ $('pic').innerHTML='<span style="font-size:20px;font-weight:700;color:var(--muted)">Напиши цифру</span>'; }
@@ -189,15 +227,15 @@ function render(){ var Q=cur.q,ex=$('ex'),n=String(Q.ans).length; pads=[];
   var parts=Q.t.slice(); if(!Q.miss&&cur.mode!=='warm') parts=parts.concat(['=','?']);
   parts.forEach(function(p){ if(p==='?') addBoxes(); else { var s=document.createElement('span'); s.textContent=p; if(p==='+'||p==='−'||p==='=') s.style.color='var(--muted)'; ex.appendChild(s); } });
   $('fb').textContent=''; $('fb').className='fb'; $('bNext').hidden=true; $('bChk').hidden=false; cur.wrong=0; cur.lock=false; }
-function nextQ(){ if(cur.mode==='lv'&&cur.k>=PER){ finish(); return; } var Q; do{ Q=cur.gen(); }while(cur.last&&Q.t.join()===cur.last); cur.last=Q.t.join(); cur.q=Q; render(); }
+function nextQ(){ if(cur.mode==='lv'&&cur.k>=PER){ finish(); return; } var Q,key; do{ Q=cur.gen(); key=(Q.t||Q.ops).join(); }while(cur.last&&key===cur.last); cur.last=key; cur.q=Q; render(); }
 function startLv(i){ cur={mode:'lv',i:i,gen:GEN[LV[i].g],k:0,mist:0}; $('pt').textContent=LV[i].e+' '+(i+1)+'. '+LV[i].n; $('chips').hidden=true; $('score').textContent=''; show('play'); nextQ(); }
 var WD=[]; function startWarm(){ WD=[0,1,2,3,4,5,6,7,8,9].sort(function(){ return Math.random()-.5; }); cur={mode:'warm',k:0,gen:function(){ return {t:[WD[cur.k%10]],ans:WD[cur.k%10]}; }}; $('pt').textContent='✍️ Розминка'; $('chips').hidden=true; $('score').textContent='0 / 10'; show('play'); cur.q={t:['?'],ans:WD[0],miss:1,show:WD[0]}; renderWarm(); }
 function renderWarm(){ cur.q={t:[cur.q.ans,'→','?'],ans:cur.q.ans,miss:1}; render(); $('pic').innerHTML='<span style="font-size:20px;font-weight:700;color:var(--muted)">Перепиши цифру у віконце</span>'; }
-var FREE=[['До 10','a10'],['Віднімання до 10','s10'],['До 20','a20c'],['Віднімання до 20','s20'],['До 100','dd']],fsel=0;
+var FREE=[['Стовпчик: двоцифрові','c2c'],['Стовпчик: трицифрові','c3c'],['Стовпчик: віднімання','s2b'],['Стовпчик: великі','c4c'],['Усно до 10','a10'],['Усно до 20','a20c']],fsel=0;
 function startFree(){ cur={mode:'free',k:0,ok:0,gen:GEN[FREE[fsel][1]]}; $('pt').textContent='🎲 Тренажер'; $('chips').hidden=false; drawChips(); $('score').textContent='✅ 0'; show('play'); nextQ(); }
 function drawChips(){ $('chips').innerHTML=FREE.map(function(f,i){ return '<button type="button" data-f="'+i+'" aria-pressed="'+(i===fsel)+'">'+f[0]+'</button>'; }).join(''); Array.prototype.forEach.call($('chips').querySelectorAll('button'),function(b){ b.onclick=function(){ fsel=+b.getAttribute('data-f'); cur.gen=GEN[FREE[fsel][1]]; drawChips(); nextQ(); }; }); }
-$('bClr').onclick=function(){ pads.forEach(function(p){ p.clear(); }); $('fb').textContent=''; };
-$('bChk').onclick=function(){ if(cur.lock) return; var vals=pads.map(function(p){ return p.val(); });
+$('bClr').onclick=function(){ pads.concat(cur.mini||[]).forEach(function(p){ p.clear(); }); $('fb').textContent=''; };
+$('bChk').onclick=function(){ if(cur.lock) return; if(cur.q.col) return checkCol(); var vals=pads.map(function(p){ return p.val(); });
   if(vals.some(function(v,i){ return !pads[i].hasInk(); })){ say('Напиши відповідь у '+(pads.length>1?'кожне віконце':'віконце')+' ✏️','bad'); return; }
   if(vals.some(function(v){ return !v||v.p<0.5; })){ say('Не можу розібрати цифру. Зітри й напиши більшою 🔍','bad'); return; }
   var num=+vals.map(function(v){ return v.d; }).join('');
@@ -208,6 +246,16 @@ $('bChk').onclick=function(){ if(cur.lock) return; var vals=pads.map(function(p)
     if(cur.mode==='warm'){ say('Комп’ютер побачив '+num+'. Спробуй написати по-іншому 🙂','bad'); return; }
     if(cur.wrong>=2){ say('Правильна відповідь: '+cur.q.ans+'. Перепиши її й натисни «Далі»','bad'); cur.lock=true; $('bChk').hidden=true; $('bNext').hidden=false; if(cur.mode==='lv') cur.k++; }
     else say('Ой, не так. Подумай ще раз 🤔','bad'); } };
+function checkCol(){ var Q=cur.q,NC=pads.length,want=String(Q.ans); while(want.length<NC) want=' '+want; var got='',started=false,gap=false,unk=false;
+  for(var c=0;c<NC;c++){ var P=pads[c],has=P.hasInk(),v=P.val(); if(!has){ if(started) gap=true; got+=' '; continue; } started=true; if(!v||v.p<0.5){ unk=true; got+='?'; } else got+=v.d; }
+  if(!started){ say('Напиши відповідь у клітинки під рискою ✏️','bad'); return; }
+  if(gap){ say('Заповни всі клітинки праворуч — без пропусків ✏️','bad'); return; }
+  if(unk){ say('Не можу розібрати цифру. Зітри її й напиши більшою 🔍','bad'); return; }
+  if(got===want){ pads.forEach(function(p){ if(p.hasInk()) p.mark(true); }); cur.lock=true; say(['Правильно! 🎉','Молодець! ⭐','Супер! 🚀','Так! 👍'][ri(0,3)],'ok'); if(cur.mode==='lv'){ cur.k++; setTimeout(nextQ,1000); } else { cur.ok++; $('score').textContent='✅ '+cur.ok; setTimeout(nextQ,900); } return; }
+  for(var c=0;c<NC;c++){ if(want[c]===' '&&got[c]===' ') continue; var ok=want[c]===got[c]; if(pads[c].hasInk()) pads[c].mark(ok); }
+  $('ex').classList.remove('shake'); void $('ex').offsetWidth; $('ex').classList.add('shake'); cur.wrong++; if(cur.mode==='lv') cur.mist++;
+  if(cur.wrong>=2){ say('Правильна відповідь: '+Q.ans+'. Знайди, де помилка, і натисни «Далі»','bad'); cur.lock=true; $('bChk').hidden=true; $('bNext').hidden=false; if(cur.mode==='lv') cur.k++; }
+  else say('Червоні клітинки — з помилкою. Перерахуй ці стовпчики 🤔','bad'); }
 $('bNext').onclick=function(){ nextQ(); };
 function say(t,c){ $('fb').textContent=t; $('fb').className='fb '+(c||''); }
 function finish(){ var s=cur.mist===0?3:cur.mist<=2?2:1,g=LV[cur.i].g; if(s>(D.stars[g]||0)){ D.stars[g]=s; save(); } tots();
