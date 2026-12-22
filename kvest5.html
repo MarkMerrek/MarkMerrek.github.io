@@ -88,7 +88,7 @@ header .k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.
     <div style="font-size:64px">🎄</div>
     <h2>Новорічний квест</h2>
     <p>Об’єднайтеся в команду по 2–3 людини. На мапі <b>16 станцій</b> із тем, які ми проходили цього семестру. Кожна розв’язана станція відкриває одну літеру святкової фрази.</p><p>Помилка — не біда, але доведеться почекати кілька секунд. Яка команда першою збере фразу?</p>
-    <input id="tn" maxlength="30" placeholder="Назва команди" autocomplete="off">
+    <input id="tn" maxlength="30" placeholder="Твоє ім’я" autocomplete="off">
     <div><button class="btn" id="go" type="button">Почати квест ▶</button></div>
   </section>
   <div id="game" hidden>
@@ -97,7 +97,7 @@ header .k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;opacity:.
   </div>
   <section class="card task" id="task" hidden></section>
   <section class="card fin" id="fin" hidden></section>
-  <div class="bottom"><button class="lnk" id="reset" type="button" hidden>Нова команда (почати спочатку)</button><span></span></div>
+  <div class="bottom"><button class="lnk" id="reset" type="button" hidden>Новий гравець (почати спочатку)</button><span></span></div>
 </div>
 <script>
 (function(){
@@ -159,7 +159,7 @@ function tick(){ if(S.t0) $('clock').textContent='⏱ '+fmt((S.fin||Date.now())-
 setInterval(tick,500);
 function phrase(){ var k=0,h=''; PHRASE.split('').forEach(function(ch){ if(ch===' '){ h+='<span class="sp"></span>'; return; } var i=k++,on=S.done[i]!=null||S.fin; h+='<span class="l'+(on?' on':'')+'">'+(on?ch:'?')+'</span>'; }); $('phrase').innerHTML=h; }
 function show(v){ $('startBox').hidden=v!=='start'; $('game').hidden=v!=='map'; $('task').hidden=v!=='task'; $('fin').hidden=v!=='fin'; $('hud').hidden=v==='start'; $('reset').hidden=v==='start'; window.scrollTo(0,0); }
-function map(){ if(S.fin) return final(); show('map'); phrase(); $('team').textContent='👥 '+S.team; $('cnt').textContent='⭐ '+nDone()+' / '+ST.length; tick();
+function map(){ if(S.fin) return final(); show('map'); phrase(); $('team').textContent='👤 '+S.team; $('cnt').textContent='⭐ '+nDone()+' / '+ST.length; tick();
   $('map').innerHTML=ST.map(function(s,i){ var d=S.done[i]!=null; return '<button class="st'+(d?' done':'')+'" type="button" data-i="'+i+'"><span class="e">'+s.ic+'</span><b>'+esc(s.t)+'</b><small>'+(d?'✔ літера «'+LET[i]+'»':'станція '+(i+1))+'</small></button>'; }).join('');
   Array.prototype.forEach.call($('map').querySelectorAll('.st'),function(b){ b.onclick=function(){ open(+b.getAttribute('data-i')); }; }); }
 var cd=0,cdT=null;
@@ -194,10 +194,10 @@ function check(s,A){
   if(s.type==='type') return s.ans.some(function(a){ return norm(a)===norm(A.v); });
   if(s.type==='pix') return A.g&&A.g.join('')===s.target.join('');
   return false; }
-function final(){ show('fin'); phrase(); $('team').textContent='👥 '+S.team; $('cnt').textContent='⭐ '+nDone()+' / '+ST.length; $('fin').innerHTML='<div style="font-size:70px">🎄🎁✨</div><div class="big">'+esc(PHRASE)+'!</div><p class="tm">Команда «'+esc(S.team)+'» пройшла всі '+ST.length+' станцій за '+fmt(S.fin-S.t0)+'</p><p>Покажи цей екран учителю 🙌</p>'; tick(); }
-$('go').onclick=function(){ var t=$('tn').value.trim(); if(!t){ $('tn').focus(); $('tn').placeholder='Спершу назва команди'; return; } S={team:t,t0:Date.now(),done:{},fin:0,ans:{}}; save(); map(); };
+function final(){ show('fin'); phrase(); $('team').textContent='👤 '+S.team; $('cnt').textContent='⭐ '+nDone()+' / '+ST.length; $('fin').innerHTML='<div style="font-size:70px">🎄🎁✨</div><div class="big">'+esc(PHRASE)+'!</div><p class="tm">'+esc(S.team)+': усі '+ST.length+' станцій за '+fmt(S.fin-S.t0)+'</p><p>Покажи цей екран учителю 🙌</p>'; tick(); }
+$('go').onclick=function(){ var t=$('tn').value.trim(); if(!t){ $('tn').focus(); $('tn').placeholder='Спершу впиши ім’я'; return; } S={team:t,t0:Date.now(),done:{},fin:0,ans:{}}; save(); map(); };
 $('tn').onkeydown=function(e){ if(e.key==='Enter') $('go').click(); };
-$('reset').onclick=function(){ if(this.dataset.arm){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); } else { this.dataset.arm=1; this.textContent='Точно? Прогрес цієї команди зітреться — натисни ще раз'; } };
+$('reset').onclick=function(){ if(this.dataset.arm){ try{ localStorage.removeItem(KEY); }catch(e){} location.reload(); } else { this.dataset.arm=1; this.textContent='Точно? Прогрес зітреться — натисни ще раз'; } };
 if(S.team) map(); else show('start');
 /* сніг */
 var cv=$('snow'),g=cv.getContext('2d'),F=[]; function rs(){ cv.width=innerWidth; cv.height=innerHeight; } rs(); addEventListener('resize',rs); for(var k=0;k<70;k++) F.push({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:.0006+Math.random()*.0012,w:Math.random()*6});
